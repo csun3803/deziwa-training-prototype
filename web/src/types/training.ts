@@ -1,0 +1,671 @@
+export type Role = "learner" | "admin";
+
+export interface User {
+  id: string;
+  name: string;
+  role: Role;
+  roleName: string;
+  org: string;
+  post: string;
+}
+
+export interface SimSess {
+  step: number;
+  tool: string;
+  score: number;
+  done: Record<string, boolean>;
+  deduct: string[];
+  slim: boolean;
+  log: string[];
+  left?: number;
+}
+
+export interface ArchiveItem {
+  stamp: string;
+  text: string;
+}
+
+export interface ExamRec {
+  ans: Record<string, number | number[] | string>;
+  score: number | null;
+  makeupOpen?: boolean;
+}
+
+export interface PxzPracticeSess {
+  stepId: string;
+  doneIds: string[];
+  collected: string[];
+  flags: Record<string, boolean>;
+  quizOk: Record<string, boolean>;
+  score: number;
+  deduct: string[];
+  finished: boolean;
+  tool: string;
+}
+
+/** 学员已进入过的随堂测内容快照（发布换版后仍按此作答/回看） */
+export type TeachQuizPinned = Pick<TeachQuiz, "title" | "pass" | "minutes" | "questions">;
+
+export type CourseQuizRec = {
+  score: number;
+  passed: boolean;
+  rows: { item: TeachQuizQuestion; ok: boolean; ans?: number | number[] }[];
+};
+
+export interface SessionState {
+  userId: string | null;
+  courseDone: Record<string, boolean>;
+  quiz: Record<string, boolean>;
+  quizById: Record<string, boolean>;
+  quizPin?: Record<string, TeachQuizPinned>;
+  quizRecById?: Record<string, CourseQuizRec>;
+  sim: SimSess;
+  sopExam: SimSess;
+  examAns: Record<string, number>;
+  examScore: number | null;
+  examBySession: Record<string, ExamRec>;
+  archive: ArchiveItem[];
+  railFold: boolean;
+  pxzPractice?: PxzPracticeSess;
+  /** 本机累计学习时长（分钟），按课程 id */
+  learnMinutes?: Record<string, number>;
+}
+
+export interface Person {
+  name: string;
+  account: string;
+  post: string;
+  dept: string;
+  role: string;
+  group: string;
+  enabled: string;
+  learn: string;
+  exam: string;
+  sop: string;
+  status: string;
+}
+
+export interface OrgDept {
+  id: string;
+  name: string;
+  code: string;
+  lead: string;
+  status: string;
+}
+
+export interface OrgPost {
+  id: string;
+  name: string;
+  dept: string;
+  status: string;
+}
+
+export interface OrgGroup {
+  id: string;
+  name: string;
+  post: string;
+  names: string[];
+  status: string;
+}
+
+export interface LearnerCourse {
+  id: string;
+  type: string;
+  title: string;
+  kind: string;
+  hours: string;
+  org: string;
+  points: number;
+  desc: string;
+}
+
+export interface TeachCourseVersion {
+  ver: string;
+  savedAt: string;
+  title: string;
+  type: string;
+  posts: string;
+  hours: string;
+  chapters: string[];
+  pack: CoursePack;
+  quizzes: TeachQuiz[];
+}
+
+export interface TeachCourse {
+  id: string;
+  title: string;
+  type: string;
+  ver: string;
+  status: string;
+  posts: string;
+  hours: string;
+  chapters: string[];
+  pack?: CoursePack;
+  quizzes?: TeachQuiz[];
+  history?: TeachCourseVersion[];
+  /** 已发布课程就地修订（不升版本号） */
+  revising?: boolean;
+}
+
+/** 右栏核对清单展示：逐项名称 / 仅进度 n/总数 / 不显示 */
+export type CheckListStyle = "named" | "progress" | "off";
+
+export interface CourseCheckList {
+  /** 省略时运行时固定为「点选清单」 */
+  title?: string;
+  demo: CheckListStyle;
+  practice: CheckListStyle;
+}
+
+export interface CourseSimTarget {
+  label: string;
+  modelId?: string;
+}
+
+export interface CourseSimOp {
+  /** 操作实体编号，如 S01.OP1 */
+  id: string;
+  /** 步骤内排序序，与列表「排序编号」末段一致 */
+  order: number;
+  doneLabel: string;
+  kind: string;
+  how: string;
+  completion: string;
+  guide: string;
+  /** UE 操作动画资源名，对应实体 clipId */
+  clipId?: string;
+  clipNote: string;
+  /** 管理端操作表「要点」；学员端不使用 */
+  brief?: string;
+  /** 本操作进行时机位（课包 cameras[].cameraId） */
+  cameraId?: string;
+  stem?: string;
+  options?: string[];
+  answer?: number;
+  explain?: string;
+  /** 浮层选择题对应闸门题 Q 编号 */
+  quizId?: string;
+  /** 正选对象；乱序/按序点齐时同时作为右栏「逐项名称」清单 */
+  targets?: CourseSimTarget[];
+  /** 场景点选题干扰项；点中闪红、不计入完成、可扣分 */
+  distractors?: CourseSimTarget[];
+  /** 须先答对的闸门题（通常为上一条浮层题），通过后才显示/可点 targets */
+  unlockQuizId?: string;
+  /** 练习模式弱提示（对应实体 prompt） */
+  prompt?: string;
+  /** 解锁后触发的三维层：toolsPallet | stopConfirm（与 CrusherCanvas 一致） */
+  sceneReveal?: "toolsPallet" | "stopConfirm";
+  /** 点一次场景点选后写入的运行时 flag（与 SINGLE_OP_FLAG 一致，可配置） */
+  bindFlag?: string;
+  /** 持工具点选须先持有的工具 modelId（如 TG002 验电笔） */
+  requireToolId?: string;
+  /** 只读诊断清单条目（生成清单等操作触发后浮层展示） */
+  diagnosisList?: { id: string; label: string }[];
+  /** 诊断浮层自动关闭秒数；默认 5 */
+  diagnosisDwellSec?: number;
+  /** 浮层确认主按钮文案（已废弃交互，课包可留存） */
+  confirmLabel?: string;
+  /** 浮层题答对后三维反馈（如警示牌悬空） */
+  onPass?: {
+    cameraId?: string;
+    revealModelIds?: string[];
+    revealState?: string;
+  };
+  /** 场景点选题：演示时是否显示右栏点选清单；默认显示，练习/考核不显示 */
+  demoCheckList?: boolean;
+}
+
+export interface CourseLessonSceneProps {
+  showToolsPallet?: boolean;
+  showStopConfirm?: boolean;
+  showIsoTools?: boolean;
+  showPermit?: boolean;
+  showHopperClear?: boolean;
+  showDischarge?: boolean;
+  showDiagnose?: boolean;
+}
+
+export interface CourseLesson {
+  /** 列表步骤编号（三维实训为 阶段.步骤，如 1.1；理论课同为章节.课时） */
+  no: string;
+  title: string;
+  href: string;
+  /** 步骤实体编号，如 S01 */
+  stepId?: string;
+  risk?: string;
+  camera?: string;
+  /** 进入本步默认机位（课包 cameras[].cameraId） */
+  cameraId?: string;
+  /** 本步右栏核对清单如何展示；条目来自操作 targets，不另维护一份名单 */
+  checkList?: CourseCheckList;
+  /** 步骤级场景布置（如工装区托盘常显） */
+  sceneProps?: CourseLessonSceneProps;
+  operations?: CourseSimOp[];
+}
+
+/** 课程三维模型 / 工具编号登记（仅管理端课包维护，学员端不展示） */
+export interface CourseModelEntry {
+  modelId: string;
+  label: string;
+  note?: string;
+}
+
+/** 机位编号登记；viewKey 为原型 CrusherCanvas 视角（可选） */
+export interface CourseCameraEntry {
+  cameraId: string;
+  label: string;
+  note?: string;
+  viewKey?: string;
+}
+
+export interface CoursePack {
+  code: string;
+  sections: { title: string; lessons: CourseLesson[]; phaseId?: string; quizId?: string }[];
+  files: { name: string; size: string; by: string; date: string; kind: string }[];
+  /** 本课用到的场景 Actor、工具等待绑定编号 */
+  models?: CourseModelEntry[];
+  /** 本课机位编号与名称 */
+  cameras?: CourseCameraEntry[];
+}
+
+export interface TeachQuizQuestion {
+  id?: string;
+  q: string;
+  type: string;
+  point: string;
+  options?: string[];
+  a?: number | number[];
+  bankQid?: string;
+  /** 作答后展示的解析 */
+  explain?: string;
+}
+
+/** 阶段小结卷：练习阶段末过关解锁；考核不出卷。phaseId 如 P01。 */
+export type TeachQuizLive = Pick<TeachQuiz, "title" | "pass" | "minutes" | "questions">;
+
+export interface TeachQuiz {
+  id: string;
+  title: string;
+  status: string;
+  pass: number;
+  minutes: number;
+  kind: string;
+  /** 挂到课程阶段（与 CoursePack.sections[].phaseId 对齐） */
+  phaseId?: string;
+  questions: TeachQuizQuestion[];
+  /** 已发布卷点「编辑」后：草稿改题，学员仍看 publishedLive */
+  revising?: boolean;
+  publishedLive?: TeachQuizLive;
+}
+
+export interface Question {
+  id: string;
+  /** 来源题库题目 id，组卷插入后用于从题库列表中隐藏 */
+  bankQid?: string;
+  q: string;
+  type: string;
+  point?: string;
+  courseId?: string;
+  course?: string;
+  options?: string[];
+  a?: number | number[] | string;
+  score?: number;
+  difficulty?: string;
+  refAnswer?: string;
+  rubric?: string;
+  allowAttach?: boolean;
+  stemHtml?: string;
+}
+
+export interface QuestionBank {
+  id: string;
+  title: string;
+  course: string;
+  courseId: string;
+  posts: string;
+  kind: string;
+  questions: Question[];
+}
+
+export interface PaperSection {
+  id: string;
+  title: string;
+  qids: string[];
+}
+
+export interface Paper {
+  id: string;
+  title: string;
+  kind: string;
+  course: string;
+  courseId: string;
+  theoryCourseId?: string;
+  theoryCourse?: string;
+  simCourseId?: string;
+  simCourse?: string;
+  bankId: string;
+  pickBankId?: string;
+  posts: string;
+  status: string;
+  pass: number;
+  minutes: number;
+  attempts: number;
+  shuffleQ: boolean;
+  shuffleOpt: boolean;
+  halfOnMiss: boolean;
+  switchLimit: number;
+  publishStart: string;
+  publishEnd: string;
+  qids: string[];
+  questions: Question[] | null;
+  sections?: PaperSection[];
+  audiencePosts?: string[];
+}
+
+export interface ExamRow {
+  name: string;
+  post: string;
+  className?: string;
+  score: number | null;
+  status: string;
+  inProgress?: boolean;
+  online?: boolean;
+  cheatSwitch?: number;
+  durationMin?: number;
+  submittedAt?: string;
+  reviewed?: boolean;
+  overtime?: boolean;
+  attemptsUsed?: number;
+  retrainStatus?: string;
+  retrainRound?: number;
+  theoryScore?: number;
+  ueScore?: number;
+  deduct?: string[];
+  log?: string[];
+  ans?: Record<string, unknown>;
+}
+
+export interface ExamSession {
+  id: string;
+  title: string;
+  kind: string;
+  course: string;
+  courseId: string;
+  paperId: string;
+  paperTitle: string;
+  assemble: string;
+  start: string;
+  end: string;
+  when: string;
+  posts: string;
+  tplId: string;
+  n: number;
+  attempts: number;
+  windowMode: string;
+  makeup: boolean;
+  makeupN: number;
+  retrain: boolean;
+  ue: boolean;
+  ueCourseId?: string;
+  ueCourse?: string;
+  theoryWeight?: number;
+  ueWeight?: number;
+  passMode?: string;
+  theoryPass?: number;
+  uePass?: number;
+  switchLimit?: number;
+  shuffleQ?: boolean;
+  allowEarly?: boolean;
+  period?: number;
+  cancelled?: boolean;
+  status: string;
+  pass: number;
+  minutes: number;
+  snapshot: { paperId: string; pass: number; minutes: number; questions: Question[] } | null;
+  rows: ExamRow[];
+}
+
+export interface CompLink {
+  type: string;
+  id: string;
+}
+
+export interface CompItem {
+  id: string;
+  modelId: string;
+  kind: string;
+  objectId: string;
+  name: string;
+  weight: number;
+  judge: string;
+  threshold: number;
+  validMonths: number;
+  links: CompLink[];
+}
+
+export interface CompModel {
+  id: string;
+  post: string;
+  ver: string;
+  status: string;
+  validMonths: number;
+  updatedAt: string;
+}
+
+export interface PlanTpl {
+  id: string;
+  title: string;
+  post: string;
+  kind: string;
+  modelId: string;
+  modelVer: string;
+  ver: string;
+  status: string;
+  desc: string;
+  dueMode: string;
+  dueDays: number;
+  remindDays: number[];
+  overdueRemind: boolean;
+  updatedAt: string;
+}
+
+export interface TplTask {
+  id: string;
+  tplId: string;
+  type: string;
+  objectId: string;
+  itemId: string;
+  countEval: boolean;
+  locked: boolean;
+  order: number;
+  preId: string;
+  makeup?: boolean;
+  makeupN?: number;
+  /** 方案内试卷：未及格是否须完成前置课程链补学后再补考 */
+  retrainOnFail?: boolean;
+}
+
+export interface PlanExamRule {
+  paperId: string;
+  windowMode: "open" | "window";
+  start: string;
+  end: string;
+  pass: number;
+  minutes: number;
+  attempts: number;
+  makeup: boolean;
+  makeupN: number;
+  retrain: boolean;
+  shuffleQ: boolean;
+  switchLimit: number;
+  allowEarly?: boolean;
+}
+
+export type EvidenceMode = "inherit" | "gaps";
+
+export interface PlanInstance {
+  id: string;
+  title: string;
+  tplId: string;
+  batch: string;
+  post: string;
+  peopleNames: string[];
+  groups: string[];
+  start: string;
+  end: string;
+  owner: string;
+  status: string;
+  evidenceMode?: EvidenceMode;
+  /** 本班次是否按复训办 */
+  retrain?: boolean;
+  allowWaive?: boolean;
+  examRules?: PlanExamRule[];
+  snapshot?: { modelId: string; modelVer: string; tplVer: string; courseVers?: Record<string, string> };
+  closedReason?: string;
+  kind?: string;
+  cycle?: string;
+  inheritCourses?: boolean;
+}
+
+export interface PlanTask {
+  id: string;
+  tplId: string;
+  name: string;
+  post: string;
+  dept: string;
+  due: string;
+  status: string;
+  period: number;
+  doneIds: string[];
+  completedAt?: string;
+  startedAt?: string;
+  closedReason?: string;
+}
+
+export interface PersonTask {
+  id: string;
+  person: string;
+  planId: string;
+  tplTaskId: string;
+  type: string;
+  objectId: string;
+  itemId: string;
+  countEval: boolean;
+  status: string;
+  progress: number;
+  due: string;
+  doneAt: string;
+  /** 课程最近一次学习/续学时间点（原型 seed；未学为空） */
+  lastLearnAt?: string;
+  scoreRef: string;
+  waiveReason: string;
+}
+
+export interface Retrain {
+  id: string;
+  name: string;
+  courseId: string;
+  itemId: string;
+  examId: string;
+  tplId: string;
+  kind: string;
+  round: number;
+  reasons: string[];
+  status: string;
+  due: string;
+  result: string;
+  history: { round: number; reason: string; at: string }[];
+}
+
+export interface EvalResult {
+  person: string;
+  post: string;
+  modelId: string;
+  postStatus: string;
+  okN: number;
+  allN: number;
+  gaps: string[];
+  at: string;
+  review: string;
+  reviewer: string;
+}
+
+export interface EvalOverride {
+  person: string;
+  itemId: string;
+  status: string;
+  validUntil: string;
+  note: string;
+  by: string;
+  at: string;
+}
+
+export interface SysRole {
+  id: string;
+  name: string;
+  desc: string;
+  portal: string;
+  menus: string[];
+  status: string;
+}
+
+export interface AuditRow {
+  id: string;
+  time: string;
+  user: string;
+  role: string;
+  module: string;
+  action: string;
+  target: string;
+  ip: string;
+}
+
+export interface SysDict {
+  id: string;
+  name: string;
+  items: string[];
+}
+
+export interface SysParam {
+  id: string;
+  name: string;
+  value: string;
+  unit: string;
+}
+
+export interface SopStep {
+  id: number;
+  title: string;
+  pick: string;
+  tool: string | null;
+  hint: string;
+  checks: string[];
+  risk: string;
+  highlight: string;
+}
+
+export interface TrainingData {
+  people: Person[];
+  depts: OrgDept[];
+  posts: OrgPost[];
+  groups: OrgGroup[];
+  teachCourses: TeachCourse[];
+  banks: QuestionBank[];
+  papers: Paper[];
+  sessions: ExamSession[];
+  models: CompModel[];
+  items: CompItem[];
+  planTpls: PlanTpl[];
+  tplTasks: TplTask[];
+  planInstances: PlanInstance[];
+  planTasks: PlanTask[];
+  personTasks: PersonTask[];
+  retrains: Retrain[];
+  evals: EvalResult[];
+  evalOverrides: EvalOverride[];
+  roles: SysRole[];
+  audits: AuditRow[];
+  dicts: SysDict[];
+  params: SysParam[];
+  session: SessionState;
+}

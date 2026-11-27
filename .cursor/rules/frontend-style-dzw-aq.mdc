@@ -1,0 +1,38 @@
+---
+description: 仿真培训原型前端视觉与壳层规范，对齐 dzw-aq（Mineral 亮壳深核）
+alwaysApply: true
+---
+
+# 前端风格：以 dzw-aq 为准
+
+本仓库（`dzw-px`）做**仿真培训平台**原型时，页面风格、交互约定与 **dzw-aq** 安全可视化原型保持一致，不另起一套视觉语言。
+
+## 权威来源（只读参照）
+
+| 内容 | 路径 |
+|------|------|
+| 设计 Token（oklch） | `d:\My\dsy\dzw-aq\prototype\css\mineral.css` |
+| PC 壳层与组件样式 | `d:\My\dsy\dzw-aq\prototype\css\app.css` |
+| 移动端 | `d:\My\dsy\dzw-aq\prototype\css\mobile.css` |
+| 交互约定 | `docs/prototype-交互约定.md`（本仓库副本，与 dzw-aq 同步） |
+| 长文说明 | `docs/frontend-style.md` |
+
+本仓库 UI 开发在 `web/`：优先 **@import mineral.css**（见 `web/public/css/`），壳层类名沿用 `.app` / `.topbar` / `.sidenav` / `.workspace` / `.main-head` 等 dzw-aq 口径。旧 HTML 存档见 `archive/prototype-html/`（只读）。
+
+## Mineral 铁律（摘要）
+
+1. **亮壳深核**：管理 UI 浅色 2B；仅三维画布区域用深矿蓝暗核（`.canvas-bg`、玻璃卡）。
+2. **单一强调色**：矿蓝 `--primary`；语义色仅用 success / warning / destructive / stopped。
+3. **发丝线**：`1px var(--border)`；普通卡片无阴影，阴影仅浮层（模态、抽屉、下拉）。
+4. **数字等宽**：KPI、编码、时间、得分挂 `.num`（tabular-nums）。
+5. **动效克制**：呼吸待办、告警微光、浮层入场；禁止整页滚动渐入。
+6. **顶栏深色导航 + 浅色工作区**：与 dzw-aq `index.html` 壳一致。
+
+## 与本项目差异
+
+- 业务为培训闭环；三维实训页采用 **左 Web 目录树 + 中三维 + 右步骤/工具/风险/得分**（见 `canvases/sim-training-architecture.canvas.tsx` 与对话中的 workspace 约定）。
+- 三维画布内可旋转点选（培训），但不要求与 dzw-aq 安全一张图相同的相机锁定策略。
+
+## Agent 用 Skill
+
+UI 相关任务先读 `.cursor/skills/` 下已从 dzw-aq 同步的 skill（`ui-styling`、`design-system`、`frontend-design` 等）。独立投屏大屏用 `echarts-bigscreen-skill`，配色仍对齐 Mineral / 迪兹瓦品牌。

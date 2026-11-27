@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>迪兹瓦孪生三维仿真培训</title>
+  <link rel="stylesheet" href="./css/app.css?v=83">
+</head>
+<body>
+  <div id="root"></div>
+  <script src="./vendor/three.min.js?v=2"></script>
+  <script src="./js/sim.js?v=3"></script>
+  <script src="./js/app.js?v=97"></script>
+  <script src="./js/comp-plan.js?v=8"></script>
+  <script>
+    if (typeof pageCompPeople !== "function") {
+      console.error("comp-plan.js failed to load");
+    }
+    if (!location.hash) location.hash = "#/login";
+    else render();
+  </script>
+</body>
+</html>

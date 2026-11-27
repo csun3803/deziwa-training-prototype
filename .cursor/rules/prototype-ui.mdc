@@ -1,0 +1,21 @@
+---
+description: 原型界面交互约定（与 dzw-aq 一致）
+globs: web/**/*.{tsx,ts,css}
+alwaysApply: false
+---
+
+# 原型交互约定
+
+全文见 `docs/prototype-交互约定.md`（与 `d:\My\dsy\dzw-aq\docs\prototype-交互约定.md` 保持同步）。
+
+## 不要成功提示
+
+不要在操作完成后加「已保存」「已更新」「已删除」等横幅、toast、banner。改完直接刷新界面即可。
+
+## 列表编辑用弹窗
+
+配置类列表默认只读。点「编辑」或「新增」用弹窗填表，确认后写回列表，不要在表格行内展开编辑。
+
+## 少写说明，让布局说话
+
+Avoid unnecessary secondary labels and descriptions. Let the layout do the explaining. 少加 `page-lead` 和页顶说明段，用结构表达意图。

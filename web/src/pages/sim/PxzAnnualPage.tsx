@@ -1,0 +1,1366 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import { AppLink as Link } from "@/components/common/AppLink";
+import { AppChrome } from "@/components/chrome/AppChrome";
+import { QuizReviewBlock, type QuizReviewRow } from "@/components/course/QuizReviewBlock";
+import { CrusherCanvas } from "@/components/sim/CrusherCanvas";
+import { useTrainingData, useUser } from "@/hooks/useTrainingData";
+import {
+  PXZ_COURSE_TITLE,
+  PXZ_STEPS,
+  currentOpGuide,
+  emptyPxzPractice,
+  pxzModeLabel,
+  pxzNo,
+  pxzPickLabel,
+  type PxzMode,
+  type PxzPracticeSess,
+  type PxzQuiz,
+  type PxzStep,
+} from "@/data/pxzAnnual";
+import { coursePhases, pendingPhaseQuizAfterStep, phaseQuizOf, phaseOfStep, practiceStepBlocked } from "@/lib/phase-quiz";
+import { floatQuizIdsInLesson, resolveGateQuiz } from "@/lib/gate-quiz";
+import { groupStepsForCourse, overlayStepFromPack, playableSteps as playableStepsForCourse } from "@/lib/sim-course-nav";
+import {
+  buildDockChecks,
+  currentOpGuideFromPack,
+  currentOpIdResolved,
+  resolveOpId,
+  resolveQuizId,
+  stepCompleteFromPack,
+} from "@/lib/sim-op-engine";
+import {
+  collectTargetsUnlocked,
+  distractorFlashMessage,
+  distractorsForStep,
+  entryFloatQuizId,
+  floatOpAfterLastSceneMulti,
+  highlightNextSceneTarget,
+  practiceSceneSelectPrompt,
+} from "@/lib/sim-scene-select";
+import { pendingGateFloatQuiz } from "@/lib/gate-quiz";
+import { lessonSceneLayers } from "@/lib/lesson-scene-layers";
+import { applyPackPick } from "@/lib/sim-pack-pick";
+import { barrierHoistFromPack, diagnosisConfirmFromPack } from "@/lib/pack-step-cues";
+import { demoPackAdvanceAction } from "@/lib/sim-demo-advance";
+import { viewForStep } from "@/lib/sim-camera-view";
+import {
+  opDemoCheckListOn,
+  packLessonByStep,
+  ensureLearnerQuizPin,
+  gradeQuizAnswers,
+  quizAnswerMatch,
+  resolveLearnerQuiz,
+  sceneCheckListTitle,
+  syntheticPassedQuizReview,
+} from "@/lib/course-editor";
+import { isSceneMultiHow } from "@/lib/sim-pack-how";
+import type { TeachQuiz } from "@/types/training";
+import {
+  applyExamFail,
+  examCourseHref,
+  examEnterBlock,
+  examPassLine,
+  maybeFinishRetrain,
+  pushArchive,
+  teachQuizzes,
+  resetCourseProgress,
+  sessionById,
+  sessionStatus,
+  syncLearnerScores,
+  syncPersonObjectProgress,
+} from "@/lib/domain";
+import { applyPaperScoreForPlan } from "@/lib/training-plan";
+import { nowStamp } from "@/lib/clone";
+
+type QuizState = { quiz: PxzQuiz; fromPick?: string } | null;
+
+function nextCollect(step: PxzStep, collected: string[]) {
+  return (step.collect || []).find((id) => !collected.includes(id)) || null;
+}
+
+function nextBeat(step: PxzStep, flags: Record<string, boolean>) {
+  return (step.sequence || []).find((b) => !flags[b.flag]) || null;
+}
+
+function demoStepQuizIds(st: PxzStep, lesson?: import("@/types/training").CourseLesson) {
+  const ids = new Set<string>(floatQuizIdsInLesson(lesson, st));
+  if (st.quiz) ids.add(st.quiz.id);
+  st.sequence?.forEach((b) => {
+    if (b.quiz) ids.add(b.quiz);
+  });
+  return [...ids];
+}
+
+function stepComplete(
+  step: PxzStep,
+  collected: string[],
+  flags: Record<string, boolean>,
+  quizOk: Record<string, boolean>,
+  mode: PxzMode,
+  packLesson?: import("@/types/training").CourseLesson,
+  tool = "",
+) {
+  if (!step.playable) return false;
+  const fromPack = stepCompleteFromPack(packLesson, step, { collected, flags, quizOk, tool });
+  if (fromPack !== null) return fromPack;
+  if (step.id === "S03" && step.sequence?.length) {
+    const seqDone = step.sequence.every((b) => flags[b.flag]);
+    if (!seqDone) return false;
+    return !!quizOk[step.quiz?.id || ""];
+  }
+  if (step.id === "S06") {
+    if (!flags.localMode || !flags.tryStart || !quizOk.Q03) return false;
+    return (step.collect || []).every((id) => collected.includes(id));
+  }
+  if (step.id === "S07") {
+    if (!flags.permitOpen) return false;
+    return (step.collect || []).every((id) => collected.includes(id));
+  }
+  if (step.id === "S10") {
+    if (!(step.collect || []).every((id) => collected.includes(id))) return false;
+    return !!flags.listGen && !!flags.listConfirm && !!quizOk.Q04;
+  }
+  if (step.collect?.length) {
+    const got = step.collect.every((id) => collected.includes(id));
+    if (!got) return false;
+    if (step.quiz && step.quizAfter === "collect") return !!quizOk[step.quiz.id];
+    return true;
+  }
+  if (step.quizAfter === "action") return !!quizOk[step.quiz?.id || ""];
+  if (step.sequence?.length) {
+    const seqDone = step.sequence.every((b) => flags[b.flag]);
+    if (!seqDone) return false;
+    const qid = step.sequence.find((b) => b.quiz)?.quiz;
+    if (qid) return !!quizOk[qid];
+    return true;
+  }
+  return !!quizOk[step.quiz?.id || ""];
+}
+
+function sleep(ms: number) {
+  return new Promise((r) => window.setTimeout(r, ms));
+}
+
+function formatElapsed(sec: number) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function parseMode(raw?: string): PxzMode {
+  if (raw === "demo") return "demo";
+  if (raw === "exam") return "exam";
+  return "practice";
+}
+
+/** 仅 Vite 开发构建为 true；`npm run build` 后整块 UI 不渲染 */
+const DEV_STEP_JUMP = import.meta.env.DEV;
+
+export function PxzAnnualPage() {
+  const search = useSearch({ strict: false }) as { mode?: string; sid?: string; step?: string; reviewQid?: string };
+  const navigate = useNavigate();
+  const { data, commit } = useTrainingData();
+  const user = useUser();
+  const mode = parseMode(search.mode);
+  const teach = mode === "demo";
+  const searchStep = search.step && /^S\d+$/i.test(search.step) ? search.step.toUpperCase() : "";
+  const examSid = search.sid || "ex-pxz-open";
+
+  const saved = data?.session.pxzPractice;
+  const [slim, setSlim] = useState(false);
+  const [stepId, setStepId] = useState(() => {
+    if (searchStep && (teach || mode === "practice")) return searchStep;
+    if (mode === "practice" && saved?.stepId) return saved.stepId;
+    return "S01";
+  });
+
+  useEffect(() => {
+    if (searchStep && (teach || mode === "practice")) setStepId(searchStep);
+  }, [searchStep, teach, mode]);
+  const [doneIds, setDoneIds] = useState<string[]>(() => (mode === "practice" && saved?.doneIds) || []);
+  const [collected, setCollected] = useState<string[]>(() => (mode === "practice" && saved?.collected) || []);
+  const [flags, setFlags] = useState<Record<string, boolean>>(() => (mode === "practice" && saved?.flags) || {});
+  const [tool, setTool] = useState(() => (mode === "practice" && saved?.tool) || "");
+  const [badTool, setBadTool] = useState("");
+  const [score, setScore] = useState(() => (mode === "practice" && saved?.score) || 100);
+  const [deduct, setDeduct] = useState<string[]>(() => (mode === "practice" && saved?.deduct) || []);
+  const [hint, setHint] = useState("");
+  const [quiz, setQuiz] = useState<QuizState>(null);
+  const [quizErr, setQuizErr] = useState("");
+  const [phaseQuiz, setPhaseQuiz] = useState<TeachQuiz | null>(null);
+  const [phaseAns, setPhaseAns] = useState<Record<string, number>>({});
+  const [phaseMsg, setPhaseMsg] = useState("");
+  const [phaseReview, setPhaseReview] = useState<{ score: number; passed: boolean; rows: QuizReviewRow[] } | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [diagnosisSecLeft, setDiagnosisSecLeft] = useState(0);
+  const [quizOk, setQuizOk] = useState<Record<string, boolean>>(() => (mode === "practice" && saved?.quizOk) || {});
+  const [flash, setFlash] = useState<string | null>(null);
+  const [finished, setFinished] = useState(() => (mode === "practice" && saved?.finished) || false);
+  const [locateKey, setLocateKey] = useState(mode === "demo" ? 1 : 0);
+  const [playing, setPlaying] = useState(false);
+  const [errorCount, setErrorCount] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+
+  const playRef = useRef(false);
+  const skipSave = useRef(true);
+  const live = useRef({ collected, flags, quizOk, tool, quiz, stepId, doneIds, score, deduct, finished, step: PXZ_STEPS[0] as PxzStep });
+  const pickRef = useRef<(id: string, toolNow?: string) => void>(() => undefined);
+  const answerRef = useRef<(idx: number) => void>(() => undefined);
+
+  const teachCourse = data?.teachCourses.find((c) => c.id === "pxz-annual");
+  useEffect(() => {
+    const qid = search.reviewQid;
+    if (!qid || !data || !teachCourse) return;
+    if (!data.session.quizById?.[qid]) return;
+    const raw = teachQuizzes(data, teachCourse).find((x) => x.id === qid);
+    if (!raw) return;
+    const qz = resolveLearnerQuiz(data, raw);
+    const rec = data.session.quizRecById?.[qid] || syntheticPassedQuizReview(qz);
+    setPhaseQuiz(qz);
+    setPhaseReview({ score: rec.score, passed: rec.passed, rows: rec.rows });
+    setPhaseAns({});
+    setPhaseMsg("");
+  }, [search.reviewQid, data, teachCourse]);
+  useEffect(() => {
+    if (!data || !teachCourse || !phaseQuiz) return;
+    commit((d) => {
+      const raw = teachQuizzes(d, teachCourse).find((x) => x.id === phaseQuiz.id);
+      if (raw) ensureLearnerQuizPin(d, raw);
+    });
+  }, [commit, data, phaseQuiz?.id, teachCourse]);
+  const packLesson = packLessonByStep(teachCourse?.pack, stepId);
+  const playableList = useMemo(() => playableStepsForCourse(teachCourse), [teachCourse]);
+  const treeGroups = useMemo(() => groupStepsForCourse(teachCourse), [teachCourse]);
+  const courseTitle = teachCourse?.title || PXZ_COURSE_TITLE;
+  const courseCode = teachCourse?.pack?.code || "SOP-PXZ-ANNUAL";
+  const baseStep = PXZ_STEPS.find((s) => s.id === stepId) || PXZ_STEPS[0];
+  const step = useMemo(
+    () => overlayStepFromPack(baseStep, teachCourse, stepId),
+    [baseStep, teachCourse, stepId],
+  );
+  const simState = useMemo(
+    () => ({ collected, flags, quizOk, tool }),
+    [collected, flags, quizOk, tool],
+  );
+  const currentPackOp = useMemo(() => {
+    const id = currentOpIdResolved(packLesson, step, simState);
+    if (!id) return undefined;
+    return packLesson?.operations?.find((o, i) => resolveOpId(step.id, o, i) === id);
+  }, [packLesson, step, simState]);
+  const namedRows = currentPackOp && isSceneMultiHow(currentPackOp.how) ? currentPackOp.targets || [] : [];
+  const listStyle = opDemoCheckListOn(currentPackOp, mode) ? "named" : "off";
+  const listTitle = sceneCheckListTitle();
+  const sceneLayers = useMemo(() => lessonSceneLayers(packLesson, quizOk, step.id), [packLesson, quizOk, step.id]);
+  const diagnosisConfirm = useMemo(
+    () => diagnosisConfirmFromPack(packLesson, step, flags),
+    [packLesson, step, flags.listGen, flags.listConfirm],
+  );
+  const practicePrompt = practiceSceneSelectPrompt(packLesson, step, simState);
+  const complete = stepComplete(step, collected, flags, quizOk, mode, packLesson, tool);
+  const view = useMemo(() => viewForStep(packLesson, step, simState), [packLesson, step, simState]);
+  const highlight =
+    teach && !quiz && !phaseQuiz && !confirmOpen
+      ? derivedHighlight(step, collected, flags, tool, quizOk, packLesson, simState)
+      : null;
+
+  const visual = useMemo(
+    () => ({
+      view,
+      locateKey,
+      highlight,
+      flash,
+      collected,
+      selectedTool: tool,
+      showToolsPallet: sceneLayers.showToolsPallet,
+      showIsoTools: sceneLayers.showIsoTools,
+      showStopConfirm: sceneLayers.showStopConfirm,
+      showPermit: sceneLayers.showPermit,
+      showHopperClear: sceneLayers.showHopperClear,
+      showDischarge: sceneLayers.showDischarge,
+      showDiagnose: sceneLayers.showDiagnose,
+      flags: {
+        ...flags,
+        "MD013": collected.includes("MD013") || !!flags["MD013"],
+        "MD014": collected.includes("MD014") || !!flags["MD014"],
+        "MD015": collected.includes("MD015") || !!flags["MD015"],
+        lubeOff: collected.includes("MD013"),
+        airOff: collected.includes("MD015"),
+      },
+      barrierHoist: barrierHoistFromPack(packLesson, step, simState),
+    }),
+    [view, locateKey, highlight, flash, collected, flags, tool, step, packLesson, simState, sceneLayers],
+  );
+  const checks = useMemo(
+    () => buildDockChecks(packLesson, step, simState, mode),
+    [packLesson, step, simState, mode],
+  );
+  live.current = { collected, flags, quizOk, tool, quiz, stepId, doneIds, score, deduct, finished, step };
+
+  useEffect(() => {
+    if (mode !== "exam" || !data || !user) return;
+    const examSess = sessionById(data, examSid);
+    if (examSess && sessionStatus(examSess) !== "考试中") {
+      void navigate({ to: "/learn", search: { tab: "exam" } });
+      return;
+    }
+    if (examSess) {
+      const block = examEnterBlock(data, examSess, user.name);
+      if (block?.type === "retrain") {
+        void navigate({ to: examCourseHref(data, block.courseId || examSess.courseId || "pxz-annual") });
+        return;
+      }
+      if (block?.type === "prereq") {
+        void navigate({ to: examCourseHref(data, block.courseId) });
+        return;
+      }
+      if (block?.type === "nomakeup") {
+        void navigate({ to: "/learn", search: { tab: "exam" } });
+      }
+    }
+  }, [data, user, mode, examSid, navigate]);
+
+  useEffect(() => {
+    if (mode !== "practice" || !data) return;
+    if (skipSave.current) {
+      skipSave.current = false;
+      return;
+    }
+    const snap: PxzPracticeSess = {
+      stepId,
+      doneIds,
+      collected,
+      flags,
+      quizOk,
+      score,
+      deduct,
+      finished,
+      tool,
+    };
+    commit((d) => {
+      d.session.pxzPractice = snap;
+      d.session.courseDone["pxz-annual"] = true;
+      if (finished) d.session.sim.done.pxz = true;
+      if (user) {
+        const pct = finished ? 100 : Math.round((doneIds.length / Math.max(1, playableList.length)) * 100);
+        syncPersonObjectProgress(d, user.name, "课程", "pxz-annual", {
+          status: finished ? "已完成" : "进行中",
+          progress: pct,
+          doneAt: finished ? nowStamp() : "",
+        });
+      }
+    });
+  }, [mode, stepId, doneIds, collected, flags, quizOk, score, deduct, finished, tool, commit, data, user]);
+
+  useEffect(() => {
+    return () => {
+      playRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (finished || quiz) return;
+    const pendingQ = packLesson?.operations?.length
+      ? pendingGateFloatQuiz(packLesson, step, simState)
+      : null;
+    if (pendingQ && !quizOk[pendingQ]) {
+      const q = resolveGateQuiz(pendingQ, step, packLesson);
+      if (q) {
+        setQuiz({ quiz: q });
+        setQuizErr("");
+        return;
+      }
+    }
+    if (!packLesson?.operations?.length) {
+      const entryQ = entryFloatQuizId(packLesson, step);
+      if (entryQ && !quizOk[entryQ]) {
+        const q = resolveGateQuiz(entryQ, step, packLesson);
+        if (q) {
+          setQuiz({ quiz: q });
+          setQuizErr("");
+          return;
+        }
+      }
+      if (step.id === "S03" && step.quiz && flags.ctrlLoop && !quizOk[step.quiz.id]) {
+        const q = resolveGateQuiz(step.quiz.id, step, packLesson);
+        if (q) setQuiz({ quiz: q });
+        setQuizErr("");
+        return;
+      }
+      if (step.id === "S10" && flags.listConfirm && step.quiz && !quizOk.Q04) {
+        const q = resolveGateQuiz(step.quiz.id, step, packLesson);
+        if (q) setQuiz({ quiz: q });
+        setQuizErr("");
+      }
+    }
+    if (diagnosisConfirmFromPack(packLesson, step, flags)) {
+      setConfirmOpen(true);
+      return;
+    }
+    if (flags.listConfirm) setConfirmOpen(false);
+  }, [stepId, finished, step, quizOk, quiz, flags.ctrlLoop, flags.listGen, flags.listConfirm, packLesson, simState]);
+
+  useEffect(() => {
+    const t = window.setInterval(() => setElapsed((n) => n + 1), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    if (!confirmOpen || !diagnosisConfirm) {
+      setDiagnosisSecLeft(0);
+      return;
+    }
+    const dwell = diagnosisConfirm.dwellSec;
+    setDiagnosisSecLeft(dwell);
+    const started = Date.now();
+    const tick = window.setInterval(() => {
+      setDiagnosisSecLeft(Math.max(0, dwell - Math.floor((Date.now() - started) / 1000)));
+    }, 200);
+    const done = window.setTimeout(() => {
+      setFlags((f) => ({ ...f, listConfirm: true }));
+      setConfirmOpen(false);
+    }, dwell * 1000);
+    return () => {
+      window.clearInterval(tick);
+      window.clearTimeout(done);
+    };
+  }, [confirmOpen, diagnosisConfirm]);
+
+  function locate() {
+    if (mode !== "demo") return;
+    setLocateKey((k) => k + 1);
+  }
+
+  function restartPractice() {
+    const fresh = emptyPxzPractice();
+    playRef.current = false;
+    setPlaying(false);
+    setStepId(fresh.stepId);
+    setDoneIds(fresh.doneIds);
+    setCollected(fresh.collected);
+    setFlags(fresh.flags);
+    setTool(fresh.tool);
+    setBadTool("");
+    setScore(fresh.score);
+    setDeduct(fresh.deduct);
+    setQuizOk(fresh.quizOk);
+    setFinished(fresh.finished);
+    setQuiz(null);
+    setQuizErr("");
+    setPhaseQuiz(null);
+    setPhaseAns({});
+    setPhaseMsg("");
+    setConfirmOpen(false);
+    setHint("");
+    setFlash(null);
+    setErrorCount(0);
+    setElapsed(0);
+    commit((d) => resetCourseProgress(d, "pxz-annual"));
+  }
+
+  function bumpDeduct(n: number, label: string) {
+    if (mode === "demo") return;
+    setErrorCount((c) => c + 1);
+    setScore((s) => Math.max(0, s - n));
+    setDeduct((d) => (d.includes(label) ? d : d.concat(label)));
+  }
+
+  function flashObj(id: string, msg: string) {
+    setFlash(id);
+    setHint(teach ? msg : "");
+    window.setTimeout(() => {
+      setFlash(null);
+      setHint("");
+    }, 900);
+  }
+
+  function markDone(cur: PxzStep) {
+    setDoneIds((ids) => (ids.includes(cur.id) ? ids : ids.concat(cur.id)));
+  }
+
+  function devJumpTo(id: string) {
+    const s = PXZ_STEPS.find((x) => x.id === id);
+    if (!s?.playable) return;
+    const targetIdx = playableList.findIndex((x) => x.id === id);
+    if (targetIdx < 0) return;
+    const priorDone = playableList.slice(0, targetIdx).map((x) => x.id);
+    setFinished(false);
+    setDoneIds(priorDone);
+    setStepId(s.id);
+    setCollected([]);
+    setFlags({});
+    setQuizOk({});
+    setQuiz(null);
+    setQuizErr("");
+    setPhaseQuiz(null);
+    setPhaseAns({});
+    setPhaseMsg("");
+    setConfirmOpen(false);
+    setTool("");
+    setBadTool("");
+    setHint("");
+    setFlash(null);
+    const targetPhase = phaseOfStep(s.id, teachCourse);
+    const phases = coursePhases(teachCourse);
+    const tIdx = phases.findIndex((p) => p.id === targetPhase?.id);
+    if (data && teachCourse) {
+      commit((d) => {
+        const row = d.teachCourses.find((c) => c.id === "pxz-annual");
+        if (!row) return;
+        phases.slice(0, Math.max(0, tIdx)).forEach((p) => {
+          const qz = phaseQuizOf(row, p.id);
+          if (qz) d.session.quizById[qz.id] = true;
+        });
+      });
+    }
+  }
+
+  function goNextStep() {
+    const idx = playableList.findIndex((s) => s.id === step.id);
+    const nxt = playableList[idx + 1];
+    markDone(step);
+    setQuiz(null);
+    setQuizErr("");
+    setTool("");
+    setBadTool("");
+    if (!nxt) {
+      setFinished(true);
+      setHint("");
+      if (data && mode === "exam") {
+        commit((d) => {
+          const snap = d.session.pxzPractice || emptyPxzPractice();
+          snap.finished = true;
+          snap.score = score;
+          snap.deduct = deduct;
+          d.session.pxzPractice = snap;
+          syncLearnerScores(d);
+          pushArchive(d, "旋回破碎机实训考试 " + score + " 分");
+          const ex = sessionById(d, examSid);
+          if (user && ex) {
+            const row = ex.rows.find((r) => r.name === user.name);
+            if (row) {
+              row.score = score;
+              row.status = "已交卷";
+              row.attemptsUsed = (row.attemptsUsed || 0) + 1;
+              row.submittedAt = nowStamp();
+              row.deduct = deduct.slice();
+            }
+            const pass = score >= examPassLine(ex);
+            if (ex.paperId && ex.tplId) {
+              applyPaperScoreForPlan(d, user.name, ex.tplId, ex.paperId, score, {
+                doneAt: nowStamp(),
+                scoreRef: ex.id,
+              });
+            }
+            if (!pass) applyExamFail(d, ex, user.name);
+          }
+        });
+      } else if (data && mode !== "demo") {
+        commit((d) => {
+          d.session.courseDone["pxz-annual"] = true;
+          d.session.sim.done.pxz = true;
+          if (d.session.pxzPractice) d.session.pxzPractice.finished = true;
+          pushArchive(d, "完成旋回破碎机年度检修前置段，得分 " + score);
+          if (user) maybeFinishRetrain(d, user.name, "pxz-annual");
+        });
+      }
+      return;
+    }
+    setStepId(nxt.id);
+    setHint("");
+    locate();
+  }
+
+  function openQuiz(q: PxzQuiz, fromPick?: string) {
+    if (quizOk[q.id]) return true;
+    setQuiz({ quiz: q, fromPick });
+    setQuizErr("");
+    return false;
+  }
+
+  function handlePick(pickId: string, toolNow = tool) {
+    if (finished || quiz || phaseQuiz || confirmOpen) return;
+    if (!step.playable) return;
+
+    const packPick = applyPackPick(pickId, packLesson, step, simState);
+    if (packPick.kind === "blocked" || packPick.kind === "wrong") {
+      flashObj(pickId, teach ? packPick.teachMsg || "" : "");
+      if (!teach) bumpDeduct(packPick.deduct, packPick.kind === "wrong" ? packPick.label : "顺序拦截 −4");
+      return;
+    }
+    if (packPick.kind === "ok") {
+      if (packPick.collected) setCollected(packPick.collected);
+      if (packPick.flags) setFlags((f) => ({ ...f, ...packPick.flags }));
+      if (packPick.setTool !== undefined) {
+        setBadTool("");
+        setTool(packPick.setTool);
+      }
+      if (packPick.clearTool) setTool("");
+      if (packPick.openQuizId) {
+        const q = resolveGateQuiz(packPick.openQuizId, step, packLesson);
+        if (q && !quizOk[q.id]) openQuiz(q);
+      }
+      setHint("");
+      locate();
+      return;
+    }
+
+    const distractorIds = distractorsForStep(packLesson, step, simState, step.distract);
+    if (distractorIds.includes(pickId)) {
+      const withMeta = packLesson?.operations?.find((o) => o.distractors?.some((d) => d.modelId === pickId));
+      flashObj(pickId, teach ? distractorFlashMessage(withMeta?.distractors) : "");
+      bumpDeduct(8, "干扰工装 −8");
+      return;
+    }
+
+    const packDrivesS03 = !!(packLesson?.operations?.length && step.id === "S03");
+
+    const pickedTool = step.tools?.find((t) => t.id === pickId);
+    if (pickedTool && !packDrivesS03) {
+      if (!pickedTool.ok) {
+        setBadTool(pickedTool.id);
+        bumpDeduct(8, "工具错误 −8");
+        flashObj(pickId, teach ? "开口扳手不能用于电气隔离。" : "");
+        return;
+      }
+      const beat = nextBeat(step, flags);
+      if (step.sequence?.length && beat && beat.tool !== pickedTool.id) {
+        const msg = teach
+          ? beat.tool
+            ? `当前应先完成：${pxzPickLabel(beat.tool)} → ${pxzPickLabel(beat.pick)}。`
+            : `请先点${pxzPickLabel(beat.pick)}；未分闸、未验电前不要拿${pickedTool.name}。`
+          : "";
+        flashObj(pickId, msg);
+        if (!teach) bumpDeduct(4, "顺序拦截 −4");
+        return;
+      }
+      setBadTool("");
+      setTool(pickedTool.id);
+      setHint("");
+      return;
+    }
+    if (pickId === "TG001" || pickId === "TG002" || pickId === "TG003") return;
+
+    const beat = nextBeat(step, flags);
+    if (step.sequence?.length && beat && !packDrivesS03) {
+      const allowCollect =
+        (step.id === "S07" && flags.permitOpen && step.collect?.includes(pickId)) ||
+        (step.id === "S06" && quizOk.Q03 && step.collect?.includes(pickId));
+      if (pickId === beat.pick) {
+        if (beat.tool && toolNow !== beat.tool) {
+          bumpDeduct(8, "工具错误 −8");
+          flashObj(pickId, teach ? `请先点场景中的 ${step.tools?.find((t) => t.id === beat.tool)?.name}。` : "");
+          return;
+        }
+        if (beat.require && !flags[beat.require]) {
+          bumpDeduct(4, "顺序拦截 −4");
+          flashObj(pickId, teach ? (beat.require === "hvTested" ? "未验电，不能挂锁。" : "前置条件未完成。") : "");
+          return;
+        }
+        if (beat.quiz) {
+          const q = resolveGateQuiz(beat.quiz, step, packLesson);
+          if (q && !quizOk[q.id]) {
+            setFlags((f) => ({ ...f, [beat.flag]: true }));
+            openQuiz(q, pickId);
+            locate();
+            return;
+          }
+        }
+        setFlags((f) => ({ ...f, [beat.flag]: true }));
+        if (step.id === "S03") setTool("");
+        setHint("");
+        locate();
+        return;
+      }
+      if (step.sequence.some((b) => b.pick === pickId && flags[b.flag])) return;
+      if (!allowCollect) {
+        bumpDeduct(6, "对象错误 −6");
+        flashObj(pickId, teach ? "请点当前高亮对象。" : "");
+        return;
+      }
+    }
+
+    if (step.collect?.length && !packLesson?.operations?.length) {
+      const gate = collectTargetsUnlocked(packLesson, step, simState, pickId);
+      if (!gate.ok) {
+        flashObj(pickId, teach ? gate.teachMsg || "" : "");
+        if (!teach) bumpDeduct(4, "顺序拦截 −4");
+        return;
+      }
+      if (step.id === "S06" && !quizOk.Q03) {
+        flashObj(pickId, teach ? "请先完成试启动确认题。" : "");
+        if (!teach) bumpDeduct(4, "顺序拦截 −4");
+        return;
+      }
+      if (step.id === "S07") {
+        if (!flags.permitOpen) {
+          flashObj(pickId, teach ? "请先打开许可箱。" : "");
+          if (!teach) bumpDeduct(4, "顺序拦截 −4");
+          return;
+        }
+        const permits = ["MD023", "MD024"];
+        const ppe = ["MD025", "MD026", "MD027", "MD028"];
+        const permitsDone = permits.every((id) => collected.includes(id));
+        if (!permitsDone) {
+          if (!permits.includes(pickId)) {
+            bumpDeduct(6, "对象错误 −6");
+            flashObj(pickId, teach ? "请先勾选起重许可与高处许可。" : "");
+            return;
+          }
+        } else if (!ppe.includes(pickId) && !permits.includes(pickId)) {
+          bumpDeduct(6, "对象错误 −6");
+          flashObj(pickId, teach ? "请点齐四项防护用品。" : "");
+          return;
+        }
+      }
+      if (step.id === "S10") {
+        const seen = (step.collect || []).every((id) => collected.includes(id) || id === pickId);
+        if (pickId === "MD036") {
+          if (!seen && !(step.collect || []).every((id) => collected.includes(id))) {
+            bumpDeduct(4, "顺序拦截 −4");
+            flashObj(pickId, teach ? "请先查看衬板与油样。" : "");
+            return;
+          }
+          setFlags((f) => ({ ...f, listGen: true }));
+          setHint("");
+          locate();
+          return;
+        }
+      }
+      if (step.collect.includes(pickId)) {
+        const nextCollected = collected.includes(pickId) ? collected : collected.concat(pickId);
+        setCollected((c) => (c.includes(pickId) ? c : c.concat(pickId)));
+        const all = step.collect.every((id) => nextCollected.includes(id));
+        setHint("");
+        const floatAfter = floatOpAfterLastSceneMulti(packLesson);
+        if (all && floatAfter) {
+          const qid = resolveQuizId(floatAfter, step);
+          const q = qid ? resolveGateQuiz(qid, step, packLesson) : undefined;
+          if (q && !quizOk[q.id]) openQuiz(q);
+        } else if (all && step.quiz && step.quizAfter === "collect" && !floatOpAfterLastSceneMulti(packLesson)) {
+          const q = resolveGateQuiz(step.quiz.id, step, packLesson);
+          if (q) openQuiz(q);
+        }
+        locate();
+        return;
+      }
+      bumpDeduct(6, "对象错误 −6");
+      flashObj(pickId, teach ? "请点高亮工装。" : "");
+      return;
+    }
+
+    if (step.quizAfter === "action") {
+      if (pickId === "obj-ctrl" || pickId === step.dockAction?.id) {
+        setFlags((f) => ({ ...f, stopped: true }));
+        if (step.quiz) {
+          const q = resolveGateQuiz(step.quiz.id, step, packLesson);
+          if (q) openQuiz(q);
+        }
+        locate();
+        return;
+      }
+      bumpDeduct(6, "对象错误 −6");
+      flashObj(pickId, teach ? "请点控制室话机。" : "");
+    }
+  }
+  pickRef.current = handlePick;
+
+  function answerQuiz(idx: number) {
+    if (!quiz) return;
+    const q = quiz.quiz;
+    if (idx === q.a) {
+      setQuizOk((m) => ({ ...m, [q.id]: true }));
+      setQuiz(null);
+      setQuizErr("");
+      setHint("");
+      if (step.id === "S06" && q.id === "Q03") {
+        if (teach) locate();
+        else setLocateKey((k) => k + 1);
+      } else if (step.quizAfter === "action") {
+        setFlags((f) => ({ ...f, stopped: true, stopOk: true }));
+      }
+      locate();
+      return;
+    }
+    bumpDeduct(5, `${q.id} 答错 −5`);
+    setQuizErr(teach ? q.explain : "");
+  }
+  answerRef.current = answerQuiz;
+
+  function demoAdvanceOnce() {
+    const st = live.current.step;
+    const col = live.current.collected;
+    const fl = live.current.flags;
+    const qok = live.current.quizOk;
+    const les = packLessonByStep(teachCourse?.pack, st.id);
+    const demoState = {
+      collected: col,
+      flags: fl,
+      quizOk: qok,
+      tool: live.current.tool,
+    };
+    const packAct = demoPackAdvanceAction(les, st, demoState);
+    if (packAct.type === "pick") {
+      pickRef.current(packAct.id, packAct.tool);
+      return;
+    }
+    if (packAct.type === "quiz") {
+      const q = resolveGateQuiz(packAct.quizId, st, les);
+      if (q) openQuiz(q);
+      return;
+    }
+    if (les?.operations?.length) return;
+    if (st.sequence?.length) {
+      const beat = nextBeat(st, fl);
+      if (beat) {
+        if (beat.tool && live.current.tool !== beat.tool) {
+          pickRef.current(beat.tool);
+          return;
+        }
+        pickRef.current(beat.pick, beat.tool || live.current.tool);
+        return;
+      }
+    }
+    if (st.id === "S10") {
+      const id = nextCollect(st, col);
+      if (id) {
+        pickRef.current(id);
+        return;
+      }
+      if (!fl.listGen) {
+        pickRef.current("MD036");
+        return;
+      }
+      if (!fl.listConfirm) return;
+      if (st.quiz && !qok[st.quiz.id]) {
+        const les = packLessonByStep(teachCourse?.pack, st.id);
+        const q = resolveGateQuiz(st.quiz.id, st, les);
+        if (q) openQuiz(q);
+      }
+      return;
+    }
+    if (st.collect?.length) {
+      if (st.id === "S06" && !qok.Q03) return;
+      const id = nextCollect(st, col);
+      if (id) {
+        pickRef.current(id);
+        return;
+      }
+      if (st.quiz && st.quizAfter === "collect" && !qok[st.quiz.id]) {
+        const les = packLessonByStep(teachCourse?.pack, st.id);
+        const q = resolveGateQuiz(st.quiz.id, st, les);
+        if (q) openQuiz(q);
+      }
+      return;
+    }
+    if (st.quizAfter === "action") {
+      pickRef.current("obj-ctrl");
+      return;
+    }
+  }
+
+  function resetDemoStepForReplay(st: PxzStep) {
+    if (st.collect?.length) {
+      setCollected((c) => c.filter((id) => !st.collect!.includes(id)));
+    }
+    if (st.sequence?.length) {
+      setFlags((f) => {
+        const next = { ...f };
+        st.sequence!.forEach((b) => {
+          delete next[b.flag];
+        });
+        return next;
+      });
+    }
+    if (st.quizAfter === "action") {
+      setFlags((f) => {
+        const next = { ...f };
+        delete next.stopped;
+        delete next.stopOk;
+        return next;
+      });
+    }
+    if (st.id === "S10") {
+      setFlags((f) => {
+        const next = { ...f };
+        delete next.listGen;
+        delete next.listConfirm;
+        return next;
+      });
+      setConfirmOpen(false);
+    }
+    const qids = demoStepQuizIds(st, packLessonByStep(teachCourse?.pack, st.id));
+    if (qids.length) {
+      setQuizOk((m) => {
+        const next = { ...m };
+        qids.forEach((id) => delete next[id]);
+        return next;
+      });
+    }
+    setTool("");
+    setBadTool("");
+    setQuiz(null);
+    setQuizErr("");
+    setHint("");
+  }
+
+  async function playCurrentStep() {
+    if (mode !== "demo" || playing) return;
+    stopPlay();
+    resetDemoStepForReplay(step);
+    playRef.current = true;
+    setPlaying(true);
+    locate();
+    await sleep(700);
+    let guard = 0;
+    while (playRef.current && guard++ < 40) {
+      const st = PXZ_STEPS.find((s) => s.id === live.current.stepId) || step;
+      const q = live.current.quiz;
+      if (q) {
+        await sleep(1200);
+        if (!playRef.current) break;
+        answerRef.current(q.quiz.a);
+        await sleep(400);
+        continue;
+      }
+      const les = packLessonByStep(teachCourse?.pack, st.id);
+      if (stepComplete(st, live.current.collected, live.current.flags, live.current.quizOk, "demo", les, live.current.tool))
+        break;
+      demoAdvanceOnce();
+      await sleep(900);
+    }
+    playRef.current = false;
+    setPlaying(false);
+  }
+
+  function stopPlay() {
+    playRef.current = false;
+    setPlaying(false);
+  }
+
+  function onNext() {
+    if (!complete || quiz || finished || confirmOpen || phaseQuiz) return;
+    const pending = pendingPhaseQuizAfterStep(data || null, teachCourse, step.id, mode);
+    if (pending) {
+      markDone(step);
+      setPhaseQuiz(pending);
+      setPhaseAns({});
+      setPhaseMsg("");
+      setPhaseReview(null);
+      return;
+    }
+    goNextStep();
+  }
+
+  function submitPhaseQuiz() {
+    if (!phaseQuiz) return;
+    const items = phaseQuiz.questions || [];
+    const keyOf = (item: (typeof items)[number], i: number) => item.id || String(i);
+    for (let i = 0; i < items.length; i++) {
+      if (phaseAns[keyOf(items[i], i)] == null) {
+        setPhaseMsg("请完成全部题目后再提交。");
+        return;
+      }
+    }
+    const graded = gradeQuizAnswers(items, phaseAns, keyOf);
+    const correct = graded.filter((r) => r.ok).length;
+    const scorePct = items.length ? Math.round((correct / items.length) * 100) : 0;
+    const passed = scorePct >= phaseQuiz.pass;
+    const rows = graded.map((r) => ({ item: r.item, ok: r.ok, ans: r.ans }));
+    setPhaseReview({
+      score: scorePct,
+      passed,
+      rows,
+    });
+    commit((d) => {
+      d.session.quizRecById = {
+        ...(d.session.quizRecById || {}),
+        [phaseQuiz.id]: { score: scorePct, passed, rows },
+      };
+    });
+    setPhaseMsg(passed ? "" : `未通过（${scorePct} 分，及格 ${phaseQuiz.pass}）。可对照解析后重考。`);
+  }
+
+  function finishPhaseQuizAfterReview() {
+    if (!phaseQuiz || !phaseReview?.passed) return;
+    const qid = phaseQuiz.id;
+    const scorePct = phaseReview.score;
+    commit((d) => {
+      d.session.quizById[qid] = true;
+      pushArchive(d, `完成《${phaseQuiz.title}》${scorePct} 分`);
+    });
+    setPhaseQuiz(null);
+    setPhaseAns({});
+    setPhaseMsg("");
+    setPhaseReview(null);
+    goNextStep();
+  }
+
+  const opGuide = teach ? currentOpGuideFromPack(packLesson, step, simState, currentOpGuide) : "";
+  const liveHint = teach
+    ? hint ||
+      (finished
+        ? "S01–S10 已完成。"
+        : complete && !quiz && !phaseQuiz
+          ? "本步已完成，可点下一步。"
+          : opGuide)
+    : "";
+  const playableCount = playableList.length;
+  const doneCount = doneIds.filter((id) => playableList.some((s) => s.id === id)).length;
+  const meta = `${courseCode} · PXZ50-65 · ${pxzModeLabel(mode)}`;
+
+  return (
+    <AppChrome opts={{ hideHead: true, noSide: true }}>
+      <div className="sim-page">
+        <div className="sim-bar">
+          <Link className="btn-back" to={mode === "exam" ? "/learn?tab=exam" : "/course/pxz-annual"}>
+            返回
+          </Link>
+          {mode === "practice" ? (
+            <button type="button" className="btn btn-ghost sim-bar-restart" onClick={restartPractice}>
+              重新开始
+            </button>
+          ) : null}
+          {DEV_STEP_JUMP && mode === "practice" ? (
+            <label className="sim-dev-jump">
+              <span className="aside-label">跳步</span>
+              <select value={stepId} onChange={(e) => devJumpTo(e.target.value)} aria-label="开发：快速切换步骤">
+                {PXZ_STEPS.filter((s) => Number(s.id.slice(1)) <= 10).map((s) => (
+                  <option key={s.id} value={s.id} disabled={!s.playable}>
+                    {pxzNo(s)} {s.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          <strong>{courseTitle}</strong>
+          <span className="meta">{meta}</span>
+          <dl className="sim-stats">
+            <div className="sim-stat">
+              <dt>当前阶段</dt>
+              <dd>{step.phase}</dd>
+            </div>
+            <div className="sim-stat">
+              <dt>训练进度</dt>
+              <dd className="num">
+                {doneCount} / {playableCount}
+              </dd>
+            </div>
+            <div className="sim-stat">
+              <dt>错误次数</dt>
+              <dd className="num">{errorCount}</dd>
+            </div>
+            <div className="sim-stat">
+              <dt>实训用时</dt>
+              <dd className="num">{formatElapsed(elapsed)}</dd>
+            </div>
+            <div className="sim-stat">
+              <dt>当前得分</dt>
+              <dd className="num">{mode === "demo" ? "—" : score}</dd>
+            </div>
+          </dl>
+        </div>
+        <div className={`sim-body is-learner-sim${slim ? " is-slim" : ""}`}>
+          <aside className="sim-tree">
+            <div className="sim-tree-head">
+              {slim ? null : <p className="aside-label">课程与场景</p>}
+              <button
+                type="button"
+                className="sim-tree-fold"
+                aria-label={slim ? "展开目录" : "收起目录"}
+                onClick={() => setSlim((v) => !v)}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  {slim ? (
+                    <path d="M6 3.5 11 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  ) : (
+                    <path d="MD010 3.5 5 8l5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  )}
+                </svg>
+              </button>
+            </div>
+            {treeGroups.map((g) => (
+              <div key={g.phase} className="sim-tree-group">
+                <p className="aside-label">{g.phase}</p>
+                {g.steps.map((s) => {
+                  const current = s.id === step.id;
+                  const done = doneIds.includes(s.id);
+                  const phaseLocked = practiceStepBlocked(data || null, teachCourse, s.id, mode);
+                  const locked =
+                    !s.playable ||
+                    phaseLocked ||
+                    (mode === "exam" && s.id !== step.id && !doneIds.includes(s.id)) ||
+                    (mode !== "demo" &&
+                      s.id !== step.id &&
+                      !doneIds.includes(s.id) &&
+                      playableList.findIndex((x) => x.id === s.id) > playableList.findIndex((x) => x.id === step.id));
+                  return (
+                    <button
+                      type="button"
+                      key={s.id}
+                      className={`sim-node${done ? " is-done" : ""}${current ? " is-current" : ""}${locked ? " is-locked" : ""}`}
+                      onClick={() => {
+                        if (locked) return;
+                        if (mode === "demo") stopPlay();
+                        setStepId(s.id);
+                        setQuiz(null);
+                        setPhaseQuiz(null);
+                        setConfirmOpen(false);
+                        setTool("");
+                        setHint("");
+                        if (mode === "demo") locate();
+                      }}
+                    >
+                      {pxzNo(s)} {s.title}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+            <p className="aside-label sim-tree-foot" style={{ marginTop: 12 }}>
+              前置段 {doneCount} / {playableCount}
+            </p>
+          </aside>
+          <section className="sim-stage canvas-bg">
+            <CrusherCanvas onPick={handlePick} visual={visual} hoverLabel={mode === "demo" ? pxzPickLabel : undefined} />
+            {confirmOpen && diagnosisConfirm ? (
+              <div className="sim-quiz" role="dialog" aria-label="诊断记录">
+                <p className="aside-label">诊断记录</p>
+                <h3>{diagnosisConfirm.title}</h3>
+                <ul className="sim-checks">
+                  {diagnosisConfirm.items.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+                <p className="muted num" style={{ marginTop: 12, fontSize: 13 }}>
+                  {diagnosisSecLeft > 0 ? `${diagnosisSecLeft} 秒后自动关闭并进入答题` : "即将进入答题"}
+                </p>
+              </div>
+            ) : null}
+            {phaseQuiz ? (
+              <div className="sim-quiz sim-quiz--phase" role="dialog" aria-label={phaseQuiz.title}>
+                <p className="aside-label">阶段随堂测 · {phaseQuiz.pass} 分及格</p>
+                <h3>{phaseQuiz.title}</h3>
+                <p className="muted" style={{ margin: "0 0 10px", fontSize: 12 }}>
+                  不及格可重考；通过后进入下一阶段。考核模式不出此卷。
+                </p>
+                {phaseReview ? (
+                  <>
+                    <p className="muted num" style={{ marginBottom: 10, fontSize: 13 }}>
+                      得分 {phaseReview.score} / 及格 {phaseQuiz.pass}
+                    </p>
+                    <QuizReviewBlock rows={phaseReview.rows} />
+                    {phaseReview.passed ? (
+                      search.reviewQid ? (
+                        <Link className="btn btn-primary" style={{ marginTop: 12, display: "inline-flex" }} to="/course/pxz-annual">
+                          返回章节
+                        </Link>
+                      ) : (
+                        <button type="button" className="btn btn-primary" style={{ marginTop: 12 }} onClick={finishPhaseQuizAfterReview}>
+                          进入下一阶段
+                        </button>
+                      )
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn"
+                        style={{ marginTop: 12 }}
+                        onClick={() => {
+                          setPhaseReview(null);
+                          setPhaseAns({});
+                          setPhaseMsg("");
+                        }}
+                      >
+                        重新作答
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {(phaseQuiz.questions || []).map((item, i) => {
+                      const qid = item.id || String(i);
+                      return (
+                        <div className="sim-phase-q" key={qid}>
+                          <p>
+                            {i + 1}. {item.q}
+                          </p>
+                          <div className="sim-quiz-opts">
+                            {(item.options || []).map((opt, j) => (
+                              <button
+                                type="button"
+                                key={opt}
+                                className={`sim-quiz-opt${phaseAns[qid] === j ? " is-picked" : ""}`}
+                                onClick={() => setPhaseAns((prev) => ({ ...prev, [qid]: j }))}
+                              >
+                                <span className="num">{String.fromCharCode(65 + j)}</span>
+                                {opt}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                    <button type="button" className="btn btn-primary" style={{ marginTop: 12 }} onClick={submitPhaseQuiz}>
+                      提交
+                    </button>
+                  </>
+                )}
+                {phaseMsg ? <p className="sim-quiz-err">{phaseMsg}</p> : null}
+              </div>
+            ) : null}
+            {quiz ? (
+              <div className="sim-quiz" role="dialog" aria-label={quiz.quiz.id}>
+                <p className="aside-label">{quiz.quiz.id}{teach ? " · 演示已标出答案" : ""}</p>
+                <h3>{quiz.quiz.q}</h3>
+                <div className="sim-quiz-opts">
+                  {quiz.quiz.options.map((opt, i) => (
+                    <button
+                      type="button"
+                      key={opt}
+                      className={`sim-quiz-opt${teach && i === quiz.quiz.a ? " is-answer" : ""}`}
+                      onClick={() => answerQuiz(i)}
+                    >
+                      <span className="num">{String.fromCharCode(65 + i)}</span>
+                      {opt}
+                    </button>
+                  ))}
+                </div>
+                {quizErr ? <p className="sim-quiz-err">{quizErr}</p> : null}
+              </div>
+            ) : null}
+            {liveHint ? (
+              <p className="sim-hint">
+                <span className="sim-guide-k">操作指引</span>
+                <span className="sim-guide-v">{liveHint}</span>
+              </p>
+            ) : null}
+          </section>
+          <aside className="sim-dock">
+            <section className="sim-block">
+              <p className="aside-label">当前步骤</p>
+              <h2>
+                {pxzNo(step)} {step.title}
+              </h2>
+              {teach ? (
+                <ul className="sim-checks">
+                  {checks.map((c) => (
+                    <li key={c.label} className={c.done ? "is-done" : ""}>
+                      {c.done ? "✓ " : ""}
+                      {c.label}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <>
+                  <p className="sim-msg">
+                    {complete ? "本步已完成" : mode === "practice" ? "按现场作业完成本步" : "按规程完成本步"}
+                  </p>
+                  {mode === "practice" && practicePrompt && !complete ? (
+                    <p className="sim-msg">{practicePrompt}</p>
+                  ) : null}
+                  {checks.some((c) => c.done) ? (
+                    <>
+                      <p className="aside-label sim-dock-done-head">已完成</p>
+                      <ul className="sim-checks sim-checks-done-only">
+                        {checks
+                          .filter((c) => c.done)
+                          .map((c) => (
+                            <li key={c.label} className="is-done">
+                              ✓ {c.label}
+                            </li>
+                          ))}
+                      </ul>
+                    </>
+                  ) : null}
+                </>
+              )}
+              {mode === "demo" ? (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  style={{ marginTop: 8 }}
+                  onClick={playing ? stopPlay : playCurrentStep}
+                  disabled={finished}
+                >
+                  {playing ? "停止" : "播放"}
+                </button>
+              ) : null}
+            </section>
+            {listStyle === "named" && namedRows.length ? (
+              <section className="sim-block">
+                <p className="aside-label">{listTitle}</p>
+                <ul className="sim-checks">
+                  {namedRows.map((t) => {
+                    const done = t.modelId ? collected.includes(t.modelId) : false;
+                    return (
+                      <li key={t.modelId || t.label} className={done ? "is-done" : ""}>
+                        {done ? "✓ " : ""}
+                        {t.label}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ) : null}
+            {step.tools ? (
+              <section className="sim-block">
+                <p className="aside-label">当前持有</p>
+                <p className="sim-msg">{step.tools.find((t) => t.id === tool && t.ok)?.name || "未拿起"}</p>
+              </section>
+            ) : null}
+            {step.risk ? (
+              <section className="sim-block">
+                <p className="aside-label">{mode === "exam" ? "过程记录" : "风险提示"}</p>
+                <p className="sim-msg">{mode === "exam" ? "考试模式不提供风险教学提示。" : step.risk}</p>
+              </section>
+            ) : null}
+            <button type="button" className="btn btn-primary sim-dock-next" onClick={onNext} disabled={!complete || !!quiz || !!phaseQuiz || confirmOpen || finished}>
+              下一步
+            </button>
+          </aside>
+        </div>
+      </div>
+    </AppChrome>
+  );
+}
+
+function derivedHighlight(
+  step: PxzStep,
+  collected: string[],
+  flags: Record<string, boolean>,
+  tool: string,
+  quizOk: Record<string, boolean>,
+  packLesson?: import("@/types/training").CourseLesson,
+  simState?: { collected: string[]; flags: Record<string, boolean>; quizOk: Record<string, boolean>; tool: string },
+) {
+  if (packLesson && simState) {
+    const fromPack = highlightNextSceneTarget(packLesson, step, simState, nextCollect);
+    if (fromPack) return fromPack;
+  }
+  if (step.id === "S06" && quizOk.Q03 && step.collect?.length) {
+    return step.collect.find((id) => !collected.includes(id)) || null;
+  }
+  if (step.id === "S07") {
+    if (!flags.permitOpen) return "MD022";
+    const permits = ["MD023", "MD024"];
+    const missP = permits.find((id) => !collected.includes(id));
+    if (missP) return missP;
+    return nextCollect(step, collected);
+  }
+  if (step.id === "S10") {
+    const miss = nextCollect(step, collected);
+    if (miss) return miss;
+    if (!flags.listGen) return "MD036";
+    return null;
+  }
+  if (step.collect) return nextCollect(step, collected);
+  if (step.quizAfter === "action" && !flags.stopped) return "obj-ctrl";
+  const beat = nextBeat(step, flags);
+  if (!beat) return null;
+  if (step.id === "S03" && !flags.hvOpen) return "MD004";
+  if (beat.tool && tool !== beat.tool) return beat.tool;
+  return beat.pick;
+}
+
+
+

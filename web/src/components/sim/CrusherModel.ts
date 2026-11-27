@@ -1,0 +1,661 @@
+import * as THREE from "three";
+
+const TAU = Math.PI * 2;
+
+type XYZ = [number, number, number];
+type Profile = Array<[number, number]>;
+
+function std(color: number, metalness: number, roughness: number, extras: THREE.MeshStandardMaterialParameters = {}) {
+  return new THREE.MeshStandardMaterial({ color, metalness, roughness, ...extras });
+}
+
+function cloneMat(material: THREE.Material) {
+  return material.clone();
+}
+
+function mesh(
+  name: string,
+  geometry: THREE.BufferGeometry,
+  material: THREE.Material,
+  parent: THREE.Object3D,
+  pickId: string | null = null,
+  pickables?: THREE.Object3D[],
+) {
+  const item = new THREE.Mesh(geometry, pickId ? cloneMat(material) : material);
+  item.name = name;
+  item.castShadow = true;
+  item.receiveShadow = true;
+  if (pickId) {
+    item.userData.pickId = pickId;
+    pickables?.push(item);
+  }
+  parent.add(item);
+  return item;
+}
+
+function box(
+  name: string,
+  size: XYZ,
+  position: XYZ,
+  material: THREE.Material,
+  parent: THREE.Object3D,
+  pickId: string | null = null,
+  pickables?: THREE.Object3D[],
+) {
+  const item = mesh(name, new THREE.BoxGeometry(...size), material, parent, pickId, pickables);
+  item.position.set(...position);
+  return item;
+}
+
+function cylinder(
+  name: string,
+  radiusTop: number,
+  radiusBottom: number,
+  height: number,
+  position: XYZ,
+  material: THREE.Material,
+  parent: THREE.Object3D,
+  pickId: string | null = null,
+  pickables?: THREE.Object3D[],
+  segments = 48,
+) {
+  const item = mesh(name, new THREE.CylinderGeometry(radiusTop, radiusBottom, height, segments), material, parent, pickId, pickables);
+  item.position.set(...position);
+  return item;
+}
+
+function tagGroup(group: THREE.Object3D, pickId: string, pickables?: THREE.Object3D[]) {
+  group.userData.pickId = pickId;
+  group.traverse((child) => {
+    if ((child as THREE.Mesh).isMesh) {
+      const m = child as THREE.Mesh;
+      if (!m.userData.pickId) {
+        m.userData.pickId = pickId;
+        if (Array.isArray(m.material)) m.material = m.material.map((x) => x.clone());
+        else m.material = m.material.clone();
+        pickables?.push(m);
+      }
+    }
+  });
+  return group;
+}
+
+function createLathe(
+  name: string,
+  profile: Profile,
+  material: THREE.Material,
+  parent: THREE.Object3D,
+  pickId: string | null = null,
+  pickables?: THREE.Object3D[],
+  segments = 64,
+) {
+  const points = profile.map(([r, y]) => new THREE.Vector2(r, y));
+  return mesh(name, new THREE.LatheGeometry(points, segments), material, parent, pickId, pickables);
+}
+
+function createSign(
+  name: string,
+  plate: THREE.Material,
+  position: XYZ,
+  parent: THREE.Object3D,
+  pickId: string | null,
+  pickables?: THREE.Object3D[],
+) {
+  const group = new THREE.Group();
+  group.name = name;
+  group.position.set(...position);
+  parent.add(group);
+  box(`${name}_Post`, [0.09, 1.3, 0.09], [0, 0.65, 0], plate, group, pickId, pickables);
+  box(`${name}_Plate`, [1.1, 0.68, 0.08], [0, 1.35, 0], plate, group, pickId, pickables);
+  if (pickId) tagGroup(group, pickId, pickables);
+  return group;
+}
+
+function makeNameplate(text: string, width = 0.95) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.clearRect(0, 0, 512, 128);
+    ctx.fillStyle = "rgba(12, 22, 36, 0.88)";
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") ctx.roundRect(8, 16, 496, 96, 16);
+    else ctx.rect(8, 16, 496, 96);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(232, 238, 244, 0.28)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = "#e8eef4";
+    ctx.font = "600 44px 'Microsoft YaHei', 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, 256, 64);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true }));
+  sprite.scale.set(width, width * 0.25, 1);
+  sprite.center.set(0.5, 0);
+  return sprite;
+}
+
+function createIsoToolBench(
+  parent: THREE.Object3D,
+  materials: Record<string, THREE.Material>,
+  pickables: THREE.Object3D[],
+) {
+  const bench = new THREE.Group();
+  bench.name = "ENV_ISO_Bench";
+  bench.position.set(1.28, 0, 0);
+  parent.add(bench);
+  box("ENV_ISO_Stand", [0.58, 0.78, 1.78], [0, 0.39, 0], materials.darkCast, bench);
+  box("ENV_ISO_Deck", [0.62, 0.06, 1.84], [0, 0.81, 0], materials.cast, bench);
+
+  const lock = new THREE.Group();
+  lock.name = "ENV_ISO_Lock";
+  lock.position.set(0.04, 0.96, 0.68);
+  bench.add(lock);
+  box("ENV_ISO_LockBody", [0.2, 0.22, 0.12], [0, 0.02, 0], materials.paintedYellow, lock, "TG001", pickables);
+  const shackle = mesh(
+    "ENV_ISO_LockShackle",
+    new THREE.TorusGeometry(0.07, 0.018, 8, 18, Math.PI),
+    materials.machined,
+    lock,
+    "TG001",
+    pickables,
+  );
+  shackle.position.set(0, 0.14, 0);
+  shackle.rotation.z = Math.PI;
+  box("ENV_ISO_Tag", [0.08, 0.22, 0.32], [0.16, 0.04, 0], materials.red, lock, "TG001", pickables);
+  tagGroup(lock, "TG001", pickables);
+  const lockLabel = makeNameplate("挂锁牌", 0.7);
+  lockLabel.position.set(0.28, 0.22, 0);
+  lock.add(lockLabel);
+
+  const tester = new THREE.Group();
+  tester.name = "ENV_ISO_Tester";
+  tester.position.set(0.04, 0.94, 0);
+  bench.add(tester);
+  const pen = cylinder("ENV_ISO_TesterBody", 0.032, 0.038, 0.46, [0, 0.1, 0], materials.paintedYellow, tester, "TG002", pickables, 12);
+  pen.rotation.z = 0.62;
+  const tip = cylinder("ENV_ISO_TesterTip", 0.012, 0.022, 0.12, [0.16, 0.24, 0], materials.red, tester, "TG002", pickables, 10);
+  tip.rotation.z = 0.62;
+  tagGroup(tester, "TG002", pickables);
+  const testerLabel = makeNameplate("验电笔", 0.62);
+  testerLabel.position.set(0.28, 0.32, 0);
+  tester.add(testerLabel);
+
+  const wrench = new THREE.Group();
+  wrench.name = "ENV_ISO_Wrench";
+  wrench.position.set(0.04, 0.9, -0.68);
+  bench.add(wrench);
+  box("ENV_ISO_WrenchBar", [0.42, 0.06, 0.08], [0, 0, 0], materials.machined, wrench, "TG003", pickables);
+  box("ENV_ISO_WrenchJawA", [0.1, 0.06, 0.16], [0.18, 0, 0.05], materials.machined, wrench, "TG003", pickables);
+  box("ENV_ISO_WrenchJawB", [0.1, 0.06, 0.16], [0.18, 0, -0.05], materials.machined, wrench, "TG003", pickables);
+  tagGroup(wrench, "TG003", pickables);
+  const wrenchLabel = makeNameplate("开口扳手", 0.8);
+  wrenchLabel.position.set(0.3, 0.2, 0);
+  wrench.add(wrenchLabel);
+
+  return bench;
+}
+
+function addGauge(
+  name: string,
+  position: XYZ,
+  parent: THREE.Object3D,
+  face: THREE.Material,
+  needleMat: THREE.Material,
+  pickId: string | null,
+  pickables: THREE.Object3D[],
+  key: string,
+) {
+  const g = new THREE.Group();
+  g.name = name;
+  g.position.set(...position);
+  parent.add(g);
+  const body = cylinder(`${name}_Body`, 0.16, 0.16, 0.08, [0, 0, 0], face, g, pickId, pickables, 24);
+  body.rotation.x = Math.PI / 2;
+  const needle = box(`${name}_Needle`, [0.02, 0.12, 0.02], [0, 0.02, 0.05], needleMat, g, pickId, pickables);
+  needle.userData.gaugeKey = key;
+  g.userData.gaugeKey = key;
+  if (pickId) tagGroup(g, pickId, pickables);
+  return g;
+}
+
+export type BarrierHoistMarker = {
+  id: string;
+  group: THREE.Group;
+  baseY: number;
+  hoistY: number;
+};
+
+export type CrusherBuilt = {
+  root: THREE.Group;
+  pickables: THREE.Object3D[];
+  gauges: THREE.Object3D[];
+  lamps: Record<string, THREE.Mesh>;
+  lockPlate: THREE.Object3D;
+  hose: THREE.Object3D;
+  toolsPallet: THREE.Group;
+  isoToolBench: THREE.Group;
+  stopConfirmMarkers: THREE.Group;
+  barrierHoistMarkers: BarrierHoistMarker[];
+  permitLayer: THREE.Group;
+  hopperClearLayer: THREE.Group;
+  dischargeLayer: THREE.Group;
+  diagnoseLayer: THREE.Group;
+};
+
+export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
+  const root = new THREE.Group();
+  root.name = "PXZ50_65_Training_Root";
+  scene.add(root);
+
+  const pickables: THREE.Object3D[] = [];
+  const gauges: THREE.Object3D[] = [];
+  const lamps: Record<string, THREE.Mesh> = {};
+
+  const materials = {
+    paintedBlue: std(0x1d4f6e, 0.62, 0.32),
+    paintedTeal: std(0x167c80, 0.58, 0.34),
+    paintedYellow: std(0xe4a11b, 0.5, 0.34),
+    cast: std(0x3e4b53, 0.82, 0.43),
+    darkCast: std(0x202b33, 0.76, 0.52),
+    machined: std(0xb7c1c8, 0.95, 0.19),
+    liner: std(0x8d7663, 0.76, 0.48),
+    rubber: std(0x15191d, 0.04, 0.82),
+    concrete: std(0x4c5961, 0.02, 0.86),
+    safety: std(0xf59e0b, 0.22, 0.38),
+    green: std(0x16a56f, 0.28, 0.34),
+    red: std(0xdc3b3b, 0.34, 0.36),
+    ghost: new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.18, wireframe: true }),
+  };
+
+  const environment = new THREE.Group();
+  environment.name = "ENV_Root";
+  root.add(environment);
+
+  box("ENV_Foundation", [16, 0.5, 12], [0, -0.25, 0], materials.concrete, environment);
+  box("ENV_ServicePlatform", [11.5, 0.18, 8.5], [0, 2.2, 0], materials.darkCast, environment);
+
+  for (const x of [-5.3, 5.3]) {
+    for (const z of [-3.8, 3.8]) box("ENV_Column", [0.3, 2.3, 0.3], [x, 1.05, z], materials.cast, environment);
+  }
+
+  for (let i = 0; i < 8; i += 1) {
+    const x = -5.25 + i * 1.5;
+    cylinder("ENV_RailingPost", 0.035, 0.035, 1.05, [x, 2.8, -4.15], materials.machined, environment, null, pickables, 12);
+  }
+  const rail = cylinder("ENV_RailingTop", 0.035, 0.035, 10.8, [0, 3.28, -4.15], materials.machined, environment, null, pickables, 12);
+  rail.rotation.z = Math.PI / 2;
+
+  const stair = new THREE.Group();
+  stair.name = "ENV_ACCESS_001_ServiceStair";
+  stair.position.set(-4.65, 0, 0);
+  environment.add(stair);
+  for (let i = 0; i < 12; i += 1) {
+    box("ENV_ACCESS_002_StairTread", [1.55, 0.16, 0.32], [0, 0.08 + i * 0.18, 5.18 - i * 0.3], materials.cast, stair);
+  }
+  const stairAngle = Math.atan2(2.05, 3.3);
+  for (const x of [-0.68, 0.68]) {
+    const stringer = box("ENV_ACCESS_003_StairStringer", [0.12, 0.18, 3.9], [x, 1.08, 3.52], materials.darkCast, stair);
+    stringer.rotation.x = -stairAngle;
+    for (let i = 0; i < 5; i += 1) {
+      cylinder("ENV_ACCESS_004_HandrailPost", 0.028, 0.028, 0.95, [x, 0.62 + i * 0.43, 4.95 - i * 0.7], materials.machined, stair, null, pickables, 10);
+    }
+    const handrail = cylinder("ENV_ACCESS_005_StairHandrail", 0.035, 0.035, 4.15, [x, 1.58, 3.52], materials.machined, stair, null, pickables, 12);
+    handrail.rotation.x = Math.PI / 2 - stairAngle;
+  }
+
+  for (const z of [-2.7, -1.3, 0.1, 1.5, 2.9, 4.1]) {
+    for (const x of [-5.55, 5.55]) {
+      cylinder("ENV_RailingSidePost", 0.035, 0.035, 1.05, [x, 2.8, z], materials.machined, environment, null, pickables, 12);
+    }
+  }
+  for (const x of [-5.55, 5.55]) {
+    const sideRail = cylinder("ENV_RailingSideTop", 0.035, 0.035, 7.0, [x, 3.28, 0.7], materials.machined, environment, null, pickables, 12);
+    sideRail.rotation.x = Math.PI / 2;
+  }
+
+  const gantry = new THREE.Group();
+  gantry.name = "ENV_CRANE_001_MaintenanceGantry";
+  environment.add(gantry);
+  for (const x of [-6.35, 6.35]) {
+    box("ENV_CRANE_002_GantryColumn", [0.42, 8.7, 0.52], [x, 4.35, -0.35], materials.paintedYellow, gantry);
+    box("ENV_CRANE_003_ColumnFoot", [0.85, 0.18, 0.9], [x, 0.09, -0.35], materials.cast, gantry);
+  }
+  box("ENV_CRANE_004_BridgeBeam", [13.1, 0.48, 0.66], [0, 8.62, -0.35], materials.paintedYellow, gantry);
+  box("ENV_CRANE_005_Trolley", [1.15, 0.52, 1.05], [0, 8.17, -0.35], materials.darkCast, gantry);
+  cylinder("ENV_CRANE_006_HoistCable", 0.025, 0.025, 1.2, [0, 7.35, -0.35], materials.darkCast, gantry, null, pickables, 10);
+  const craneHook = mesh("ENV_CRANE_007_Hook", new THREE.TorusGeometry(0.2, 0.045, 10, 24, Math.PI * 1.55), materials.safety, gantry);
+  craneHook.position.set(0, 6.72, -0.35);
+  craneHook.rotation.z = Math.PI * 0.15;
+
+  const markings = new THREE.Group();
+  markings.name = "ENV_MARK_001_MaintenanceZones";
+  environment.add(markings);
+  const markY = 0.018;
+  for (const x of [-3.1, 3.1]) box("ENV_MARK_002_ExclusionLine", [0.08, 0.018, 6.2], [x, markY, 0], materials.safety, markings);
+  for (const z of [-3.1, 3.1]) box("ENV_MARK_003_ExclusionLine", [6.2, 0.018, 0.08], [0, markY, z], materials.safety, markings);
+  for (const z of [2.0, 4.6]) box("ENV_MARK_004_StagingLine", [3.2, 0.018, 0.08], [4.9, markY, z], materials.green, markings);
+  for (const x of [3.3, 6.5]) box("ENV_MARK_005_StagingLine", [0.08, 0.018, 2.6], [x, markY, 3.3], materials.green, markings);
+  box("ENV_TOOL_001_ToolCabinet", [1.2, 1.75, 0.55], [-6.0, 0.88, 3.55], materials.paintedBlue, environment);
+  box("ENV_TOOL_002_ShadowBoard", [1.05, 0.72, 0.05], [-6.0, 1.02, 3.25], materials.safety, environment);
+
+  const fixed = new THREE.Group();
+  fixed.name = "CRU_FIXED_001_FixedFrame_Root";
+  root.add(fixed);
+
+  const lowerShell = createLathe("CRU_FIXED_010_LowerShell", [[1.55, 0], [2.0, 0.2], [2.3, 0.65], [2.35, 1.35], [2.1, 1.7]], materials.paintedBlue, fixed);
+  lowerShell.position.y = 0.45;
+
+  const upperShell = createLathe("CRU_FIXED_020_UpperShell", [[2.12, 0], [2.52, 0.24], [2.55, 0.65], [2.22, 1.5], [1.92, 2.65], [1.82, 2.9]], materials.paintedTeal, fixed);
+  upperShell.position.y = 2.08;
+
+  const concave = createLathe("CRU_FIXED_030_ConcaveLiners", [[1.72, 0], [1.9, 0.18], [1.74, 0.72], [1.18, 2.2], [1.02, 2.54]], materials.liner, fixed);
+  concave.position.y = 2.28;
+
+  const baseRing = mesh("CRU_FIXED_040_BaseRing", new THREE.TorusGeometry(1.78, 0.18, 20, 64), materials.cast, fixed);
+  baseRing.rotation.x = Math.PI / 2;
+  baseRing.position.y = 0.62;
+
+  const mainshaft = new THREE.Group();
+  mainshaft.name = "CRU_MSH_001_Mainshaft_Lift_Pivot";
+  root.add(mainshaft);
+  cylinder("CRU_MSH_002_Mainshaft", 0.22, 0.29, 5.55, [0, 3.35, 0], materials.machined, mainshaft);
+  const mantle = createLathe("CRU_MSH_003_Mantle", [[0.72, 0], [1.5, 0.26], [1.28, 1.55], [0.82, 2.9], [0.54, 3.35]], materials.liner, mainshaft);
+  mantle.position.y = 1.13;
+  cylinder("CRU_MSH_006_ShaftSleeve", 0.43, 0.43, 0.95, [0, 5.32, 0], materials.cast, mainshaft);
+
+  const locknut = new THREE.Group();
+  locknut.name = "CRU_MSH_012_Mainshaft_Lock_Pivot";
+  locknut.position.y = 6.1;
+  mainshaft.add(locknut);
+  cylinder("CRU_MSH_013_Locknut", 0.47, 0.47, 0.24, [0, 0, 0], materials.machined, locknut, null, pickables, 12);
+  cylinder("CRU_MSH_014_ClampPlate", 0.62, 0.62, 0.09, [0, 0.16, 0], materials.cast, locknut);
+
+  const shaftTool = new THREE.Group();
+  shaftTool.name = "CRU_TOOL_010_MainshaftLiftingTool";
+  shaftTool.position.set(0, 6.62, 0);
+  root.add(shaftTool);
+  const toolRing = mesh("CRU_TOOL_011_LiftingEye", new THREE.TorusGeometry(0.24, 0.06, 12, 32), materials.safety, shaftTool);
+  toolRing.rotation.y = Math.PI / 2;
+
+  const spider = new THREE.Group();
+  spider.name = "CRU_SPD_001_Spider_Pivot";
+  spider.position.y = 5.65;
+  root.add(spider);
+  const spiderRing = mesh("CRU_SPD_002_SpiderRing", new THREE.TorusGeometry(2.26, 0.28, 20, 72), materials.paintedBlue, spider);
+  spiderRing.rotation.x = Math.PI / 2;
+  box("CRU_SPD_003_Arm_X", [4.5, 0.46, 0.68], [0, 0, 0], materials.paintedBlue, spider);
+  box("CRU_SPD_004_Arm_Z", [0.68, 0.46, 4.5], [0, 0, 0], materials.paintedBlue, spider);
+  cylinder("CRU_SPD_005_CentreHub", 0.73, 0.73, 0.88, [0, 0.22, 0], materials.cast, spider);
+
+  const cover = new THREE.Group();
+  cover.position.y = 0.78;
+  spider.add(cover);
+  cylinder("CRU_SPD_021_ProtectedCover", 0.88, 0.7, 0.38, [0, 0, 0], materials.paintedYellow, cover);
+
+  const bolts = new THREE.Group();
+  spider.add(bolts);
+  for (let i = 0; i < 12; i += 1) {
+    const a = (i / 12) * TAU;
+    cylinder("CRU_SPD_012_RimBolt", 0.08, 0.08, 0.55, [Math.cos(a) * 2.24, -0.23, Math.sin(a) * 2.24], materials.machined, bolts, null, pickables, 10);
+  }
+
+  const lubePipeGrp = new THREE.Group();
+  lubePipeGrp.position.set(0.78, 0.36, 0.18);
+  spider.add(lubePipeGrp);
+  const lubePipe = cylinder("CRU_SPD_031_LubePipe", 0.045, 0.045, 0.76, [0, 0, 0], materials.safety, lubePipeGrp, null, pickables, 12);
+  lubePipe.rotation.z = Math.PI / 2;
+
+  const lugs = new THREE.Group();
+  spider.add(lugs);
+  for (const x of [-0.92, 0.92]) {
+    const lug = mesh("CRU_SPD_041_LiftingLug", new THREE.TorusGeometry(0.18, 0.055, 10, 24), materials.safety, lugs);
+    lug.position.set(x, 0.58, 0);
+    lug.rotation.y = Math.PI / 2;
+  }
+
+  const jacks = new THREE.Group();
+  spider.add(jacks);
+  for (let i = 0; i < 4; i += 1) {
+    const a = (i / 4) * TAU;
+    cylinder("CRU_SPD_051_JackPad", 0.15, 0.15, 0.16, [Math.cos(a) * 1.7, -0.36, Math.sin(a) * 1.7], materials.safety, jacks, null, pickables, 16);
+  }
+
+  const eccentric = new THREE.Group();
+  eccentric.position.y = 1.42;
+  root.add(eccentric);
+  cylinder("CRU_ECC_002_EccentricSleeve", 0.72, 0.72, 1.0, [0.13, 0, 0], materials.machined, eccentric);
+
+  const hydraulic = new THREE.Group();
+  hydraulic.position.y = 0.18;
+  root.add(hydraulic);
+  cylinder("CRU_HYD_002_CylinderBody", 0.74, 0.74, 1.25, [0, 0, 0], materials.paintedYellow, hydraulic);
+  cylinder("CRU_HYD_003_Piston", 0.48, 0.48, 0.65, [0, 0.75, 0], materials.machined, hydraulic);
+  const hydraulicConnection = new THREE.Group();
+  hydraulicConnection.position.set(0.7, 0.2, 0);
+  hydraulic.add(hydraulicConnection);
+  const hose = mesh("CRU_HYD_011_Hose", new THREE.TorusGeometry(0.34, 0.055, 10, 28, Math.PI), materials.rubber, hydraulicConnection);
+  hose.rotation.y = Math.PI / 2;
+
+  const drive = new THREE.Group();
+  drive.position.set(3.55, 1.35, 0);
+  root.add(drive);
+  const driveShaft = cylinder("CRU_DRV_002_DriveShaft", 0.18, 0.18, 3.4, [-1.0, 0, 0], materials.machined, drive, null, pickables, 24);
+  driveShaft.rotation.z = Math.PI / 2;
+  box("CRU_DRV_003_GearHousing", [1.45, 1.25, 1.5], [0.48, 0, 0], materials.paintedBlue, drive);
+  box("CRU_DRV_004_Motor", [1.75, 1.35, 1.25], [2.15, 0, 0], materials.darkCast, drive);
+  const coupling = new THREE.Group();
+  coupling.position.set(-2.2, 0, 0);
+  drive.add(coupling);
+  const couplingMesh = cylinder("CRU_DRV_011_Coupling", 0.34, 0.34, 0.5, [0, 0, 0], materials.safety, coupling, null, pickables, 24);
+  couplingMesh.rotation.z = Math.PI / 2;
+
+  const cart = new THREE.Group();
+  cart.position.set(0, 0.52, 3.35);
+  root.add(cart);
+  box("ENV_CART_002_Deck", [3.0, 0.24, 1.6], [0, 0.2, 0], materials.paintedBlue, cart);
+  for (const x of [-1.05, 1.05]) {
+    for (const z of [-0.62, 0.62]) {
+      const wheel = cylinder("ENV_CART_003_Wheel", 0.24, 0.24, 0.16, [x, 0, z], materials.rubber, cart, null, pickables, 20);
+      wheel.rotation.z = Math.PI / 2;
+    }
+  }
+
+  const shaftStand = new THREE.Group();
+  shaftStand.position.set(-5.9, 0, 0);
+  root.add(shaftStand);
+  box("ENV_STAND_002_Base", [2.8, 0.22, 2.3], [0, 0.12, 0], materials.cast, shaftStand);
+  for (const x of [-0.82, 0.82]) box("ENV_STAND_003_Cradle", [0.28, 1.45, 0.35], [x, 0.83, 0], materials.safety, shaftStand);
+
+  createSign("ENV_SIGN_001_SafetyPanel", materials.red, [-6.85, 0, -4.85], root, null, pickables);
+  createSign("ENV_SIGN_002_ReassemblyControl", materials.green, [6.6, 0, 4.6], root, "obj-ctrl-lock", pickables);
+  const barrierHoistMarkers: BarrierHoistMarker[] = [];
+  const hoistDelta = 2.45;
+  const barrierCorners: Array<{ id: string; pos: XYZ }> = [
+    { id: "MD018", pos: [-6.85, 0, -4.85] },
+    { id: "MD019", pos: [6.85, 0, -4.85] },
+    { id: "MD020", pos: [6.85, 0, 4.85] },
+    { id: "MD021", pos: [-6.85, 0, 4.85] },
+  ];
+  for (const corner of barrierCorners) {
+    const g = createSign(`ENV_BARRIER_${corner.id}`, materials.red, corner.pos, root, corner.id, pickables);
+    g.visible = false;
+    barrierHoistMarkers.push({ id: corner.id, group: g, baseY: corner.pos[1], hoistY: corner.pos[1] + hoistDelta });
+  }
+
+  const phone = new THREE.Group();
+  phone.position.set(-7.15, 1.55, -4.45);
+  root.add(phone);
+  box("ENV_PHONE_Body", [0.28, 0.42, 0.16], [0, 0, 0], materials.darkCast, phone, "obj-ctrl", pickables);
+  cylinder("ENV_PHONE_Handset", 0.05, 0.05, 0.32, [0.16, 0.08, 0], materials.red, phone, "obj-ctrl", pickables, 10);
+  tagGroup(phone, "obj-ctrl", pickables);
+  const phoneLabel = makeNameplate("控制室话机", 0.95);
+  phoneLabel.position.set(0, 0.38, 0.12);
+  phone.add(phoneLabel);
+
+  const hv = new THREE.Group();
+  hv.position.set(-7.45, 0, 1.85);
+  hv.rotation.y = -Math.PI / 2;
+  root.add(hv);
+  box("ENV_HV_Cabinet", [0.85, 2.15, 0.62], [0, 1.08, 0], materials.darkCast, hv);
+  box("ENV_HV_Door", [0.04, 1.7, 0.5], [0.44, 1.1, 0], materials.paintedBlue, hv);
+  const hvSwitch = box("ENV_HV_Switch", [0.18, 0.42, 0.14], [0.58, 1.25, 0.12], materials.red, hv, "MD004", pickables);
+  hvSwitch.rotation.z = -0.2;
+  const hvLamp = mesh("ENV_HV_Lamp", new THREE.SphereGeometry(0.06, 12, 12), new THREE.MeshBasicMaterial({ color: 0xf97066 }), hv);
+  hvLamp.position.set(0.2, 2.05, 0.28);
+  lamps.hv = hvLamp;
+  cylinder("ENV_HV_Test", 0.08, 0.08, 0.12, [0.58, 0.55, 0.12], materials.machined, hv, "MD005", pickables, 12);
+  box("ENV_HV_LockPoint", [0.16, 0.22, 0.12], [0.58, 1.62, -0.18], materials.safety, hv, "MD006", pickables);
+  const lockPlate = box("ENV_HV_Tag", [0.42, 0.28, 0.04], [0.82, 1.62, -0.18], materials.red, hv, "MD006", pickables);
+  lockPlate.visible = false;
+  const isoToolBench = createIsoToolBench(hv, materials, pickables);
+  isoToolBench.visible = false;
+
+  const local = new THREE.Group();
+  local.position.set(3.55, 2.29, 3.55);
+  root.add(local);
+  box("ENV_LOCAL_Panel", [0.72, 1.05, 0.28], [0, 0.52, 0], materials.paintedBlue, local);
+  box("ENV_LOCAL_Power", [0.22, 0.16, 0.12], [0, 0.28, 0.2], materials.red, local, "MD007", pickables);
+  const modeKnob = cylinder("ENV_LOCAL_Mode", 0.1, 0.1, 0.1, [-0.18, 0.72, 0.22], materials.safety, local, "MD016", pickables, 16);
+  modeKnob.rotation.x = Math.PI / 2;
+  box("ENV_LOCAL_Start", [0.18, 0.12, 0.1], [0.18, 0.55, 0.22], materials.green, local, "MD017", pickables);
+  const localLamp = mesh("ENV_LOCAL_Lamp", new THREE.SphereGeometry(0.05, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf97066 }), local);
+  localLamp.position.set(0, 0.95, 0.16);
+  lamps.local = localLamp;
+
+  const hydSkid = new THREE.Group();
+  hydSkid.position.set(5.15, 0, 4.35);
+  root.add(hydSkid);
+  box("ENV_HYD_Skid", [2.4, 0.16, 1.35], [0, 0.08, 0], materials.darkCast, hydSkid);
+  box("ENV_HYD_Pump", [0.72, 0.7, 0.55], [-0.62, 0.5, 0.1], materials.paintedYellow, hydSkid);
+  box("ENV_HYD_PumpStop", [0.16, 0.16, 0.1], [-0.5, 0.62, 0.38], materials.red, hydSkid, "MD008", pickables);
+  cylinder("ENV_HYD_Valve", 0.09, 0.09, 0.28, [-0.08, 0.52, 0.18], materials.machined, hydSkid, "MD009", pickables, 12);
+  cylinder("ENV_HYD_Bleed", 0.08, 0.08, 0.22, [0.22, 0.48, 0.22], materials.red, hydSkid, "MD010", pickables, 12);
+  const acc = cylinder("ENV_HYD_Acc", 0.28, 0.28, 0.95, [0.78, 0.62, 0], materials.paintedBlue, hydSkid, "MD011", pickables, 24);
+  acc.userData.pickId = "MD011";
+  cylinder("ENV_HYD_AccValve", 0.07, 0.07, 0.2, [0.78, 0.28, 0.28], materials.red, hydSkid, "MD012", pickables, 12);
+  const hydG = addGauge("ENV_HYD_Gauge", [0.22, 0.95, 0.42], hydSkid, materials.machined, materials.red, null, pickables, "hyd");
+  gauges.push(hydG);
+  const accG = addGauge("ENV_ACC_Gauge", [1.05, 0.95, 0.28], hydSkid, materials.machined, materials.red, null, pickables, "acc");
+  gauges.push(accG);
+
+  const lubeSkid = new THREE.Group();
+  lubeSkid.position.set(5.55, 0, -3.55);
+  root.add(lubeSkid);
+  box("ENV_LUBE_Skid", [2.6, 0.14, 1.2], [0, 0.07, 0], materials.darkCast, lubeSkid);
+  box("ENV_LUBE_Tank", [0.7, 0.85, 0.55], [-0.75, 0.52, 0], materials.paintedTeal, lubeSkid, "MD013", pickables);
+  box("ENV_GREASE_Box", [0.55, 0.55, 0.45], [0.05, 0.38, 0], materials.paintedYellow, lubeSkid, "MD014", pickables);
+  cylinder("ENV_AIR_Valve", 0.12, 0.12, 0.55, [0.78, 0.42, 0], materials.machined, lubeSkid, "MD015", pickables, 16);
+  gauges.push(addGauge("ENV_LUBE_Gauge", [-0.75, 1.05, 0.32], lubeSkid, materials.machined, materials.red, "MD013", pickables, "lube"));
+  gauges.push(addGauge("ENV_AIR_Gauge", [0.78, 0.85, 0.28], lubeSkid, materials.machined, materials.red, "MD015", pickables, "air"));
+
+  const tools = new THREE.Group();
+  tools.name = "ENV_TOOL_PalletRoot";
+  tools.position.set(-6.15, 0.12, 4.85);
+  tools.visible = false;
+  root.add(tools);
+  const pallet = box("ENV_TOOL_Pallet", [2.4, 0.08, 1.15], [0, 0.04, 0], materials.cast, tools);
+  pallet.userData.pickId = undefined;
+  const toolSpecs: Array<{ id: string; size: XYZ; pos: XYZ; mat: THREE.Material }> = [
+    { id: "GF001", size: [0.42, 0.28, 0.28], pos: [-0.85, 0.22, 0.22], mat: materials.paintedYellow },
+    { id: "GF002", size: [0.48, 0.18, 0.32], pos: [-0.28, 0.16, 0.22], mat: materials.paintedBlue },
+    { id: "GF003", size: [0.36, 0.32, 0.28], pos: [0.28, 0.24, 0.22], mat: materials.safety },
+    { id: "GF004", size: [0.38, 0.1, 0.12], pos: [0.82, 0.12, 0.28], mat: materials.machined },
+    { id: "GF005", size: [0.08, 0.42, 0.08], pos: [-0.85, 0.28, -0.28], mat: materials.green },
+    { id: "GF006", size: [0.22, 0.12, 0.16], pos: [-0.28, 0.14, -0.28], mat: materials.machined },
+    { id: "GF007", size: [0.16, 0.18, 0.16], pos: [0.22, 0.16, -0.28], mat: materials.green },
+    { id: "GF008", size: [0.32, 0.08, 0.22], pos: [0.72, 0.1, -0.28], mat: materials.red },
+    { id: "GF009", size: [0.22, 0.16, 0.18], pos: [1.05, 0.14, 0.02], mat: std(0xd7e3f4, 0.05, 0.4) },
+    { id: "GF010", size: [0.28, 0.22, 0.12], pos: [-0.55, 0.18, 0.02], mat: materials.darkCast },
+  ];
+  toolSpecs.forEach((t) => {
+    box(`ENV_TOOL_${t.id}`, t.size, t.pos, t.mat, tools, t.id, pickables);
+  });
+
+  const stopConfirmMarkers = new THREE.Group();
+  stopConfirmMarkers.name = "ENV_STOP_ConfirmRoot";
+  environment.add(stopConfirmMarkers);
+  stopConfirmMarkers.visible = false;
+
+  function stopMarker(label: string, id: string, pos: XYZ, size: XYZ, mat: THREE.Material) {
+    const g = new THREE.Group();
+    g.position.set(...pos);
+    stopConfirmMarkers.add(g);
+    box(`ENV_STOP_${id}`, size, [0, size[1] / 2, 0], mat, g, id, pickables);
+    const plate = makeNameplate(label, 1.05);
+    plate.position.set(0, size[1] + 0.12, 0);
+    g.add(plate);
+  }
+  stopMarker("破碎机", "MD001", [0.2, 0, 3.2], [1.6, 0.85, 1.2], materials.paintedBlue);
+  stopMarker("皮带机", "MD002", [7.2, 0, 0.6], [2.8, 0.42, 0.55], materials.darkCast);
+  stopMarker("给料", "MD003", [-1.2, 0, 5.4], [1.4, 1.0, 1.1], materials.paintedYellow);
+
+  const permitLayer = new THREE.Group();
+  permitLayer.name = "ENV_PERMIT_Layer";
+  permitLayer.visible = false;
+  root.add(permitLayer);
+  box("ENV_PERMIT_Box", [0.55, 0.7, 0.4], [-8.2, 0.55, 2.4], materials.paintedYellow, permitLayer, "MD022", pickables);
+  box("ENV_PERMIT_Lift", [0.42, 0.08, 0.28], [-8.85, 1.15, 2.15], materials.green, permitLayer, "MD023", pickables);
+  box("ENV_PERMIT_Height", [0.42, 0.08, 0.28], [-8.85, 0.95, 2.15], materials.safety, permitLayer, "MD024", pickables);
+  box("ENV_PPE_Helmet", [0.22, 0.14, 0.22], [-7.55, 0.22, 2.55], materials.paintedYellow, permitLayer, "MD025", pickables);
+  box("ENV_PPE_Shoes", [0.28, 0.1, 0.16], [-7.2, 0.16, 2.55], materials.darkCast, permitLayer, "MD026", pickables);
+  box("ENV_PPE_Glasses", [0.18, 0.08, 0.12], [-6.9, 0.18, 2.7], materials.machined, permitLayer, "MD027", pickables);
+  box("ENV_PPE_Gloves", [0.16, 0.08, 0.16], [-6.65, 0.16, 2.45], materials.green, permitLayer, "MD028", pickables);
+
+  const hopperClearLayer = new THREE.Group();
+  hopperClearLayer.name = "ENV_HOPPER_Clear";
+  hopperClearLayer.visible = false;
+  root.add(hopperClearLayer);
+  box("ENV_FEED_Hopper", [1.4, 0.35, 1.4], [0, 8.35, 0], materials.cast, hopperClearLayer, "MD029", pickables);
+  box("ENV_FEED_Cavity", [1.1, 0.45, 1.1], [0, 5.6, 0], materials.paintedYellow, hopperClearLayer, "MD030", pickables);
+  box("ENV_FEED_Arm", [0.55, 0.28, 0.55], [0, 7.15, 0.85], materials.red, hopperClearLayer, "MD031", pickables);
+
+  const dischargeLayer = new THREE.Group();
+  dischargeLayer.name = "ENV_DISCHARGE_Layer";
+  dischargeLayer.visible = false;
+  root.add(dischargeLayer);
+  box("ENV_DISCHARGE_Pile", [1.8, 0.55, 1.4], [0.2, 0.45, 2.55], materials.cast, dischargeLayer, "MD032", pickables);
+  box("ENV_BELT_Lock", [0.28, 0.22, 0.22], [7.2, 0.55, 0.6], materials.safety, dischargeLayer, "MD033", pickables);
+
+  const diagnoseLayer = new THREE.Group();
+  diagnoseLayer.name = "ENV_DIAG_Layer";
+  diagnoseLayer.visible = false;
+  root.add(diagnoseLayer);
+  box("ENV_DIAG_Liner", [1.05, 0.22, 1.05], [0, 4.85, 0], materials.paintedBlue, diagnoseLayer, "MD034", pickables);
+  cylinder("ENV_DIAG_Oil", 0.09, 0.09, 0.28, [1.35, 3.2, 1.1], materials.green, diagnoseLayer, "MD035", pickables, 12);
+  box("ENV_DIAG_GenList", [0.7, 0.42, 0.08], [2.4, 3.6, 1.6], materials.safety, diagnoseLayer, "MD036", pickables);
+
+  return {
+    root,
+    pickables,
+    gauges,
+    lamps,
+    lockPlate,
+    hose,
+    toolsPallet: tools,
+    isoToolBench,
+    stopConfirmMarkers,
+    barrierHoistMarkers,
+    permitLayer,
+    hopperClearLayer,
+    dischargeLayer,
+    diagnoseLayer,
+  };
+}
+
+export const CRUSHER_VIEWS: Record<string, { position: XYZ; target: XYZ }> = {
+  overview: { position: [14.2, 10.8, 16.8], target: [0, 3.6, 0] },
+  tools: { position: [-2.8, 5.2, 10.4], target: [-5.8, 0.5, 4.6] },
+  safety: { position: [-10.6, 3.4, -7.6], target: [-6.9, 1.3, -4.7] },
+  electrical: { position: [-9.35, 2.15, 5.65], target: [-7.35, 1.15, 2.65] },
+  local: { position: [7.8, 4.8, 8.8], target: [3.55, 2.7, 3.55] },
+  hydraulic: { position: [9.5, 3.6, 7.8], target: [5.15, 0.7, 4.35] },
+  lube: { position: [10.2, 3.4, -6.8], target: [5.55, 0.7, -3.55] },
+  hopper: { position: [8.4, 11.2, 8.6], target: [0, 6.4, 0] },
+  discharge: { position: [6.8, 4.2, 8.4], target: [0.4, 0.8, 2.2] },
+};

@@ -1,0 +1,88 @@
+const TONE: Record<string, string> = {
+  已达标: "ok",
+  达标: "ok",
+  待达标: "info",
+  未取证: "mute",
+  未达线: "danger",
+  待复训: "warn",
+  逾期: "danger",
+  进行中: "info",
+  未开始: "mute",
+  已完成: "ok",
+  待考: "warn",
+  已发布: "ok",
+  审核中: "warn",
+  草稿: "mute",
+  修订中: "warn",
+  停用: "danger",
+  待发布: "warn",
+  未开考: "mute",
+  待开考: "mute",
+  考试中: "info",
+  已结束: "ok",
+  已交卷: "ok",
+  缺考: "warn",
+  及格: "ok",
+  不及格: "danger",
+  启用: "ok",
+  禁用: "mute",
+  未生成: "mute",
+  未下发: "mute",
+  未开放: "warn",
+  统考: "info",
+  学完开放: "ok",
+  随时考: "mute",
+  复训中: "warn",
+  复训完成: "ok",
+  补学中: "warn",
+  已补学: "ok",
+  补学补考: "warn",
+  可补考: "info",
+  岗位能力: "info",
+  周期复训: "warn",
+  未考: "mute",
+  未安排: "mute",
+  已锁定: "warn",
+  已取消: "danger",
+  已提交: "warn",
+  已批阅: "ok",
+  切屏: "warn",
+  超时: "danger",
+  实时: "info",
+  入职: "info",
+  在岗: "mute",
+  转岗: "warn",
+  复训: "warn",
+  专项: "mute",
+  必达: "info",
+  加权: "mute",
+  一票否决: "danger",
+  必修: "info",
+  选修: "mute",
+  免修: "ok",
+  已归档: "mute",
+  合格: "ok",
+  不合格: "danger",
+  未评价: "mute",
+  已过期: "warn",
+  学习中: "info",
+  待考核: "warn",
+  补学: "warn",
+  补考: "info",
+  计入评价: "info",
+  不计入: "mute",
+};
+
+export function statusTone(label: string) {
+  return TONE[label] || "mute";
+}
+
+export function pctLabel(n: number, d: number) {
+  if (!d) return "—";
+  return Math.round((n / d) * 100) + "%";
+}
+
+export function fileKindMark(kind: string) {
+  const map: Record<string, string> = { pdf: "P", ppt: "P", doc: "W", xls: "X", folder: "" };
+  return map[kind] != null ? map[kind] : "F";
+}
