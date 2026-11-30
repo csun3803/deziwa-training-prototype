@@ -26,10 +26,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
+      # npm ci 在 GHA 上对当前 lock 会秒失败；npm install 与 lock（registry.npmjs.org）已验证可用
       - name: Install dependencies
         working-directory: web
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Build for Pages
         working-directory: web
