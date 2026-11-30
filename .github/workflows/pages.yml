@@ -29,7 +29,10 @@ jobs:
 
       - name: Install dependencies
         working-directory: web
-        run: npm ci
+        run: |
+          node --version
+          npm --version
+          npm install --no-audit --no-fund
 
       - name: Build for Pages
         working-directory: web
