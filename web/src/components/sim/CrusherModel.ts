@@ -111,7 +111,7 @@ function createSign(
   return group;
 }
 
-function makeNameplate(text: string, width = 0.95) {
+function makeNameplate(text: string, width = 0.95, nameplates?: THREE.Object3D[]) {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 128;
@@ -137,6 +137,9 @@ function makeNameplate(text: string, width = 0.95) {
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true }));
   sprite.scale.set(width, width * 0.25, 1);
   sprite.center.set(0.5, 0);
+  sprite.visible = false;
+  sprite.userData.isModelNameplate = true;
+  nameplates?.push(sprite);
   return sprite;
 }
 
@@ -144,6 +147,7 @@ function createIsoToolBench(
   parent: THREE.Object3D,
   materials: Record<string, THREE.Material>,
   pickables: THREE.Object3D[],
+  nameplates: THREE.Object3D[],
 ) {
   const bench = new THREE.Group();
   bench.name = "ENV_ISO_Bench";
@@ -169,7 +173,7 @@ function createIsoToolBench(
   shackle.rotation.z = Math.PI;
   box("ENV_ISO_Tag", [0.08, 0.22, 0.32], [0.16, 0.04, 0], materials.red, lock, "TG001", pickables);
   tagGroup(lock, "TG001", pickables);
-  const lockLabel = makeNameplate("挂锁牌", 0.7);
+  const lockLabel = makeNameplate("挂锁牌", 0.7, nameplates);
   lockLabel.position.set(0.28, 0.22, 0);
   lock.add(lockLabel);
 
@@ -182,7 +186,7 @@ function createIsoToolBench(
   const tip = cylinder("ENV_ISO_TesterTip", 0.012, 0.022, 0.12, [0.16, 0.24, 0], materials.red, tester, "TG002", pickables, 10);
   tip.rotation.z = 0.62;
   tagGroup(tester, "TG002", pickables);
-  const testerLabel = makeNameplate("验电笔", 0.62);
+  const testerLabel = makeNameplate("验电笔", 0.62, nameplates);
   testerLabel.position.set(0.28, 0.32, 0);
   tester.add(testerLabel);
 
@@ -194,7 +198,7 @@ function createIsoToolBench(
   box("ENV_ISO_WrenchJawA", [0.1, 0.06, 0.16], [0.18, 0, 0.05], materials.machined, wrench, "TG003", pickables);
   box("ENV_ISO_WrenchJawB", [0.1, 0.06, 0.16], [0.18, 0, -0.05], materials.machined, wrench, "TG003", pickables);
   tagGroup(wrench, "TG003", pickables);
-  const wrenchLabel = makeNameplate("开口扳手", 0.8);
+  const wrenchLabel = makeNameplate("开口扳手", 0.8, nameplates);
   wrenchLabel.position.set(0.3, 0.2, 0);
   wrench.add(wrenchLabel);
 
@@ -246,6 +250,7 @@ export type CrusherBuilt = {
   hopperClearLayer: THREE.Group;
   dischargeLayer: THREE.Group;
   diagnoseLayer: THREE.Group;
+  nameplates: THREE.Object3D[];
 };
 
 export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
@@ -254,6 +259,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   scene.add(root);
 
   const pickables: THREE.Object3D[] = [];
+  const nameplates: THREE.Object3D[] = [];
   const gauges: THREE.Object3D[] = [];
   const lamps: Record<string, THREE.Mesh> = {};
 
@@ -494,7 +500,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   box("ENV_PHONE_Body", [0.28, 0.42, 0.16], [0, 0, 0], materials.darkCast, phone, "obj-ctrl", pickables);
   cylinder("ENV_PHONE_Handset", 0.05, 0.05, 0.32, [0.16, 0.08, 0], materials.red, phone, "obj-ctrl", pickables, 10);
   tagGroup(phone, "obj-ctrl", pickables);
-  const phoneLabel = makeNameplate("控制室话机", 0.95);
+  const phoneLabel = makeNameplate("控制室话机", 0.95, nameplates);
   phoneLabel.position.set(0, 0.38, 0.12);
   phone.add(phoneLabel);
 
@@ -513,7 +519,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   box("ENV_HV_LockPoint", [0.16, 0.22, 0.12], [0.58, 1.62, -0.18], materials.safety, hv, "MD006", pickables);
   const lockPlate = box("ENV_HV_Tag", [0.42, 0.28, 0.04], [0.82, 1.62, -0.18], materials.red, hv, "MD006", pickables);
   lockPlate.visible = false;
-  const isoToolBench = createIsoToolBench(hv, materials, pickables);
+  const isoToolBench = createIsoToolBench(hv, materials, pickables, nameplates);
   isoToolBench.visible = false;
 
   const local = new THREE.Group();
@@ -587,7 +593,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
     g.position.set(...pos);
     stopConfirmMarkers.add(g);
     box(`ENV_STOP_${id}`, size, [0, size[1] / 2, 0], mat, g, id, pickables);
-    const plate = makeNameplate(label, 1.05);
+    const plate = makeNameplate(label, 1.05, nameplates);
     plate.position.set(0, size[1] + 0.12, 0);
     g.add(plate);
   }
@@ -645,6 +651,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
     hopperClearLayer,
     dischargeLayer,
     diagnoseLayer,
+    nameplates,
   };
 }
 

@@ -24,6 +24,8 @@ export type CrusherVisual = {
   flags: Record<string, boolean>;
   /** S06：答对 Q03 后四角警示牌悬空琥珀闪烁，乱序点击落下；落地后不高亮 */
   barrierHoist?: { active: boolean; placed: string[]; next: string | null };
+  /** 三维常驻铭牌；演示 true，练习/考核 false */
+  showNameplates?: boolean;
 };
 
 type Handle = {
@@ -308,6 +310,10 @@ function build(
       model.hopperClearLayer.visible = !!visual.showHopperClear;
       model.dischargeLayer.visible = !!visual.showDischarge;
       model.diagnoseLayer.visible = !!visual.showDiagnose;
+      const showNames = !!visual.showNameplates;
+      model.nameplates.forEach((plate) => {
+        plate.visible = showNames;
+      });
       if (visual.flash) {
         flashId = visual.flash;
         flashUntil = performance.now() + 650;

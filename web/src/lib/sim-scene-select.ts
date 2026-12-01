@@ -169,6 +169,17 @@ export function practiceSceneSelectPrompt(lesson: CourseLesson | undefined, step
   return cur.op.prompt?.trim() || null;
 }
 
+/** 右坞「操作提示」：当前 OP 的 prompt，否则场景多选题弱提示 */
+export function dockOpPromptText(lesson: CourseLesson | undefined, step: PxzStep, state: SimRuntimeState): string | null {
+  const cur = currentOpIdResolved(lesson, step, state);
+  if (cur && lesson?.operations?.length) {
+    const op = lesson.operations.find((o, i) => resolveOpId(step.id, o, i) === cur);
+    const prompt = op?.prompt?.trim();
+    if (prompt) return prompt;
+  }
+  return practiceSceneSelectPrompt(lesson, step, state);
+}
+
 export function highlightNextSceneTarget(
   lesson: CourseLesson | undefined,
   step: PxzStep,

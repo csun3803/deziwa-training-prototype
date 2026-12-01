@@ -297,7 +297,7 @@ function migratePxzCourse(target: TrainingData) {
       title: "旋回破碎机年度主要机械检修",
       type: "三维实训",
       ver: "v0.2",
-      status: "已发布",
+      status: "草稿",
       posts: "机修",
       hours: "2.0 h",
       chapters: ["技术准备", "隔离验能", "许可清料"],

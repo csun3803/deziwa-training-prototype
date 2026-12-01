@@ -56,6 +56,8 @@ import type {
   TeachQuiz,
 } from "@/types/training";
 import { openRetrain, pushAudit, retrainLabel, teachPack, teachQuizzes } from "@/lib/domain";
+import { commitCourseScoring, normalizeCourseScoring } from "@/lib/sim-scoring";
+import { CourseScoringEditModal, CourseScoringSummary } from "@/pages/teach/CourseScoringPanel";
 
 type ListModal = { kind: "create" } | { kind: "delete"; id: string };
 
@@ -80,7 +82,8 @@ type TeachCourseModal =
   | { kind: "model-delete"; mi: number }
   | { kind: "camera-add" }
   | { kind: "camera-edit"; ci: number }
-  | { kind: "camera-delete"; ci: number };
+  | { kind: "camera-delete"; ci: number }
+  | { kind: "scoring-edit" };
 
 export function TeachCoursesPage() {
   const navigate = useNavigate();
@@ -284,15 +287,16 @@ function CreateCourseModal({
   );
 }
 
-type CourseInfoSection = "base" | "cameras" | "models" | "history";
+type CourseInfoSection = "base" | "cameras" | "models" | "scoring" | "history";
 
-const INFO_SECTIONS: CourseInfoSection[] = ["base", "cameras", "models", "history"];
+const INFO_SECTIONS: CourseInfoSection[] = ["base", "cameras", "models", "scoring", "history"];
 
 function courseInfoSection(search: { section?: string }, simCourse: boolean): CourseInfoSection {
   const s = search.section === "assets" ? "cameras" : search.section;
   if (s === "history") return "history";
   if (s === "cameras" && simCourse) return "cameras";
   if (s === "models" && simCourse) return "models";
+  if (s === "scoring" && simCourse) return "scoring";
   return "base";
 }
 
@@ -474,9 +478,11 @@ export function TeachCoursePage() {
               ? "机位清单"
               : infoSection === "models"
                 ? "模型清单"
-                : infoSection === "history"
-                  ? "历史版本"
-                  : "基本信息"}
+                : infoSection === "scoring"
+                  ? "评分规则"
+                  : infoSection === "history"
+                    ? "历史版本"
+                    : "基本信息"}
           </span>
           {editable && infoSection === "base" ? (
             <div className="pane-actions">
@@ -496,6 +502,13 @@ export function TeachCoursePage() {
             <div className="pane-actions">
               <button type="button" className="btn btn-sm btn-primary" onClick={() => setModal({ kind: "model-add" })}>
                 新增
+              </button>
+            </div>
+          ) : null}
+          {editable && infoSection === "scoring" && simCourse ? (
+            <div className="pane-actions">
+              <button type="button" className="btn btn-sm" onClick={() => setModal({ kind: "scoring-edit" })}>
+                编辑
               </button>
             </div>
           ) : null}
@@ -522,6 +535,12 @@ export function TeachCoursePage() {
               >
                 模型清单
                 <span className="num">{packModels.length}</span>
+              </Link>
+              <Link
+                className={infoSection === "scoring" ? "is-active" : ""}
+                to={`/teach/courses/${id}?tab=info&section=scoring`}
+              >
+                评分规则
               </Link>
             </>
           ) : null}
@@ -629,6 +648,7 @@ export function TeachCoursePage() {
             </table>
           </div>
         ) : null}
+        {infoSection === "scoring" && simCourse ? <CourseScoringSummary pack={pack} /> : null}
         {infoSection === "history" ? (
           <div className="table-wrap">
             <table>
@@ -1540,6 +1560,20 @@ export function TeachCoursePage() {
               };
               p.cameras = list;
             });
+            return true;
+          }}
+        />
+      ) : null}
+
+      {modal?.kind === "scoring-edit" && simCourse ? (
+        <CourseScoringEditModal
+          initial={normalizeCourseScoring(pack)}
+          onClose={() => setModal(null)}
+          onConfirm={(scoring) => {
+            patchCourse((_row, p) => {
+              p.scoring = commitCourseScoring(scoring);
+            });
+            setModal(null);
             return true;
           }}
         />

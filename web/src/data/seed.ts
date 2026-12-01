@@ -215,7 +215,7 @@ export const TEACH_COURSE_TYPES = ["设备认知", "三维实训", "理论"];
 export const TEACH_COURSE_CREATE_TYPES = TEACH_COURSE_TYPES;
 
 export const TEACH_COURSES = [
-  { id: "pxz-annual", title: "旋回破碎机年度主要机械检修", type: "三维实训", ver: "v0.2", status: "已发布", posts: "机修", hours: "2.0 h", chapters: ["技术准备", "隔离验能", "许可清料"] },
+  { id: "pxz-annual", title: "旋回破碎机年度主要机械检修", type: "三维实训", ver: "v0.2", status: "草稿", posts: "机修", hours: "2.0 h", chapters: ["技术准备", "隔离验能", "许可清料"] },
   { id: "crush-cogn", title: "破碎机结构认知", type: "设备认知", ver: "v1.0", status: "已发布", posts: "机修 / 设备操作", hours: "1.5 h", chapters: ["颚板与动颚", "飞轮与防护", "给料口风险"] },
   { id: "cogn", title: "半自磨机结构认知", type: "设备认知", ver: "v1.2", status: "已发布", posts: "机修 / 设备操作", hours: "1.5 h", chapters: ["工艺位置与物料走向", "筒体与衬板结构", "传动与润滑点", "检修与吊装区域"] },
   { id: "liner", title: "半自磨机衬板更换 SOP", type: "三维实训", ver: "v1.2", status: "已发布", posts: "机修", hours: "2.0 h", chapters: ["停电挂牌", "泄压确认", "拆衬板螺栓", "吊装衬板", "检查更换", "复位试车"] },

@@ -44,6 +44,7 @@ import {
   practiceStepBlocked,
   sectionBoundQuiz,
 } from "@/lib/phase-quiz";
+import { effectivePracticePassLine, normalizeCourseScoring } from "@/lib/sim-scoring";
 function courseRecordStatus(pct: number) {
   if (pct >= 100) return "已完成";
   if (pct > 0) return "进行中";
@@ -186,6 +187,16 @@ export function CoursePage() {
   const quizFocus = search.qid ? quizList.find((x) => x.id === search.qid) : null;
   const navView = view === "quiz" && !search.qid ? "chapters" : view;
   const chapterSequenceClear = chapterFlat ? chapterFlat.every((u) => u.done) : true;
+  const practiceScoring = teachCourse ? normalizeCourseScoring(teachCourse.pack) : null;
+  const practicePassLine = practiceScoring ? effectivePracticePassLine(practiceScoring) : null;
+  const pxzPractice = id === "pxz-annual" ? store.session.pxzPractice : undefined;
+  const practiceInProgress =
+    !!pxzPractice &&
+    ((pxzPractice.doneIds?.length || 0) > 0 ||
+      pxzPractice.finished ||
+      (pxzPractice.score ?? 100) < (practiceScoring?.initialScore ?? 100));
+  const practiceBelowPassLine =
+    simTraining && practicePassLine != null && practiceInProgress && (pxzPractice?.score ?? 100) < practicePassLine;
 
   function lessonSeqLocked(g: number) {
     const unit = chapterFlat?.find((u) => u.kind === "step" && u.g === g);
@@ -355,15 +366,21 @@ export function CoursePage() {
               {progressDone}/{progressTotal}
             </b>
           </span>
-          <div
-            className="pane-bar"
-            role="progressbar"
-            aria-valuenow={progressPct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label="课程进度"
-          >
-            <i style={{ width: `${progressPct}%` }} />
+          <div className="course-pane-progress-inline">
+            <div
+              className="pane-bar"
+              role="progressbar"
+              aria-valuenow={progressPct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="课程进度"
+            >
+              <i style={{ width: `${progressPct}%` }} />
+            </div>
+            <span className="course-pane-progress-meta num" aria-live="polite">
+              {progressPct}%
+              {practiceBelowPassLine ? <StatusTag label="未达标" /> : null}
+            </span>
           </div>
         </div>
         {simTraining ? (

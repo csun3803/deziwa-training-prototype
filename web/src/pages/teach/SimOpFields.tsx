@@ -65,7 +65,8 @@ export function SimOpFields({
   const [diagnosisDwellSec, setDiagnosisDwellSec] = useState(
     initial.diagnosisDwellSec && initial.diagnosisDwellSec > 0 ? String(initial.diagnosisDwellSec) : "",
   );
-  const [onPassCam, setOnPassCam] = useState(initial.onPass?.cameraId || "");
+  const [examVeto, setExamVeto] = useState(!!initial.examVeto);
+  const [vetoCode, setVetoCode] = useState(initial.vetoCode || "");
 
   const sceneMulti = isSceneMultiHow(how);
   const sceneOnce = how === "场景点选";
@@ -97,7 +98,8 @@ export function SimOpFields({
     confirmLabel,
     diagnosisText,
     diagnosisDwellSec,
-    onPassCam,
+    examVeto,
+    vetoCode,
     initial,
     targetCatalog,
   });
@@ -121,7 +123,8 @@ export function SimOpFields({
     confirmLabel,
     diagnosisText,
     diagnosisDwellSec,
-    onPassCam,
+    examVeto,
+    vetoCode,
     initial,
     targetCatalog,
   };
@@ -132,7 +135,6 @@ export function SimOpFields({
   }, [initial.requireToolId, targetCatalog]);
 
   function assembleFrom(d: typeof draft.current): CourseSimOp {
-    const onPass = d.how === "浮层单选" && d.onPassCam ? { cameraId: d.onPassCam } : undefined;
     const pickish = d.how === "场景点选" || isSceneMultiHow(d.how) || d.how === "拿起工具" || d.how === "持工具点选";
     const distract = isSceneMultiHow(d.how) || d.how === "拿起工具" || d.how === "场景点选";
     const requireToolPick = parseSimTargets(d.requireToolTextVal);
@@ -161,7 +163,9 @@ export function SimOpFields({
       answer: d.how === "浮层单选" ? Number(d.answer) || 0 : undefined,
       explain: d.how === "浮层单选" ? d.explain.trim() : undefined,
       quizId: d.how === "浮层单选" ? d.quizId.trim() : undefined,
-      onPass,
+      examVeto: d.how === "浮层单选" && d.examVeto ? true : undefined,
+      vetoCode: d.how === "浮层单选" && d.examVeto && d.vetoCode.trim() ? d.vetoCode.trim() : undefined,
+      onPass: d.how === "浮层单选" ? d.initial.onPass : undefined,
       diagnosisList:
         d.how === HOW_CONFIRM_LEGACY
           ? parseDiagnosisList(d.diagnosisText)
@@ -410,19 +414,21 @@ export function SimOpFields({
               />
             ) : null}
             {showDistract ? (
-              <SimTargetPickField
-                label="干扰项"
-                catalog={targetCatalog}
-                locked={locked}
-                value={distractText}
-                nameOnly={sceneOnce}
-                placeholder="勾选干扰项"
-                onChange={(text) => {
-                  setDistractText(text);
-                  draft.current = { ...draft.current, distractText: text };
-                }}
-                onBlur={push}
-              />
+              <>
+                <SimTargetPickField
+                  label="干扰项"
+                  catalog={targetCatalog}
+                  locked={locked}
+                  value={distractText}
+                  nameOnly={sceneOnce}
+                  placeholder="勾选干扰项"
+                  onChange={(text) => {
+                    setDistractText(text);
+                    draft.current = { ...draft.current, distractText: text };
+                  }}
+                  onBlur={push}
+                />
+              </>
             ) : null}
             {useTool ? (
               <SimTargetPickField
@@ -501,26 +507,34 @@ export function SimOpFields({
               解析
               <textarea className="field" disabled={locked} rows={2} value={explain} onChange={(e) => setExplain(e.target.value)} onBlur={push} />
             </label>
-            <label className="field-lab">
-              答对后切到机位
-              <select
-                className="field"
-                disabled={locked}
-                value={onPassCam}
-                onChange={(e) => {
-                  setOnPassCam(e.target.value);
-                  draft.current = { ...draft.current, onPassCam: e.target.value };
-                  push();
-                }}
-              >
-                <option value="">不切换</option>
-                {cameraOpts.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
+            <label className="field-lab sim-op-span">
+              <span className="field-check">
+                <input
+                  type="checkbox"
+                  disabled={locked}
+                  checked={examVeto}
+                  onChange={(e) => {
+                    setExamVeto(e.target.checked);
+                    draft.current = { ...draft.current, examVeto: e.target.checked };
+                    push();
+                  }}
+                />
+                考核答错即否决（终止交卷）
+              </span>
             </label>
+            {examVeto ? (
+              <label className="field-lab">
+                否决码
+                <input
+                  className="field mono"
+                  disabled={locked}
+                  placeholder="V01"
+                  value={vetoCode}
+                  onChange={(e) => setVetoCode(e.target.value)}
+                  onBlur={push}
+                />
+              </label>
+            ) : null}
           </div>
         </section>
       ) : null}

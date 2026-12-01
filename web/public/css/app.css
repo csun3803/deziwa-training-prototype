@@ -667,6 +667,22 @@ tbody tr:hover td { background: color-mix(in oklab, var(--accent) 40%, transpare
   font-weight: 500;
   white-space: nowrap;
 }
+.sim-stat-dd-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sim-stat-view {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 0;
+  min-height: unset;
+}
+.sim-stat-view:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
 .sim-stat dd {
   margin: 1px 0 0;
   font-size: 15px;
@@ -880,6 +896,18 @@ tbody tr:hover td { background: color-mix(in oklab, var(--accent) 40%, transpare
 }
 .sim-node.is-locked { opacity: 0.45; }
 .sim-checks li.is-done { color: var(--success); }
+.sim-dock-status {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  line-height: 1.45;
+}
+.sim-dock-prompt {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--foreground);
+}
 .sim-dock-done-head { margin: 10px 0 4px; }
 .sim-checks-done-only { padding-left: 0; list-style: none; }
 .sim-tree-group { margin-bottom: 8px; }
@@ -1658,6 +1686,24 @@ tbody tr:hover td { background: color-mix(in oklab, var(--accent) 40%, transpare
 }
 
 .course-pane-head .search { margin-left: auto; width: min(220px, 40%); }
+
+.course-pane-progress-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.course-pane-progress-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+  white-space: nowrap;
+}
 
 .course-model-pane-head { margin-top: 16px; }
 .course-info-assets .course-model-pane-head:first-child { margin-top: 0; }

@@ -1,5 +1,6 @@
 import type { CoursePack, CourseSimOp } from "@/types/training";
 import { simOpKindFromHow } from "@/lib/course-editor";
+import { DEFAULT_COURSE_SCORING } from "@/lib/sim-scoring";
 import { PXZ_CAMERA_MASTER, PXZ_MODEL_MASTER } from "@/data/pxzPipelineIds";
 import { rebuildPackCatalog } from "@/lib/course-editor";
 
@@ -218,7 +219,12 @@ const PXZ_ANNUAL_SECTIONS = [
               id: "S04.OP4",
               targets: [{ label: "蓄能平衡缸", modelId: "MD011" }],
             }),
-            op(5, "Q02 蓄能器泄压", "浮层单选", "判断蓄能器是否必须单独泄压并回零。", "浮层 Q02（否决 V02）", { id: "S04.OP5", quizId: "Q02" }),
+            op(5, "Q02 蓄能器泄压", "浮层单选", "判断蓄能器是否必须单独泄压并回零。", "浮层 Q02（否决 V02）", {
+              id: "S04.OP5",
+              quizId: "Q02",
+              examVeto: true,
+              vetoCode: "V02",
+            }),
             op(6, "蓄能器回零", "场景点选", "打开蓄能器泄压阀，确认压力表回零。", "蓄能器泄压，蓄能压力表回零", {
               id: "S04.OP6",
               bindFlag: "accZero",
@@ -271,6 +277,8 @@ const PXZ_ANNUAL_SECTIONS = [
             op(3, "试启动验能", "浮层单选", "根据试启动结果，确认远程闭锁是否有效。", "浮层 Q03；答对后四角警示牌悬空琥珀闪烁并切全景（否决 V01）", {
               id: "S06.OP3",
               quizId: "Q03",
+              examVeto: true,
+              vetoCode: "V01",
               onPass: {
                 cameraId: "JW007",
                 revealModelIds: ["MD018", "MD019", "MD020", "MD021"],
@@ -433,6 +441,7 @@ const PXZ_ANNUAL_SECTIONS = [
 
 export const PXZ_ANNUAL_PACK: CoursePack = {
   code: "SOP-PXZ-ANNUAL",
+  scoring: { ...DEFAULT_COURSE_SCORING, practicePassLine: 60 },
   sections: PXZ_ANNUAL_SECTIONS,
   files: [
     { name: "PSZ2000-B 年度检修 SOP.pdf", size: "—", by: "机电部", date: "11-19 14:00", kind: "pdf" },

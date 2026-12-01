@@ -10,16 +10,27 @@ import {
   type SimRuntimeState,
 } from "@/lib/sim-op-engine";
 import { collectTargetsUnlocked, distractorFlashMessage } from "@/lib/sim-scene-select";
-import type { CourseLesson, CourseSimOp } from "@/types/training";
+import { pickScoring, type PickScoringKind } from "@/lib/sim-scoring";
+import type { CourseLesson, CourseScoring, CourseSimOp } from "@/types/training";
 import { pxzPickLabel } from "@/data/pxzAnnual";
 
 const ISO_TOOL_IDS = new Set(["TG001", "TG002", "TG003"]);
 
+export type PackPickScore = {
+  deduct: number;
+  label: string;
+  scoringOpKind: string;
+  faultKind: string;
+  opId: string;
+  opDoneLabel: string;
+  opHow: string;
+};
+
 export type PackPickResult =
   | { kind: "unhandled" }
   | { kind: "ok"; collected?: string[]; flags?: Record<string, boolean>; openQuizId?: string; setTool?: string; clearTool?: boolean }
-  | { kind: "wrong"; teachMsg?: string; deduct: number; label: string }
-  | { kind: "blocked"; teachMsg?: string; deduct: number };
+  | ({ kind: "wrong"; teachMsg?: string } & PackPickScore)
+  | ({ kind: "blocked"; teachMsg?: string } & PackPickScore);
 
 function currentOpIndex(lesson: CourseLesson, step: PxzStep, state: SimRuntimeState) {
   const ops = lesson.operations || [];
@@ -34,12 +45,26 @@ function targetIds(stepId: string, op: CourseSimOp, index: number, step: PxzStep
     .filter(Boolean) as string[];
 }
 
+function pickMeta(scoring: CourseScoring, kind: PickScoringKind, op: CourseSimOp, stepId: string, opId: string): PackPickScore {
+  const s = pickScoring(scoring, kind, op.how);
+  return {
+    deduct: s.deduct,
+    label: s.label,
+    scoringOpKind: s.scoringOpKind,
+    faultKind: s.faultKind,
+    opId,
+    opDoneLabel: op.doneLabel || opId,
+    opHow: op.how,
+  };
+}
+
 /** 当前 pack 操作范围内的场景点选 / 点齐 */
 export function applyPackPick(
   pickId: string,
   lesson: CourseLesson | undefined,
   step: PxzStep,
   state: SimRuntimeState,
+  scoring: CourseScoring,
 ): PackPickResult {
   if (!lesson?.operations?.length) return { kind: "unhandled" };
   const idx = currentOpIndex(lesson, step, state);
@@ -52,10 +77,18 @@ export function applyPackPick(
     if (!want) return { kind: "unhandled" };
     const distIds = (op.distractors || []).map((d) => d.modelId).filter(Boolean) as string[];
     if (distIds.includes(pickId)) {
-      return { kind: "wrong", teachMsg: distractorFlashMessage(op.distractors), deduct: 8, label: "干扰工装 −8" };
+      return {
+        kind: "wrong",
+        teachMsg: distractorFlashMessage(op.distractors),
+        ...pickMeta(scoring, "distractor", op, step.id, opId),
+      };
     }
     if (pickId === "TG003") {
-      return { kind: "wrong", teachMsg: "开口扳手不能用于电气隔离。", deduct: 8, label: "工具错误 −8" };
+      return {
+        kind: "wrong",
+        teachMsg: "开口扳手不能用于电气隔离。",
+        ...pickMeta(scoring, "toolWrong", op, step.id, opId),
+      };
     }
     if (pickId === want) return { kind: "ok", setTool: want };
     if (ISO_TOOL_IDS.has(pickId)) {
@@ -65,7 +98,7 @@ export function applyPackPick(
           : opId === "S03.OP4" && !state.flags.hvTested
             ? `请先点${pxzPickLabel("MD005")}；未验电前不要拿挂锁牌。`
             : "请点当前高亮对象。";
-      return { kind: "wrong", teachMsg, deduct: 4, label: "顺序拦截 −4" };
+      return { kind: "wrong", teachMsg, ...pickMeta(scoring, "sequenceBlock", op, step.id, opId) };
     }
     return { kind: "unhandled" };
   }
@@ -75,21 +108,20 @@ export function applyPackPick(
     if (!want) return { kind: "unhandled" };
     if (pickId !== want) {
       if (ISO_TOOL_IDS.has(pickId)) {
-        return { kind: "wrong", teachMsg: "请点当前高亮对象。", deduct: 4, label: "顺序拦截 −4" };
+        return { kind: "wrong", teachMsg: "请点当前高亮对象。", ...pickMeta(scoring, "sequenceBlock", op, step.id, opId) };
       }
-      return { kind: "wrong", teachMsg: "请点当前高亮对象。", deduct: 6, label: "对象错误 −6" };
+      return { kind: "wrong", teachMsg: "请点当前高亮对象。", ...pickMeta(scoring, "objectWrong", op, step.id, opId) };
     }
     const need = op.requireToolId;
     if (need && state.tool !== need) {
       return {
         kind: "wrong",
         teachMsg: `请先点场景中的 ${pxzPickLabel(need)}。`,
-        deduct: 8,
-        label: "工具错误 −8",
+        ...pickMeta(scoring, "sequenceBlock", op, step.id, opId),
       };
     }
     if (opId === "S03.OP5" && !state.flags.hvTested) {
-      return { kind: "blocked", teachMsg: "未验电，不能挂锁。", deduct: 4 };
+      return { kind: "blocked", teachMsg: "未验电，不能挂锁。", ...pickMeta(scoring, "sequenceBlock", op, step.id, opId) };
     }
     const flag = op.bindFlag;
     return { kind: "ok", flags: flag ? { [flag]: true } : undefined, clearTool: step.id === "S03" };
@@ -100,24 +132,22 @@ export function applyPackPick(
       step.id === "S03" && !state.flags.hvOpen
         ? `请先点${pxzPickLabel("MD004")}；未分闸、未验电前不要拿工具。`
         : "请点当前高亮对象。";
-    return {
-      kind: "wrong",
-      teachMsg,
-      deduct: pickId === "TG003" ? 8 : 4,
-      label: pickId === "TG003" ? "工具错误 −8" : "顺序拦截 −4",
-    };
+    const kind: PickScoringKind = pickId === "TG003" && op.how === "拿起工具" ? "toolWrong" : "sequenceBlock";
+    return { kind: "wrong", teachMsg, ...pickMeta(scoring, kind, op, step.id, opId) };
   }
 
   if (isSceneMultiSelect(op)) {
     const gate = collectTargetsUnlocked(lesson, step, state, pickId);
-    if (!gate.ok) return { kind: "blocked", teachMsg: gate.teachMsg, deduct: 4 };
+    if (!gate.ok) {
+      return { kind: "blocked", teachMsg: gate.teachMsg, ...pickMeta(scoring, "sequenceBlock", op, step.id, opId) };
+    }
     if (op.unlockQuizId && !state.quizOk[op.unlockQuizId]) {
-      return { kind: "blocked", teachMsg: "请先完成本题。", deduct: 4 };
+      return { kind: "blocked", teachMsg: "请先完成本题。", ...pickMeta(scoring, "sequenceBlock", op, step.id, opId) };
     }
     const ids = targetIds(step.id, op, idx, step);
     if (!ids.includes(pickId)) {
       if (ids.length) {
-        return { kind: "wrong", teachMsg: "请点当前高亮对象。", deduct: 6, label: "对象错误 −6" };
+        return { kind: "wrong", teachMsg: "请点当前高亮对象。", ...pickMeta(scoring, "objectWrong", op, step.id, opId) };
       }
       return { kind: "unhandled" };
     }
@@ -139,7 +169,9 @@ export function applyPackPick(
     if (!want || pickId !== want) return { kind: "unhandled" };
     let openQuizId: string | undefined;
     const next = lesson.operations[idx + 1];
-    if (next && (next.how === "浮层单选" || next.kind === "浮层选择题")) {
+    const listCueAfterPick =
+      op.bindFlag === "listGen" || (op.diagnosisList?.length && (op.diagnosisDwellSec ?? 0) > 0);
+    if (next && !listCueAfterPick && (next.how === "浮层单选" || next.kind === "浮层选择题")) {
       openQuizId = resolveQuizId(next, step);
     }
     if (opId === "S04.OP4") {

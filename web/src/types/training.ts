@@ -31,6 +31,21 @@ export interface ExamRec {
   makeupOpen?: boolean;
 }
 
+/** 三维实训一次操作扣分（学员端过程记录） */
+export interface SimOpErrorRecord {
+  stepId: string;
+  stepTitle: string;
+  opId?: string;
+  opDoneLabel?: string;
+  /** 操作链 how */
+  opHow?: string;
+  /** 评分规则中的操作类型 */
+  scoringOpKind: string;
+  faultKind: string;
+  points: number;
+  summary: string;
+}
+
 export interface PxzPracticeSess {
   stepId: string;
   doneIds: string[];
@@ -39,8 +54,11 @@ export interface PxzPracticeSess {
   quizOk: Record<string, boolean>;
   score: number;
   deduct: string[];
+  errorLog?: SimOpErrorRecord[];
   finished: boolean;
   tool: string;
+  /** 本轮回练习是否已弹出「低于练习及格线」提醒 */
+  belowPassWarned?: boolean;
 }
 
 /** 学员已进入过的随堂测内容快照（发布换版后仍按此作答/回看） */
@@ -162,6 +180,21 @@ export interface CourseSimTarget {
   modelId?: string;
 }
 
+/** 课包评分一条：操作类型 + 扣分类型 + 分值 */
+export interface CourseScoringEntry {
+  opKind: string;
+  faultKind: string;
+  points: number;
+}
+
+/** 三维实训课包过程分规则；练习与考核共用 */
+export interface CourseScoring {
+  initialScore: number;
+  rules: CourseScoringEntry[];
+  /** 练习完成及格线；0 或未配置表示不启用 */
+  practicePassLine?: number;
+}
+
 export interface CourseSimOp {
   /** 操作实体编号，如 S01.OP1 */
   id: string;
@@ -211,8 +244,12 @@ export interface CourseSimOp {
     revealModelIds?: string[];
     revealState?: string;
   };
-  /** 场景点选题：演示时是否显示右栏点选清单；默认显示，练习/考核不显示 */
+  /** 场景点选题：演示时是否显示右栏点选清单（逐项名称）；练习/考核由课包 checkList.practice 控制 */
   demoCheckList?: boolean;
+  /** 考核答错即否决（终止交卷） */
+  examVeto?: boolean;
+  /** 否决码，如 V01（档案/复训） */
+  vetoCode?: string;
 }
 
 export interface CourseLessonSceneProps {
@@ -266,6 +303,8 @@ export interface CoursePack {
   models?: CourseModelEntry[];
   /** 本课机位编号与名称 */
   cameras?: CourseCameraEntry[];
+  /** 练习/考核过程扣分默认；操作可局部覆盖 */
+  scoring?: CourseScoring;
 }
 
 export interface TeachQuizQuestion {

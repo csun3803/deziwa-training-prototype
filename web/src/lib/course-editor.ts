@@ -211,6 +211,8 @@ export function sanitizeSimOp(raw: CourseSimOp): CourseSimOp {
     if (raw.explain) op.explain = raw.explain;
     if (raw.quizId) op.quizId = raw.quizId;
     if (raw.onPass) op.onPass = { ...raw.onPass };
+    if (raw.examVeto) op.examVeto = true;
+    if (raw.vetoCode?.trim()) op.vetoCode = raw.vetoCode.trim();
   }
   if (how === "浮层确认") {
     if (raw.stem) op.stem = raw.stem;
@@ -347,8 +349,29 @@ export function checkListStyleOf(list: CourseCheckList | undefined, mode: "demo"
 
 /** 点选清单：仅演示，且当前操作为场景多选题且未关闭 */
 export function opDemoCheckListOn(op: CourseSimOp | undefined, mode: "demo" | "practice" | "exam"): boolean {
-  if (mode !== "demo" || !op || !isSceneMultiHow(op.how)) return false;
-  return op.demoCheckList !== false;
+  return sceneCheckListStyle(op, undefined, mode) === "named";
+}
+
+/** 场景点选题右栏清单：演示逐项名称；练习/考核按课包 checkList.practice（多为 progress） */
+export function sceneCheckListStyle(
+  op: CourseSimOp | undefined,
+  lesson: CourseLesson | undefined,
+  mode: "demo" | "practice" | "exam",
+): CheckListStyle {
+  if (!op || !isSceneMultiHow(op.how)) return "off";
+  if (mode === "demo") return op.demoCheckList !== false ? "named" : "off";
+  const style = checkListStyleOf(lesson?.checkList, mode);
+  return style === "off" ? "progress" : style;
+}
+
+export function sceneCheckListRows(
+  op: CourseSimOp | undefined,
+  style: CheckListStyle,
+  collected: string[],
+): CourseSimTarget[] {
+  if (!op?.targets?.length || style === "off") return [];
+  if (style === "named") return op.targets;
+  return op.targets.filter((t) => t.modelId && collected.includes(t.modelId));
 }
 
 export function namedCheckTargets(lesson: CourseLesson | undefined): CourseSimTarget[] {
@@ -565,6 +588,11 @@ export function migratePxzAnnualPack(c: TeachCourse) {
   }
   if (c.pack && packContainsLegacyIds(c.pack)) {
     c.pack = applyPackPipelineIds(c.pack);
+  }
+  if (c.pack && !c.pack.scoring) {
+    c.pack.scoring = JSON.parse(JSON.stringify(PXZ_ANNUAL_PACK.scoring || {}));
+  } else if (c.pack?.scoring && c.pack.scoring.practicePassLine == null) {
+    c.pack.scoring.practicePassLine = PXZ_ANNUAL_PACK.scoring?.practicePassLine ?? 0;
   }
   c.pack?.sections.forEach((s, i) => {
     const src = PXZ_ANNUAL_PACK.sections[i];

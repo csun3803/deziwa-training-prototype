@@ -47,8 +47,10 @@ export type PxzPracticeSess = {
   quizOk: Record<string, boolean>;
   score: number;
   deduct: string[];
+  errorLog?: import("@/types/training").SimOpErrorRecord[];
   finished: boolean;
   tool: string;
+  belowPassWarned?: boolean;
 };
 
 export const PXZ_COURSE_ID = "pxz-annual";

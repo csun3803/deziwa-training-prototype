@@ -474,10 +474,24 @@ export function sessionById(data: TrainingData, id?: string) {
   return data.sessions.find((x) => x.id === id);
 }
 
+function isPxzExamSession(ex: ExamSession) {
+  return ex.courseId === "pxz-annual" || ex.paperId === "paper-pxz";
+}
+
+/** 学员考试列表：旋回破碎机年度实训考置顶 */
 export function learnerSessions(data: TrainingData) {
   const u = userOf(data);
   if (!u) return [];
-  return data.sessions.filter((ex) => ex.rows.some((r) => r.name === u.name));
+  return data.sessions
+    .map((ex, i) => ({ ex, i }))
+    .filter(({ ex }) => ex.rows.some((r) => r.name === u.name))
+    .sort((a, b) => {
+      const ap = isPxzExamSession(a.ex) ? 0 : 1;
+      const bp = isPxzExamSession(b.ex) ? 0 : 1;
+      if (ap !== bp) return ap - bp;
+      return a.i - b.i;
+    })
+    .map(({ ex }) => ex);
 }
 
 export function examRec(data: TrainingData, sid: string) {

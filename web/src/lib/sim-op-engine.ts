@@ -135,6 +135,7 @@ export function isOpComplete(
     return !!state.flags.accAsked || !!state.quizOk.Q02;
   }
   const flagKey = SINGLE_OP_FLAG[opId];
+  if (flagKey === "listGen") return !!state.flags.listGen && !!state.flags.listConfirm;
   if (flagKey) return !!state.flags[flagKey];
   const collectId = SINGLE_OP_COLLECT[opId];
   if (collectId) return state.collected.includes(collectId);

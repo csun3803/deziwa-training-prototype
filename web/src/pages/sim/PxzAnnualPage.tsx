@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { AppLink as Link } from "@/components/common/AppLink";
+import { Modal } from "@/components/common/Modal";
 import { AppChrome } from "@/components/chrome/AppChrome";
 import { QuizReviewBlock, type QuizReviewRow } from "@/components/course/QuizReviewBlock";
 import { CrusherCanvas } from "@/components/sim/CrusherCanvas";
@@ -19,8 +20,13 @@ import {
   type PxzStep,
 } from "@/data/pxzAnnual";
 import { coursePhases, pendingPhaseQuizAfterStep, phaseQuizOf, phaseOfStep, practiceStepBlocked } from "@/lib/phase-quiz";
-import { floatQuizIdsInLesson, resolveGateQuiz } from "@/lib/gate-quiz";
-import { groupStepsForCourse, overlayStepFromPack, playableSteps as playableStepsForCourse } from "@/lib/sim-course-nav";
+import { floatOpByQuizId, floatQuizIdsInLesson, resolveGateQuiz } from "@/lib/gate-quiz";
+import {
+  groupStepsForCourse,
+  overlayStepFromPack,
+  playableSteps as playableStepsForCourse,
+  treeGroupsForSimMode,
+} from "@/lib/sim-course-nav";
 import {
   buildDockChecks,
   currentOpGuideFromPack,
@@ -36,21 +42,38 @@ import {
   entryFloatQuizId,
   floatOpAfterLastSceneMulti,
   highlightNextSceneTarget,
-  practiceSceneSelectPrompt,
+  dockOpPromptText,
+  sceneSelectUnlocked,
 } from "@/lib/sim-scene-select";
 import { pendingGateFloatQuiz } from "@/lib/gate-quiz";
 import { lessonSceneLayers } from "@/lib/lesson-scene-layers";
-import { applyPackPick } from "@/lib/sim-pack-pick";
+import { applyPackPick, type PackPickScore } from "@/lib/sim-pack-pick";
+import {
+  buildSimErrorRecord,
+  buildSimErrorRecordFromPick,
+  errorLogSummaries,
+  migrateErrorLog,
+} from "@/lib/sim-error-log";
+import { HOW_SCENE_MULTI, normalizePackHow } from "@/lib/sim-pack-how";
+import {
+  effectivePracticePassLine,
+  normalizeCourseScoring,
+  pickScoring,
+  quizWrongScoring,
+  type PickScoringKind,
+} from "@/lib/sim-scoring";
+import type { CourseSimOp, SimOpErrorRecord } from "@/types/training";
 import { barrierHoistFromPack, diagnosisConfirmFromPack } from "@/lib/pack-step-cues";
 import { demoPackAdvanceAction } from "@/lib/sim-demo-advance";
 import { viewForStep } from "@/lib/sim-camera-view";
 import {
-  opDemoCheckListOn,
   packLessonByStep,
   ensureLearnerQuizPin,
   gradeQuizAnswers,
   quizAnswerMatch,
   resolveLearnerQuiz,
+  sceneCheckListRows,
+  sceneCheckListStyle,
   sceneCheckListTitle,
   syntheticPassedQuizReview,
 } from "@/lib/course-editor";
@@ -164,6 +187,7 @@ export function PxzAnnualPage() {
   const user = useUser();
   const mode = parseMode(search.mode);
   const teach = mode === "demo";
+  const learner = mode === "practice" || mode === "exam";
   const searchStep = search.step && /^S\d+$/i.test(search.step) ? search.step.toUpperCase() : "";
   const examSid = search.sid || "ex-pxz-open";
 
@@ -185,6 +209,15 @@ export function PxzAnnualPage() {
   const [badTool, setBadTool] = useState("");
   const [score, setScore] = useState(() => (mode === "practice" && saved?.score) || 100);
   const [deduct, setDeduct] = useState<string[]>(() => (mode === "practice" && saved?.deduct) || []);
+  const [errorLog, setErrorLog] = useState<SimOpErrorRecord[]>(() => {
+    if (mode !== "practice" || !saved) return [];
+    if (saved.errorLog?.length) return saved.errorLog;
+    if (saved.deduct?.length) {
+      const st = PXZ_STEPS.find((s) => s.id === saved.stepId);
+      return migrateErrorLog(saved.deduct, saved.stepId, st ? `${pxzNo(st)} ${st.title}` : saved.stepId);
+    }
+    return [];
+  });
   const [hint, setHint] = useState("");
   const [quiz, setQuiz] = useState<QuizState>(null);
   const [quizErr, setQuizErr] = useState("");
@@ -201,6 +234,9 @@ export function PxzAnnualPage() {
   const [playing, setPlaying] = useState(false);
   const [errorCount, setErrorCount] = useState(0);
   const [elapsed, setElapsed] = useState(0);
+  const [belowPassWarned, setBelowPassWarned] = useState(() => !!(mode === "practice" && saved?.belowPassWarned));
+  const [belowPassModalOpen, setBelowPassModalOpen] = useState(false);
+  const [errorLogModalOpen, setErrorLogModalOpen] = useState(false);
 
   const playRef = useRef(false);
   const skipSave = useRef(true);
@@ -209,6 +245,18 @@ export function PxzAnnualPage() {
   const answerRef = useRef<(idx: number) => void>(() => undefined);
 
   const teachCourse = data?.teachCourses.find((c) => c.id === "pxz-annual");
+  const packScoring = teachCourse?.pack?.scoring;
+  const courseScoring = useMemo(() => normalizeCourseScoring(teachCourse?.pack), [teachCourse?.pack, packScoring]);
+  const practicePassLine = useMemo(() => effectivePracticePassLine(courseScoring), [courseScoring]);
+
+  useEffect(() => {
+    if (mode !== "practice" || practicePassLine == null || belowPassWarned) return;
+    if (score < practicePassLine) {
+      setBelowPassWarned(true);
+      setBelowPassModalOpen(true);
+    }
+  }, [mode, practicePassLine, score, belowPassWarned]);
+
   useEffect(() => {
     const qid = search.reviewQid;
     if (!qid || !data || !teachCourse) return;
@@ -232,6 +280,10 @@ export function PxzAnnualPage() {
   const packLesson = packLessonByStep(teachCourse?.pack, stepId);
   const playableList = useMemo(() => playableStepsForCourse(teachCourse), [teachCourse]);
   const treeGroups = useMemo(() => groupStepsForCourse(teachCourse), [teachCourse]);
+  const visibleTreeGroups = useMemo(
+    () => treeGroupsForSimMode(treeGroups, playableList, stepId, mode),
+    [treeGroups, playableList, stepId, mode],
+  );
   const courseTitle = teachCourse?.title || PXZ_COURSE_TITLE;
   const courseCode = teachCourse?.pack?.code || "SOP-PXZ-ANNUAL";
   const baseStep = PXZ_STEPS.find((s) => s.id === stepId) || PXZ_STEPS[0];
@@ -248,16 +300,24 @@ export function PxzAnnualPage() {
     if (!id) return undefined;
     return packLesson?.operations?.find((o, i) => resolveOpId(step.id, o, i) === id);
   }, [packLesson, step, simState]);
-  const namedRows = currentPackOp && isSceneMultiHow(currentPackOp.how) ? currentPackOp.targets || [] : [];
-  const listStyle = opDemoCheckListOn(currentPackOp, mode) ? "named" : "off";
-  const listTitle = sceneCheckListTitle();
+  const listStyle = sceneCheckListStyle(currentPackOp, packLesson, mode);
+  const sceneCheckListActive =
+    listStyle !== "off" &&
+    !!currentPackOp &&
+    isSceneMultiHow(currentPackOp.how) &&
+    sceneSelectUnlocked(currentPackOp, quizOk);
+  const checkListRows = sceneCheckListRows(currentPackOp, listStyle, collected);
+  const listTitle = sceneCheckListTitle(packLesson?.checkList);
   const sceneLayers = useMemo(() => lessonSceneLayers(packLesson, quizOk, step.id), [packLesson, quizOk, step.id]);
   const diagnosisConfirm = useMemo(
     () => diagnosisConfirmFromPack(packLesson, step, flags),
     [packLesson, step, flags.listGen, flags.listConfirm],
   );
-  const practicePrompt = practiceSceneSelectPrompt(packLesson, step, simState);
+  const dockOpPrompt = useMemo(() => dockOpPromptText(packLesson, step, simState), [packLesson, step, simState]);
   const complete = stepComplete(step, collected, flags, quizOk, mode, packLesson, tool);
+  const showDockOpPrompt = (mode === "practice" || mode === "demo") && !!dockOpPrompt && !complete;
+  const dockRiskText = (packLesson?.risk || step.risk || "").trim();
+  const showDockRisk = (mode === "practice" || mode === "demo") && !!dockRiskText;
   const view = useMemo(() => viewForStep(packLesson, step, simState), [packLesson, step, simState]);
   const highlight =
     teach && !quiz && !phaseQuiz && !confirmOpen
@@ -288,8 +348,9 @@ export function PxzAnnualPage() {
         airOff: collected.includes("MD015"),
       },
       barrierHoist: barrierHoistFromPack(packLesson, step, simState),
+      showNameplates: teach,
     }),
-    [view, locateKey, highlight, flash, collected, flags, tool, step, packLesson, simState, sceneLayers],
+    [view, locateKey, highlight, flash, collected, flags, tool, step, packLesson, simState, sceneLayers, teach],
   );
   const checks = useMemo(
     () => buildDockChecks(packLesson, step, simState, mode),
@@ -326,6 +387,8 @@ export function PxzAnnualPage() {
       skipSave.current = false;
       return;
     }
+    const passed = practicePassLine == null || score >= practicePassLine;
+    const courseComplete = finished && passed;
     const snap: PxzPracticeSess = {
       stepId,
       doneIds,
@@ -334,23 +397,45 @@ export function PxzAnnualPage() {
       quizOk,
       score,
       deduct,
-      finished,
+      errorLog,
+      finished: courseComplete,
       tool,
+      belowPassWarned,
     };
     commit((d) => {
       d.session.pxzPractice = snap;
-      d.session.courseDone["pxz-annual"] = true;
-      if (finished) d.session.sim.done.pxz = true;
+      if (courseComplete) {
+        d.session.courseDone["pxz-annual"] = true;
+        d.session.sim.done.pxz = true;
+      }
       if (user) {
         const pct = finished ? 100 : Math.round((doneIds.length / Math.max(1, playableList.length)) * 100);
         syncPersonObjectProgress(d, user.name, "课程", "pxz-annual", {
-          status: finished ? "已完成" : "进行中",
+          status: courseComplete ? "已完成" : finished ? "未达标" : "进行中",
           progress: pct,
-          doneAt: finished ? nowStamp() : "",
+          doneAt: courseComplete ? nowStamp() : "",
         });
       }
     });
-  }, [mode, stepId, doneIds, collected, flags, quizOk, score, deduct, finished, tool, commit, data, user]);
+  }, [
+    mode,
+    stepId,
+    doneIds,
+    collected,
+    flags,
+    quizOk,
+    score,
+    deduct,
+    errorLog,
+    finished,
+    tool,
+    belowPassWarned,
+    practicePassLine,
+    playableList.length,
+    commit,
+    data,
+    user,
+  ]);
 
   useEffect(() => {
     return () => {
@@ -360,6 +445,10 @@ export function PxzAnnualPage() {
 
   useEffect(() => {
     if (finished || quiz) return;
+    if (diagnosisConfirmFromPack(packLesson, step, flags)) {
+      setConfirmOpen(true);
+      return;
+    }
     const pendingQ = packLesson?.operations?.length
       ? pendingGateFloatQuiz(packLesson, step, simState)
       : null;
@@ -392,10 +481,6 @@ export function PxzAnnualPage() {
         if (q) setQuiz({ quiz: q });
         setQuizErr("");
       }
-    }
-    if (diagnosisConfirmFromPack(packLesson, step, flags)) {
-      setConfirmOpen(true);
-      return;
     }
     if (flags.listConfirm) setConfirmOpen(false);
   }, [stepId, finished, step, quizOk, quiz, flags.ctrlLoop, flags.listGen, flags.listConfirm, packLesson, simState]);
@@ -441,8 +526,9 @@ export function PxzAnnualPage() {
     setFlags(fresh.flags);
     setTool(fresh.tool);
     setBadTool("");
-    setScore(fresh.score);
+    setScore(courseScoring.initialScore);
     setDeduct(fresh.deduct);
+    setErrorLog([]);
     setQuizOk(fresh.quizOk);
     setFinished(fresh.finished);
     setQuiz(null);
@@ -455,14 +541,86 @@ export function PxzAnnualPage() {
     setFlash(null);
     setErrorCount(0);
     setElapsed(0);
+    setBelowPassWarned(false);
+    setBelowPassModalOpen(false);
     commit((d) => resetCourseProgress(d, "pxz-annual"));
   }
 
-  function bumpDeduct(n: number, label: string) {
+  function applyScoreDelta(n: number) {
+    setScore((s) => {
+      const next = Math.max(0, s - n);
+      live.current.score = next;
+      return next;
+    });
+  }
+
+  function appendErrorRecord(record: SimOpErrorRecord) {
     if (mode === "demo") return;
-    setErrorCount((c) => c + 1);
-    setScore((s) => Math.max(0, s - n));
-    setDeduct((d) => (d.includes(label) ? d : d.concat(label)));
+    if (record.points > 0) {
+      setErrorCount((c) => c + 1);
+      applyScoreDelta(record.points);
+    }
+    setErrorLog((log) => {
+      const next = log.concat(record);
+      const labels = errorLogSummaries(next);
+      live.current.deduct = labels;
+      setDeduct(labels);
+      return next;
+    });
+  }
+
+  function appendErrorFromPick(pick: PackPickScore) {
+    appendErrorRecord(buildSimErrorRecordFromPick(step, pick));
+  }
+
+  function scoringHowFor(kind: PickScoringKind, packOp?: CourseSimOp | null, explicitHow?: string): string {
+    if (explicitHow) return normalizePackHow(explicitHow);
+    if (packOp?.how) return normalizePackHow(packOp.how);
+    if (kind === "toolWrong") return "拿起工具";
+    if (step.collect?.length) return HOW_SCENE_MULTI;
+    return "场景点选";
+  }
+
+  function penalize(kind: PickScoringKind, explicitHow?: string, packOp: CourseSimOp | null | undefined = currentPackOp) {
+    if (teach) return;
+    const how = scoringHowFor(kind, packOp, explicitHow);
+    const hit = pickScoring(courseScoring, kind, how);
+    const op = packOp ?? currentPackOp;
+    appendErrorRecord(buildSimErrorRecord(step, hit, { op, opHow: how }));
+  }
+
+  function commitExamSubmission() {
+    if (!data || mode !== "exam") return;
+    const sc = live.current.score;
+    const ded = live.current.deduct;
+    commit((d) => {
+      const snap = d.session.pxzPractice || emptyPxzPractice();
+      snap.finished = true;
+      snap.score = sc;
+      snap.deduct = ded;
+      d.session.pxzPractice = snap;
+      syncLearnerScores(d);
+      pushArchive(d, "旋回破碎机实训考试 " + sc + " 分");
+      const ex = sessionById(d, examSid);
+      if (user && ex) {
+        const row = ex.rows.find((r) => r.name === user.name);
+        if (row) {
+          row.score = sc;
+          row.status = "已交卷";
+          row.attemptsUsed = (row.attemptsUsed || 0) + 1;
+          row.submittedAt = nowStamp();
+          row.deduct = ded.slice();
+        }
+        const pass = sc >= examPassLine(ex);
+        if (ex.paperId && ex.tplId) {
+          applyPaperScoreForPlan(d, user.name, ex.tplId, ex.paperId, sc, {
+            doneAt: nowStamp(),
+            scoreRef: ex.id,
+          });
+        }
+        if (!pass) applyExamFail(d, ex, user.name);
+      }
+    });
   }
 
   function flashObj(id: string, msg: string) {
@@ -527,41 +685,20 @@ export function PxzAnnualPage() {
       setFinished(true);
       setHint("");
       if (data && mode === "exam") {
+        commitExamSubmission();
+      } else if (data && mode === "practice") {
+        const passed = practicePassLine == null || score >= practicePassLine;
         commit((d) => {
-          const snap = d.session.pxzPractice || emptyPxzPractice();
-          snap.finished = true;
-          snap.score = score;
-          snap.deduct = deduct;
-          d.session.pxzPractice = snap;
-          syncLearnerScores(d);
-          pushArchive(d, "旋回破碎机实训考试 " + score + " 分");
-          const ex = sessionById(d, examSid);
-          if (user && ex) {
-            const row = ex.rows.find((r) => r.name === user.name);
-            if (row) {
-              row.score = score;
-              row.status = "已交卷";
-              row.attemptsUsed = (row.attemptsUsed || 0) + 1;
-              row.submittedAt = nowStamp();
-              row.deduct = deduct.slice();
-            }
-            const pass = score >= examPassLine(ex);
-            if (ex.paperId && ex.tplId) {
-              applyPaperScoreForPlan(d, user.name, ex.tplId, ex.paperId, score, {
-                doneAt: nowStamp(),
-                scoreRef: ex.id,
-              });
-            }
-            if (!pass) applyExamFail(d, ex, user.name);
+          if (passed) {
+            d.session.courseDone["pxz-annual"] = true;
+            d.session.sim.done.pxz = true;
+            if (d.session.pxzPractice) d.session.pxzPractice.finished = true;
+            pushArchive(d, "完成旋回破碎机年度检修前置段，得分 " + score);
+            if (user) maybeFinishRetrain(d, user.name, "pxz-annual");
+          } else {
+            if (d.session.pxzPractice) d.session.pxzPractice.finished = false;
+            pushArchive(d, `完成练习流程，得分 ${score}（未达练习及格线 ${practicePassLine}）`);
           }
-        });
-      } else if (data && mode !== "demo") {
-        commit((d) => {
-          d.session.courseDone["pxz-annual"] = true;
-          d.session.sim.done.pxz = true;
-          if (d.session.pxzPractice) d.session.pxzPractice.finished = true;
-          pushArchive(d, "完成旋回破碎机年度检修前置段，得分 " + score);
-          if (user) maybeFinishRetrain(d, user.name, "pxz-annual");
         });
       }
       return;
@@ -582,10 +719,10 @@ export function PxzAnnualPage() {
     if (finished || quiz || phaseQuiz || confirmOpen) return;
     if (!step.playable) return;
 
-    const packPick = applyPackPick(pickId, packLesson, step, simState);
+    const packPick = applyPackPick(pickId, packLesson, step, simState, courseScoring);
     if (packPick.kind === "blocked" || packPick.kind === "wrong") {
       flashObj(pickId, teach ? packPick.teachMsg || "" : "");
-      if (!teach) bumpDeduct(packPick.deduct, packPick.kind === "wrong" ? packPick.label : "顺序拦截 −4");
+      if (!teach && (packPick.kind === "wrong" || packPick.kind === "blocked")) appendErrorFromPick(packPick);
       return;
     }
     if (packPick.kind === "ok") {
@@ -609,7 +746,7 @@ export function PxzAnnualPage() {
     if (distractorIds.includes(pickId)) {
       const withMeta = packLesson?.operations?.find((o) => o.distractors?.some((d) => d.modelId === pickId));
       flashObj(pickId, teach ? distractorFlashMessage(withMeta?.distractors) : "");
-      bumpDeduct(8, "干扰工装 −8");
+      penalize("distractor", withMeta?.how, withMeta);
       return;
     }
 
@@ -619,7 +756,7 @@ export function PxzAnnualPage() {
     if (pickedTool && !packDrivesS03) {
       if (!pickedTool.ok) {
         setBadTool(pickedTool.id);
-        bumpDeduct(8, "工具错误 −8");
+        penalize("toolWrong");
         flashObj(pickId, teach ? "开口扳手不能用于电气隔离。" : "");
         return;
       }
@@ -631,7 +768,7 @@ export function PxzAnnualPage() {
             : `请先点${pxzPickLabel(beat.pick)}；未分闸、未验电前不要拿${pickedTool.name}。`
           : "";
         flashObj(pickId, msg);
-        if (!teach) bumpDeduct(4, "顺序拦截 −4");
+        if (!teach) penalize("sequenceBlock");
         return;
       }
       setBadTool("");
@@ -648,12 +785,12 @@ export function PxzAnnualPage() {
         (step.id === "S06" && quizOk.Q03 && step.collect?.includes(pickId));
       if (pickId === beat.pick) {
         if (beat.tool && toolNow !== beat.tool) {
-          bumpDeduct(8, "工具错误 −8");
+          penalize("toolWrong");
           flashObj(pickId, teach ? `请先点场景中的 ${step.tools?.find((t) => t.id === beat.tool)?.name}。` : "");
           return;
         }
         if (beat.require && !flags[beat.require]) {
-          bumpDeduct(4, "顺序拦截 −4");
+          penalize("sequenceBlock");
           flashObj(pickId, teach ? (beat.require === "hvTested" ? "未验电，不能挂锁。" : "前置条件未完成。") : "");
           return;
         }
@@ -674,7 +811,7 @@ export function PxzAnnualPage() {
       }
       if (step.sequence.some((b) => b.pick === pickId && flags[b.flag])) return;
       if (!allowCollect) {
-        bumpDeduct(6, "对象错误 −6");
+        penalize("objectWrong");
         flashObj(pickId, teach ? "请点当前高亮对象。" : "");
         return;
       }
@@ -684,18 +821,18 @@ export function PxzAnnualPage() {
       const gate = collectTargetsUnlocked(packLesson, step, simState, pickId);
       if (!gate.ok) {
         flashObj(pickId, teach ? gate.teachMsg || "" : "");
-        if (!teach) bumpDeduct(4, "顺序拦截 −4");
+        if (!teach) penalize("sequenceBlock");
         return;
       }
       if (step.id === "S06" && !quizOk.Q03) {
         flashObj(pickId, teach ? "请先完成试启动确认题。" : "");
-        if (!teach) bumpDeduct(4, "顺序拦截 −4");
+        if (!teach) penalize("sequenceBlock");
         return;
       }
       if (step.id === "S07") {
         if (!flags.permitOpen) {
           flashObj(pickId, teach ? "请先打开许可箱。" : "");
-          if (!teach) bumpDeduct(4, "顺序拦截 −4");
+          if (!teach) penalize("sequenceBlock");
           return;
         }
         const permits = ["MD023", "MD024"];
@@ -703,12 +840,12 @@ export function PxzAnnualPage() {
         const permitsDone = permits.every((id) => collected.includes(id));
         if (!permitsDone) {
           if (!permits.includes(pickId)) {
-            bumpDeduct(6, "对象错误 −6");
+            penalize("objectWrong");
             flashObj(pickId, teach ? "请先勾选起重许可与高处许可。" : "");
             return;
           }
         } else if (!ppe.includes(pickId) && !permits.includes(pickId)) {
-          bumpDeduct(6, "对象错误 −6");
+          penalize("objectWrong");
           flashObj(pickId, teach ? "请点齐四项防护用品。" : "");
           return;
         }
@@ -717,7 +854,7 @@ export function PxzAnnualPage() {
         const seen = (step.collect || []).every((id) => collected.includes(id) || id === pickId);
         if (pickId === "MD036") {
           if (!seen && !(step.collect || []).every((id) => collected.includes(id))) {
-            bumpDeduct(4, "顺序拦截 −4");
+            penalize("sequenceBlock");
             flashObj(pickId, teach ? "请先查看衬板与油样。" : "");
             return;
           }
@@ -744,7 +881,7 @@ export function PxzAnnualPage() {
         locate();
         return;
       }
-      bumpDeduct(6, "对象错误 −6");
+      penalize("objectWrong");
       flashObj(pickId, teach ? "请点高亮工装。" : "");
       return;
     }
@@ -759,7 +896,7 @@ export function PxzAnnualPage() {
         locate();
         return;
       }
-      bumpDeduct(6, "对象错误 −6");
+      penalize("objectWrong");
       flashObj(pickId, teach ? "请点控制室话机。" : "");
     }
   }
@@ -782,7 +919,28 @@ export function PxzAnnualPage() {
       locate();
       return;
     }
-    bumpDeduct(5, `${q.id} 答错 −5`);
+    const floatOp = floatOpByQuizId(packLesson, step, q.id);
+    const wrong = quizWrongScoring(courseScoring, q.id);
+    appendErrorRecord(buildSimErrorRecord(step, wrong, { op: floatOp || undefined, quizId: q.id }));
+    if (mode === "exam" && floatOp?.examVeto) {
+      const vetoTag = floatOp.vetoCode ? `否决 ${floatOp.vetoCode}` : "考核否决";
+      appendErrorRecord({
+        stepId: step.id,
+        stepTitle: `${pxzNo(step)} ${step.title}`,
+        opId: floatOp?.id,
+        opDoneLabel: floatOp?.quizId ? `浮层题 ${floatOp.quizId}` : undefined,
+        opHow: "浮层单选",
+        scoringOpKind: "—",
+        faultKind: "考核否决",
+        points: 0,
+        summary: vetoTag,
+      });
+      setQuiz(null);
+      setQuizErr("");
+      setFinished(true);
+      commitExamSubmission();
+      return;
+    }
     setQuizErr(teach ? q.explain : "");
   }
   answerRef.current = answerQuiz;
@@ -1048,7 +1206,19 @@ export function PxzAnnualPage() {
             </div>
             <div className="sim-stat">
               <dt>错误次数</dt>
-              <dd className="num">{errorCount}</dd>
+              <dd className="sim-stat-dd-row">
+                <span className="num">{errorCount}</span>
+                {learner ? (
+                  <button
+                    type="button"
+                    className="btn-link sim-stat-view"
+                    disabled={errorCount === 0}
+                    onClick={() => setErrorLogModalOpen(true)}
+                  >
+                    查看
+                  </button>
+                ) : null}
+              </dd>
             </div>
             <div className="sim-stat">
               <dt>实训用时</dt>
@@ -1058,6 +1228,12 @@ export function PxzAnnualPage() {
               <dt>当前得分</dt>
               <dd className="num">{mode === "demo" ? "—" : score}</dd>
             </div>
+            {mode === "practice" && practicePassLine != null ? (
+              <div className="sim-stat">
+                <dt>练习及格</dt>
+                <dd className="num">≥{practicePassLine}</dd>
+              </div>
+            ) : null}
           </dl>
         </div>
         <div className={`sim-body is-learner-sim${slim ? " is-slim" : ""}`}>
@@ -1079,7 +1255,7 @@ export function PxzAnnualPage() {
                 </svg>
               </button>
             </div>
-            {treeGroups.map((g) => (
+            {visibleTreeGroups.map((g) => (
               <div key={g.phase} className="sim-tree-group">
                 <p className="aside-label">{g.phase}</p>
                 {g.steps.map((s) => {
@@ -1122,7 +1298,7 @@ export function PxzAnnualPage() {
             </p>
           </aside>
           <section className="sim-stage canvas-bg">
-            <CrusherCanvas onPick={handlePick} visual={visual} hoverLabel={mode === "demo" ? pxzPickLabel : undefined} />
+            <CrusherCanvas onPick={handlePick} visual={visual} hoverLabel={teach ? pxzPickLabel : undefined} />
             {confirmOpen && diagnosisConfirm ? (
               <div className="sim-quiz" role="dialog" aria-label="诊断记录">
                 <p className="aside-label">诊断记录</p>
@@ -1250,14 +1426,9 @@ export function PxzAnnualPage() {
                     </li>
                   ))}
                 </ul>
-              ) : (
+              ) : learner ? (
                 <>
-                  <p className="sim-msg">
-                    {complete ? "本步已完成" : mode === "practice" ? "按现场作业完成本步" : "按规程完成本步"}
-                  </p>
-                  {mode === "practice" && practicePrompt && !complete ? (
-                    <p className="sim-msg">{practicePrompt}</p>
-                  ) : null}
+                  <p className="sim-dock-status">{complete ? "本步已完成" : "按现场作业完成本步"}</p>
                   {checks.some((c) => c.done) ? (
                     <>
                       <p className="aside-label sim-dock-done-head">已完成</p>
@@ -1273,7 +1444,7 @@ export function PxzAnnualPage() {
                     </>
                   ) : null}
                 </>
-              )}
+              ) : null}
               {mode === "demo" ? (
                 <button
                   type="button"
@@ -1286,20 +1457,28 @@ export function PxzAnnualPage() {
                 </button>
               ) : null}
             </section>
-            {listStyle === "named" && namedRows.length ? (
+            {showDockOpPrompt ? (
+              <section className="sim-block">
+                <p className="aside-label">操作提示</p>
+                <p className="sim-dock-prompt">{dockOpPrompt}</p>
+              </section>
+            ) : null}
+            {sceneCheckListActive && (listStyle === "progress" || checkListRows.length > 0) ? (
               <section className="sim-block">
                 <p className="aside-label">{listTitle}</p>
-                <ul className="sim-checks">
-                  {namedRows.map((t) => {
-                    const done = t.modelId ? collected.includes(t.modelId) : false;
-                    return (
-                      <li key={t.modelId || t.label} className={done ? "is-done" : ""}>
-                        {done ? "✓ " : ""}
-                        {t.label}
-                      </li>
-                    );
-                  })}
-                </ul>
+                {checkListRows.length > 0 ? (
+                  <ul className="sim-checks">
+                    {checkListRows.map((t) => {
+                      const done = t.modelId ? collected.includes(t.modelId) : false;
+                      return (
+                        <li key={t.modelId || t.label} className={done ? "is-done" : ""}>
+                          {done ? "✓ " : ""}
+                          {t.label}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
               </section>
             ) : null}
             {step.tools ? (
@@ -1308,10 +1487,10 @@ export function PxzAnnualPage() {
                 <p className="sim-msg">{step.tools.find((t) => t.id === tool && t.ok)?.name || "未拿起"}</p>
               </section>
             ) : null}
-            {step.risk ? (
+            {showDockRisk ? (
               <section className="sim-block">
-                <p className="aside-label">{mode === "exam" ? "过程记录" : "风险提示"}</p>
-                <p className="sim-msg">{mode === "exam" ? "考试模式不提供风险教学提示。" : step.risk}</p>
+                <p className="aside-label">风险提示</p>
+                <p className="sim-msg">{dockRiskText}</p>
               </section>
             ) : null}
             <button type="button" className="btn btn-primary sim-dock-next" onClick={onNext} disabled={!complete || !!quiz || !!phaseQuiz || confirmOpen || finished}>
@@ -1320,6 +1499,91 @@ export function PxzAnnualPage() {
           </aside>
         </div>
       </div>
+      {errorLogModalOpen && learner ? (
+        <Modal
+          title="操作记录"
+          wide
+          onClose={() => setErrorLogModalOpen(false)}
+          cancel={false}
+          okLabel="关闭"
+          onConfirm={() => setErrorLogModalOpen(false)}
+        >
+          <p className="muted" style={{ marginTop: 0 }}>
+            共 <span className="num">{errorCount}</span> 次操作错误，当前得分 <span className="num">{score}</span>
+            {mode === "practice" && practicePassLine != null ? (
+              <>
+                ，练习及格线 <span className="num">{practicePassLine}</span>
+              </>
+            ) : null}
+            。
+          </p>
+          {errorLog.length ? (
+            <div className="table-wrap" style={{ marginTop: 12 }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>步骤</th>
+                    <th>操作</th>
+                    <th>操作类型</th>
+                    <th>评分操作类型</th>
+                    <th>扣分类型</th>
+                    <th className="num">分值</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {errorLog.map((row, i) => (
+                    <tr key={`${row.summary}-${i}`}>
+                      <td>{row.stepTitle || row.stepId}</td>
+                      <td>
+                        {row.opId ? (
+                          <span className="mono">
+                            {row.opId}
+                            {row.opDoneLabel ? ` ${row.opDoneLabel}` : ""}
+                          </span>
+                        ) : (
+                          row.opDoneLabel || "—"
+                        )}
+                      </td>
+                      <td>{row.opHow || "—"}</td>
+                      <td>{row.scoringOpKind}</td>
+                      <td>{row.faultKind}</td>
+                      <td className="num">−{row.points}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="muted">尚无记录。</p>
+          )}
+        </Modal>
+      ) : null}
+      {belowPassModalOpen && practicePassLine != null ? (
+        <Modal
+          title="得分低于练习要求"
+          onClose={() => setBelowPassModalOpen(false)}
+          cancel={false}
+          okLabel="继续练习"
+          onConfirm={() => setBelowPassModalOpen(false)}
+          footerExtra={
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => {
+                setBelowPassModalOpen(false);
+                restartPractice();
+              }}
+            >
+              重新开始
+            </button>
+          }
+        >
+          <p>
+            当前得分 <span className="num">{score}</span>，低于练习及格线 <span className="num">{practicePassLine}</span>
+            。你可以继续练习本课，或重新开始练习。
+          </p>
+        </Modal>
+      ) : null}
     </AppChrome>
   );
 }

@@ -1,4 +1,4 @@
-import { PXZ_PLAYABLE, PXZ_STEPS, type PxzStep } from "@/data/pxzAnnual";
+import { PXZ_PLAYABLE, PXZ_STEPS, type PxzMode, type PxzStep } from "@/data/pxzAnnual";
 import { coursePhases } from "@/lib/phase-quiz";
 import type { CoursePack, TeachCourse } from "@/types/training";
 
@@ -59,4 +59,25 @@ export function groupStepsForCourse(course?: TeachCourse): { phase: string; step
       })
       .filter((s): s is PxzStep => !!s),
   }));
+}
+
+/** 练习 / 考核左树：仅展示已进入步骤（含当前）；演示展示全部 */
+export function treeGroupsForSimMode(
+  groups: { phase: string; steps: PxzStep[] }[],
+  playableList: PxzStep[],
+  currentStepId: string,
+  mode: PxzMode,
+): { phase: string; steps: PxzStep[] }[] {
+  if (mode === "demo") return groups;
+  const currentIdx = playableList.findIndex((s) => s.id === currentStepId);
+  const maxIdx = currentIdx < 0 ? 0 : currentIdx;
+  return groups
+    .map((g) => ({
+      phase: g.phase,
+      steps: g.steps.filter((s) => {
+        const idx = playableList.findIndex((x) => x.id === s.id);
+        return idx >= 0 && idx <= maxIdx;
+      }),
+    }))
+    .filter((g) => g.steps.length > 0);
 }

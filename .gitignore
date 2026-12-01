@@ -7,6 +7,7 @@ web/dist/
 **/__pycache__/
 *.pyc
 docs/_tmp*
+.tmp-npm-ci-test/
 
 # Env & secrets
 .env
