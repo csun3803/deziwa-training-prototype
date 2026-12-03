@@ -1,8 +1,10 @@
 import { useParams } from "@tanstack/react-router";
 import { AppLink as Link } from "@/components/common/AppLink";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AppChrome } from "@/components/chrome/AppChrome";
 import { FilterBar, FilterSearch, FilterSelect, emptyRow } from "@/components/common/FilterBar";
+import { SysPager } from "@/components/common/SysPager";
+import { useListPager } from "@/hooks/useListPager";
 import { Modal } from "@/components/common/Modal";
 import { useTrainingData } from "@/hooks/useTrainingData";
 import { hitAll, hitKw, uniqVals } from "@/lib/clone";
@@ -14,8 +16,17 @@ export function AuditPage() {
   const [draft, setDraft] = useState({ "f-mod": "全部", "f-q": "" });
   const [applied, setApplied] = useState(draft);
   const [open, setOpen] = useState<AuditRow | null>(null);
+  const list = useMemo(
+    () =>
+      data
+        ? data.audits.filter(
+            (a) => (hitAll(applied["f-mod"]) || a.module === applied["f-mod"]) && hitKw(applied["f-q"], [a.user, a.action, a.target, a.module]),
+          )
+        : [],
+    [data, applied],
+  );
+  const pager = useListPager(list, JSON.stringify(applied));
   if (!data) return null;
-  const list = data.audits.filter((a) => (hitAll(applied["f-mod"]) || a.module === applied["f-mod"]) && hitKw(applied["f-q"], [a.user, a.action, a.target, a.module]));
   return (
     <AppChrome opts={{ crumb: ["系统管理", "操作审计"] }}>
       <FilterBar
@@ -43,7 +54,7 @@ export function AuditPage() {
           </thead>
           <tbody>
             {list.length
-              ? list.map((a) => (
+              ? pager.slice.map((a) => (
                   <tr key={a.id}>
                     <td className="num">{a.time}</td>
                     <td>{a.user}</td>
@@ -61,6 +72,7 @@ export function AuditPage() {
           </tbody>
         </table>
       </div>
+      <SysPager page={pager.page} totalPages={pager.totalPages} totalRows={pager.totalRows} onPage={pager.setPage} />
       {open ? (
         <Modal title="操作记录" cancel={false} okLabel="关闭" onClose={() => setOpen(null)}>
           <dl className="meta-list meta-list--plan">
@@ -120,6 +132,8 @@ function ParamEditModal({
 
 export function DictPage() {
   const { data } = useTrainingData();
+  const list = useMemo(() => data?.dicts ?? [], [data]);
+  const pager = useListPager(list, data?.dicts.length ?? 0);
   if (!data) return null;
   return (
     <AppChrome opts={{ crumb: ["系统管理", "数据字典"] }}>
@@ -133,20 +147,23 @@ export function DictPage() {
             </tr>
           </thead>
           <tbody>
-            {data.dicts.map((d) => (
-              <tr key={d.id}>
-                <td>{d.name}</td>
-                <td className="num">{d.items.length}</td>
-                <td className="col-act">
-                  <Link className="btn-link" to={"/admin/system/dict/" + d.id}>
-                    编辑
-                  </Link>
-                </td>
-              </tr>
-            ))}
+            {list.length
+              ? pager.slice.map((d) => (
+                  <tr key={d.id}>
+                    <td>{d.name}</td>
+                    <td className="num">{d.items.length}</td>
+                    <td className="col-act">
+                      <Link className="btn-link" to={"/admin/system/dict/" + d.id}>
+                        编辑
+                      </Link>
+                    </td>
+                  </tr>
+                ))
+              : emptyRow(3)}
           </tbody>
         </table>
       </div>
+      <SysPager page={pager.page} totalPages={pager.totalPages} totalRows={pager.totalRows} onPage={pager.setPage} />
     </AppChrome>
   );
 }
@@ -154,6 +171,8 @@ export function DictPage() {
 export function ParamsPage() {
   const { data, commit } = useTrainingData();
   const [paramEdit, setParamEdit] = useState<SysParam | null>(null);
+  const list = useMemo(() => data?.params ?? [], [data]);
+  const pager = useListPager(list, data?.params.length ?? 0);
   if (!data) return null;
   return (
     <AppChrome opts={{ crumb: ["系统管理", "运行参数"] }}>
@@ -168,21 +187,24 @@ export function ParamsPage() {
             </tr>
           </thead>
           <tbody>
-            {data.params.map((p) => (
-              <tr key={p.id}>
-                <td>{p.name}</td>
-                <td className="num">{p.value}</td>
-                <td>{p.unit}</td>
-                <td className="col-act">
-                  <button type="button" className="btn-link" onClick={() => setParamEdit(p)}>
-                    编辑
-                  </button>
-                </td>
-              </tr>
-            ))}
+            {list.length
+              ? pager.slice.map((p) => (
+                  <tr key={p.id}>
+                    <td>{p.name}</td>
+                    <td className="num">{p.value}</td>
+                    <td>{p.unit}</td>
+                    <td className="col-act">
+                      <button type="button" className="btn-link" onClick={() => setParamEdit(p)}>
+                        编辑
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              : emptyRow(4)}
           </tbody>
         </table>
       </div>
+      <SysPager page={pager.page} totalPages={pager.totalPages} totalRows={pager.totalRows} onPage={pager.setPage} />
       {paramEdit ? (
         <ParamEditModal
           param={paramEdit}
@@ -205,8 +227,13 @@ export function DictDetailPage() {
   const { id } = useParams({ strict: false }) as { id: string };
   const { data, commit } = useTrainingData();
   const [edit, setEdit] = useState<{ name: string; index: number } | "new" | null>(null);
+  const d = data?.dicts.find((x) => x.id === id);
+  const rows = useMemo(
+    () => (d ? d.items.map((name, index) => ({ name, index })) : []),
+    [d],
+  );
+  const pager = useListPager(rows, `${id}|${rows.length}`);
   if (!data) return null;
-  const d = data.dicts.find((x) => x.id === id);
   if (!d) return <AppChrome opts={{ crumb: ["系统管理", "数据字典"] }}>未找到字典。</AppChrome>;
   return (
     <AppChrome opts={{ crumb: ["系统管理", "数据字典", d.name], back: "/admin/system/dict", title: d.name, hideHead: true }}>
@@ -227,33 +254,36 @@ export function DictDetailPage() {
             </tr>
           </thead>
           <tbody>
-            {d.items.map((name, i) => (
-              <tr key={name}>
-                <td>{name}</td>
-                <td className="col-act">
-                  <button type="button" className="btn-link" onClick={() => setEdit({ name, index: i })}>
-                    编辑
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-link"
-                    onClick={() =>
-                      commit((x) => {
-                        const dict = x.dicts.find((y) => y.id === d.id);
-                        if (!dict) return;
-                        dict.items.splice(i, 1);
-                        pushAudit(x, "系统管理", "删除字典项", d.name + " / " + name);
-                      })
-                    }
-                  >
-                    删除
-                  </button>
-                </td>
-              </tr>
-            ))}
+            {rows.length
+              ? pager.slice.map(({ name, index: i }) => (
+                  <tr key={`${name}-${i}`}>
+                    <td>{name}</td>
+                    <td className="col-act">
+                      <button type="button" className="btn-link" onClick={() => setEdit({ name, index: i })}>
+                        编辑
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-link"
+                        onClick={() =>
+                          commit((x) => {
+                            const dict = x.dicts.find((y) => y.id === d.id);
+                            if (!dict) return;
+                            dict.items.splice(i, 1);
+                            pushAudit(x, "系统管理", "删除字典项", d.name + " / " + name);
+                          })
+                        }
+                      >
+                        删除
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              : emptyRow(2)}
           </tbody>
         </table>
       </div>
+      <SysPager page={pager.page} totalPages={pager.totalPages} totalRows={pager.totalRows} onPage={pager.setPage} />
       {edit ? (
         <Modal
           title={edit === "new" ? "新增字典项" : "编辑字典项"}

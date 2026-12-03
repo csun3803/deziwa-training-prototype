@@ -1,5 +1,12 @@
 import { optionLetter } from "@/lib/paper-editor";
-import { applyQuestionType, optionLabel, THEORY_QUESTION_TYPES, type QuestionDraft } from "@/lib/question-bank";
+import {
+  applyQuestionType,
+  judgeOptionsCopy,
+  JUDGE_OPTIONS,
+  optionLabel,
+  THEORY_QUESTION_TYPES,
+  type QuestionDraft,
+} from "@/lib/question-bank";
 
 export function QuestionForm({
   value,
@@ -15,36 +22,41 @@ export function QuestionForm({
   const judge = value.type === "判断";
   const multi = value.type === "多选";
 
+  function emit(next: QuestionDraft) {
+    const patched = next.type === "判断" ? { ...next, options: judgeOptionsCopy() } : next;
+    onChange(patched);
+  }
+
   function setOptions(options: string[], a: QuestionDraft["a"]) {
-    onChange({ ...value, options, a });
+    emit({ ...value, options, a });
   }
 
   return (
-    <>
-      <label className="field-lab">
+    <div className="question-form">
+      <label className="field-lab question-form-stem">
         题干
-        <input className="field" value={value.q} onChange={(e) => onChange({ ...value, q: e.target.value })} placeholder="题干" />
-      </label>
-      <label className="field-lab">
-        题型
-        <select
-          className="field"
-          value={value.type}
-          onChange={(e) => onChange(applyQuestionType(value, e.target.value))}
-        >
-          {typeOpts.map((t) => (
-            <option key={t}>{t}</option>
-          ))}
-        </select>
+        <input className="field" value={value.q} onChange={(e) => emit({ ...value, q: e.target.value })} placeholder="题干" />
       </label>
       {subjective ? (
         <>
+          <label className="field-lab question-form-type-only">
+            题型
+            <select
+              className="field"
+              value={value.type}
+              onChange={(e) => emit(applyQuestionType(value, e.target.value))}
+            >
+              {typeOpts.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </label>
           <label className="field-lab">
             参考答案
             <textarea
               className="field paper-area"
               value={value.refAnswer}
-              onChange={(e) => onChange({ ...value, refAnswer: e.target.value })}
+              onChange={(e) => emit({ ...value, refAnswer: e.target.value })}
             />
           </label>
           <label className="field-lab">
@@ -52,66 +64,107 @@ export function QuestionForm({
             <textarea
               className="field paper-area"
               value={value.rubric}
-              onChange={(e) => onChange({ ...value, rubric: e.target.value })}
+              onChange={(e) => emit({ ...value, rubric: e.target.value })}
             />
           </label>
         </>
       ) : (
         <>
-          <div className="pane-label-row" style={{ marginTop: 4 }}>
-            <p className="pane-label">选项</p>
-            {judge ? null : (
-              <button
-                type="button"
-                className="btn btn-sm"
-                onClick={() => setOptions([...value.options, ""], value.a)}
+          <div className="question-form-meta">
+            <label className="field-lab">
+              题型
+              <select
+                className="field"
+                value={value.type}
+                onChange={(e) => emit(applyQuestionType(value, e.target.value))}
               >
-                添加选项
-              </button>
+                {typeOpts.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </label>
+            {multi ? null : (
+              <label className="field-lab">
+                正确答案
+                <select
+                  className="field"
+                  value={typeof value.a === "number" ? value.a : 0}
+                  onChange={(e) => emit({ ...value, a: Number(e.target.value) })}
+                >
+                  {(judge ? [...JUDGE_OPTIONS] : value.options).map((text, i) => (
+                    <option key={i} value={i} disabled={!judge && !text.trim()}>
+                      {optionLabel(i, text)}
+                    </option>
+                  ))}
+                </select>
+              </label>
             )}
           </div>
-          <div className="question-opt-list">
-            {value.options.map((text, i) => (
-              <label className="field-lab question-opt-row" key={i}>
-                选项 {optionLetter(i)}
-                <span className="question-opt-row__ctrl">
-                  <input
-                    className="field"
-                    value={text}
-                    onChange={(e) => {
-                      const options = value.options.slice();
-                      options[i] = e.target.value;
-                      onChange({ ...value, options });
-                    }}
-                  />
-                  {judge || value.options.length <= 2 ? null : (
-                    <button
-                      type="button"
-                      className="btn-link"
-                      onClick={() => {
-                        const options = value.options.slice();
-                        options.splice(i, 1);
-                        const a = Array.isArray(value.a)
-                          ? value.a.filter((n) => n !== i).map((n) => (n > i ? n - 1 : n))
-                          : Number(value.a) === i
-                            ? 0
-                            : Number(value.a) > i
-                              ? Number(value.a) - 1
-                              : Number(value.a);
-                        setOptions(options, a);
-                      }}
-                    >
-                      删除
-                    </button>
-                  )}
-                </span>
-              </label>
-            ))}
-          </div>
+          {judge ? (
+            <div className="question-form-judge-opts">
+              {JUDGE_OPTIONS.map((text, i) => (
+                <label className="field-lab question-opt-row question-opt-row--compact" key={i}>
+                  {optionLetter(i)}
+                  <input className="field" value={text} disabled tabIndex={-1} aria-readonly />
+                </label>
+              ))}
+            </div>
+          ) : (
+            <>
+              <div className="pane-label-row question-form-opt-head">
+                <p className="pane-label">选项</p>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => setOptions([...value.options, ""], value.a)}
+                >
+                  添加选项
+                </button>
+              </div>
+              <div className="question-opt-list question-form-opt-grid">
+                {value.options.map((text, i) => (
+                  <label className="field-lab question-opt-row question-opt-row--compact" key={i}>
+                    {optionLetter(i)}
+                    <span className="question-opt-row__ctrl">
+                      <input
+                        className="field"
+                        value={text}
+                        onChange={(e) => {
+                          const options = value.options.slice();
+                          options[i] = e.target.value;
+                          emit({ ...value, options });
+                        }}
+                      />
+                      {value.options.length <= 2 ? null : (
+                        <button
+                          type="button"
+                          className="btn-link"
+                          onClick={() => {
+                            const options = value.options.slice();
+                            options.splice(i, 1);
+                            const a = Array.isArray(value.a)
+                              ? value.a.filter((n) => n !== i).map((n) => (n > i ? n - 1 : n))
+                              : Number(value.a) === i
+                                ? 0
+                                : Number(value.a) > i
+                                  ? Number(value.a) - 1
+                                  : Number(value.a);
+                            setOptions(options, a);
+                          }}
+                        >
+                          删除
+                        </button>
+                      )}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </>
+          )}
           {multi ? (
             <>
               <p className="pane-label">正确答案（可多选）</p>
-              <div className="people-checks">
+              <div className="people-checks question-form-multi-keys">
                 {value.options.map((text, i) => {
                   const on = Array.isArray(value.a) && value.a.indexOf(i) >= 0;
                   const filled = Boolean(text.trim());
@@ -126,7 +179,7 @@ export function QuestionForm({
                           const at = cur.indexOf(i);
                           if (at >= 0) cur.splice(at, 1);
                           else cur.push(i);
-                          onChange({ ...value, a: cur.sort((x, y) => x - y) });
+                          emit({ ...value, a: cur.sort((x, y) => x - y) });
                         }}
                       />{" "}
                       {optionLabel(i, text)}
@@ -135,24 +188,19 @@ export function QuestionForm({
                 })}
               </div>
             </>
-          ) : (
-            <label className="field-lab">
-              正确答案
-              <select
-                className="field"
-                value={typeof value.a === "number" ? value.a : 0}
-                onChange={(e) => onChange({ ...value, a: Number(e.target.value) })}
-              >
-                {value.options.map((text, i) => (
-                  <option key={i} value={i} disabled={!text.trim()}>
-                    {optionLabel(i, text)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+          ) : null}
+          <label className="field-lab question-form-explain">
+            解析
+            <textarea
+              className="field paper-area"
+              rows={2}
+              placeholder="提交后向学员展示（选填）"
+              value={value.explain}
+              onChange={(e) => emit({ ...value, explain: e.target.value })}
+            />
+          </label>
         </>
       )}
-    </>
+    </div>
   );
 }

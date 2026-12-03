@@ -1,0 +1,121 @@
+import {
+  examEnterBlock,
+  instDef,
+  isPaperTplTask,
+  normalizeTplTaskType,
+  planTplById,
+  sessionHref,
+  sessionStatus,
+  taskObjectTitle,
+  tplTaskList,
+} from "@/lib/domain";
+import { examSessionForPersonPaper } from "@/lib/training-plan";
+import type { PersonTask, TrainingData } from "@/types/training";
+import { dueRemind, instRemindProfile, type DueRemind } from "@/lib/plan-remind";
+
+export interface LearnerTodoItem {
+  id: string;
+  title: string;
+  taskKind: "课程" | "考试";
+  status: string;
+  planTitle: string;
+  due: string;
+  href: string;
+  /** 仅「待开考」等不可进入态置灰；前置未完成不算 */
+  dimmed: boolean;
+  blockText?: string;
+  remind?: DueRemind | null;
+}
+
+function planInstTitle(data: TrainingData, planId: string) {
+  return planTplById(data, planId)?.title || planId;
+}
+
+function personTplTaskDone(data: TrainingData, person: string, planId: string, tplTaskId: string) {
+  const pt = data.personTasks.find((t) => t.person === person && t.planId === planId && t.tplTaskId === tplTaskId);
+  return pt?.status === "已完成" || pt?.status === "免修";
+}
+
+export function learnerPersonTaskAccess(data: TrainingData, person: string, pt: PersonTask) {
+  const inst = planTplById(data, pt.planId);
+  const def = instDef(data, inst);
+  const tasks = def ? tplTaskList(data, def) : [];
+  const tt = tasks.find((t) => t.id === pt.tplTaskId);
+
+  if (tt?.preId) {
+    const pre = tasks.find((t) => t.id === tt.preId);
+    if (pre && !personTplTaskDone(data, person, pt.planId, pre.id)) {
+      const preTitle = taskObjectTitle(data, pre.type, pre.objectId);
+      return {
+        dimmed: false,
+        blockText: `须先完成：${preTitle}`,
+        href: isPaperTplTask(pt.type) ? "/learn?tab=exam" : "/course/" + pt.objectId,
+      };
+    }
+  }
+
+  if (isPaperTplTask(pt.type)) {
+    const ex = examSessionForPersonPaper(data, pt.planId, pt.objectId, pt.scoreRef);
+    if (!ex) return { dimmed: false, href: "/learn?tab=exam" };
+    if (sessionStatus(ex) === "待开考") {
+      return { dimmed: true, blockText: "尚未开考", href: "" };
+    }
+    const block = examEnterBlock(data, ex, person);
+    if (block?.type === "prereq") {
+      return { dimmed: false, blockText: block.text, href: sessionHref(ex) };
+    }
+    return { dimmed: false, href: sessionHref(ex) };
+  }
+
+  return { dimmed: false, href: "/course/" + pt.objectId };
+}
+
+export function learnerPlanOpenTodos(data: TrainingData, name: string): LearnerTodoItem[] {
+  const out: LearnerTodoItem[] = [];
+  data.personTasks.forEach((pt) => {
+    if (pt.person !== name) return;
+    if (pt.status === "已完成" || pt.status === "免修") return;
+    const inst = planTplById(data, pt.planId);
+    const access = learnerPersonTaskAccess(data, name, pt);
+    const paper = isPaperTplTask(pt.type);
+    out.push({
+      id: pt.id,
+      title: taskObjectTitle(data, pt.type, pt.objectId),
+      taskKind: paper ? "考试" : "课程",
+      status: pt.status,
+      planTitle: planInstTitle(data, pt.planId),
+      due: pt.due,
+      href: access.href || "",
+      dimmed: access.dimmed,
+      blockText: access.blockText,
+      remind: pt.due ? dueRemind(pt.due, instRemindProfile(data, inst)) : null,
+    });
+  });
+  return out.sort((a, b) => {
+    const ao = a.remind?.kind === "逾期" ? 0 : a.remind ? 1 : 2;
+    const bo = b.remind?.kind === "逾期" ? 0 : b.remind ? 1 : 2;
+    if (ao !== bo) return ao - bo;
+    const ad = a.due || "9999";
+    const bd = b.due || "9999";
+    if (ad !== bd) return ad.localeCompare(bd);
+    return a.title.localeCompare(b.title, "zh");
+  });
+}
+
+export function learnerCourseCardMeta(data: TrainingData, name: string, courseId: string) {
+  const tasks = data.personTasks.filter(
+    (t) => t.person === name && t.objectId === courseId && normalizeTplTaskType(t.type) === "课程",
+  );
+  const openTasks = tasks.filter((t) => t.status !== "已完成" && t.status !== "免修");
+  const planTitles = [...new Set(tasks.map((t) => planInstTitle(data, t.planId)).filter(Boolean))];
+  let planHint = planTitles.slice(0, 2).join(" · ");
+  if (planTitles.length > 2) planHint += "…";
+
+  let blockText = "";
+  for (const pt of openTasks) {
+    const access = learnerPersonTaskAccess(data, name, pt);
+    if (access.blockText && !blockText) blockText = access.blockText;
+  }
+  const status = openTasks[0]?.status || tasks.find((t) => t.status === "进行中")?.status || "";
+  return { blockText, planHint, status, href: `/course/${courseId}` };
+}

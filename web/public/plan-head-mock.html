@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>页头简图 · 班次 / 课程试卷</title>
+    <link rel="stylesheet" href="/css/app.css" />
+    <style>
+      body { background: var(--muted); padding: 24px 28px 40px; overflow: auto; }
+      .mock-page { max-width: 1080px; margin: 0 auto; }
+      .mock-h { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
+      .mock-lead { font-size: 13px; color: var(--muted-foreground); margin: 0 0 16px; }
+      .shot {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        margin-bottom: 28px;
+      }
+      .shot-lab {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        background: var(--background);
+        font-size: 12px;
+        color: var(--muted-foreground);
+      }
+      .shot-lab b { color: var(--foreground); font-size: 13px; }
+      .shot .app { height: auto; min-height: 0; }
+      .shot .body { min-height: 280px; }
+      .shot .workspace { background: var(--background); }
+      .shot .main { overflow: visible; }
+      .focus-head.is-deep {
+        flex-wrap: wrap;
+        align-items: center;
+        row-gap: 6px;
+        padding: 10px 20px 12px;
+      }
+      .focus-head.is-deep .focus-head-sub {
+        flex: 1 0 100%;
+        padding-left: 70px;
+        font-size: 13px;
+        color: var(--muted-foreground);
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        min-width: 0;
+      }
+      .focus-head-sub .id { min-width: 0; }
+      .focus-head-sub .id a { color: var(--primary); text-decoration: none; }
+      .focus-head-sub .prog { flex-shrink: 0; color: var(--foreground); font-weight: 500; }
+      .focus-head-sub .sep { margin: 0 8px; color: var(--border); }
+      .mini-tabs { margin: 12px 20px 0; }
+      .mini-pane { padding: 12px 20px 18px; }
+    </style>
+  </head>
+  <body>
+    <div class="mock-page">
+      <p class="mock-h">方案 A · 顶栏两行（推荐）</p>
+      <p class="mock-lead">身份贴在标题下面，工作区从表格 / Tab 起。取证、复训进「编辑」；及格、时长进「规则」。</p>
+
+      <div class="shot">
+        <div class="shot-lab"><b>班次详情</b> 副行：岗位 · 窗口 · 负责人 · 人数 · 方案</div>
+        <div class="app">
+          <header class="topbar dark-nav">
+            <div class="brand"><strong>孪生三维仿真培训</strong></div>
+            <nav class="tabs"><a class="tab dark-nav-item">课程管理</a><a class="tab dark-nav-item is-active">培训计划</a><a class="tab dark-nav-item">岗位能力</a></nav>
+          </header>
+          <div class="body">
+            <nav class="sidenav">
+              <div class="sidenav-links">
+                <a class="is-active">培训班次</a>
+                <a>方案模板</a>
+              </div>
+            </nav>
+            <div class="workspace">
+              <div class="focus-head is-deep">
+                <a class="btn-back">返回</a>
+                <div class="focus-head-main">
+                  <strong class="focus-title">2026-11 机修岗理论考试</strong>
+                  <span class="tag tag-warn">进行中</span>
+                </div>
+                <div class="focus-head-act">
+                  <button type="button" class="btn">编辑</button>
+                  <button type="button" class="btn">结束</button>
+                </div>
+                <div class="focus-head-sub">
+                  <div class="id">机修<span class="sep">·</span><span class="num">2026-11-12 — 2026-12-10</span><span class="sep">·</span>刘管理员<span class="sep">·</span><span class="num">4</span> 人<span class="sep">·</span><a href="#">机修岗 11 月理论考试</a> v1.0</div>
+                </div>
+              </div>
+              <main class="main">
+                <div class="pane-label-row"><p class="pane-label">任务</p></div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>对象</th><th>类型</th><th>完成</th><th>操作</th></tr></thead>
+                    <tbody><tr><td>机修岗理论试卷</td><td>试卷</td><td class="num">2 / 4</td><td><a class="btn-link">完成情况</a></td></tr></tbody>
+                  </table>
+                </div>
+              </main>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="shot">
+        <div class="shot-lab"><b>试卷详情</b> 副行：窗口 + 一句进度；预览放动作</div>
+        <div class="app">
+          <header class="topbar dark-nav">
+            <div class="brand"><strong>孪生三维仿真培训</strong></div>
+            <nav class="tabs"><a class="tab dark-nav-item">课程管理</a><a class="tab dark-nav-item is-active">培训计划</a><a class="tab dark-nav-item">岗位能力</a></nav>
+          </header>
+          <div class="body">
+            <nav class="sidenav">
+              <div class="sidenav-links">
+                <a class="is-active">培训班次</a>
+                <a>方案模板</a>
+              </div>
+            </nav>
+            <div class="workspace">
+              <div class="focus-head is-deep">
+                <a class="btn-back">返回</a>
+                <div class="focus-head-main">
+                  <strong class="focus-title">机修岗理论试卷</strong>
+                  <span class="tag tag-mute">试卷</span>
+                  <span class="tag tag-ok">已结束</span>
+                </div>
+                <div class="focus-head-act"><a class="btn" href="#">预览</a></div>
+                <div class="focus-head-sub">
+                  <div class="id"><span class="num">2026-11-16 08:00 — 2026-12-10 18:00</span></div>
+                  <div class="prog"><span class="num">2</span>/4 已交 · <span class="num">1</span> 待批</div>
+                </div>
+              </div>
+              <div class="plan-check-shell">
+                <nav class="board-tabs mini-tabs">
+                  <a class="board-tab is-active">概览</a>
+                  <a class="board-tab">学员与作答</a>
+                  <a class="board-tab">成绩与统计</a>
+                  <a class="board-tab">规则</a>
+                </nav>
+                <div class="mini-pane muted">概览里仍是进度条和成绩，头上不再铺及格 / 时长 / 次数。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="shot">
+        <div class="shot-lab"><b>课程详情</b> 副行：到期 + 一句完成</div>
+        <div class="app">
+          <header class="topbar dark-nav">
+            <div class="brand"><strong>孪生三维仿真培训</strong></div>
+            <nav class="tabs"><a class="tab dark-nav-item">课程管理</a><a class="tab dark-nav-item is-active">培训计划</a></nav>
+          </header>
+          <div class="body">
+            <nav class="sidenav">
+              <div class="sidenav-links"><a class="is-active">培训班次</a><a>方案模板</a></div>
+            </nav>
+            <div class="workspace">
+              <div class="focus-head is-deep">
+                <a class="btn-back">返回</a>
+                <div class="focus-head-main">
+                  <strong class="focus-title">半自磨机结构认知</strong>
+                  <span class="tag tag-mute">课程</span>
+                  <span class="tag tag-ok">已完成</span>
+                </div>
+                <div class="focus-head-sub">
+                  <div class="id">到期 <span class="num">2026-11-20</span></div>
+                  <div class="prog"><span class="num">2</span>/2 完成</div>
+                </div>
+              </div>
+              <nav class="board-tabs mini-tabs">
+                <a class="board-tab is-active">概览</a>
+                <a class="board-tab">学习进度</a>
+                <a class="board-tab">补学补考</a>
+              </nav>
+              <div class="mini-pane muted">工作区直接是 Tab 内容。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="mock-h">备选</p>
+      <p class="mock-lead">B 头上只有标题；C 仍在工作区留一条摘要，结构还是现在这样。</p>
+
+      <div class="shot">
+        <div class="shot-lab"><b>B · 极简</b> 班次 · 无副行</div>
+        <div class="app">
+          <header class="topbar dark-nav"><div class="brand"><strong>孪生三维仿真培训</strong></div></header>
+          <div class="body">
+            <nav class="sidenav"><div class="sidenav-links"><a class="is-active">培训班次</a></div></nav>
+            <div class="workspace">
+              <div class="focus-head">
+                <a class="btn-back">返回</a>
+                <div class="focus-head-main">
+                  <strong class="focus-title">2026-11 机修岗理论考试</strong>
+                  <span class="tag tag-warn">进行中</span>
+                </div>
+                <div class="focus-head-act"><button type="button" class="btn">结束</button></div>
+              </div>
+              <main class="main">
+                <div class="pane-label-row"><p class="pane-label">任务</p></div>
+                <p class="muted" style="margin:0">窗口、人数只在表格里看。</p>
+              </main>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

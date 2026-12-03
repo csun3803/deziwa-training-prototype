@@ -1,3 +1,4 @@
+import { questionsForPaper } from "@/data/runtime";
 import { hitAll } from "@/lib/clone";
 import { quizAnswerMatch } from "@/lib/course-editor";
 import {
@@ -15,11 +16,16 @@ import type { ExamRow, ExamSession, Question, TrainingData } from "@/types/train
 
 export function demoTheoryAns(questions: Question[], score: number | null) {
   const ans: Record<string, unknown> = {};
-  const n = questions.length;
+  const obj = questions.filter((q) => q.type !== "简答");
+  const n = obj.length;
   if (!n) return ans;
   const okN = Math.max(0, Math.min(n, Math.round(((score == null ? 0 : score) / 100) * n)));
-  questions.forEach((q, i) => {
+  obj.forEach((q, i) => {
     const len = (q.options || []).length || 2;
+    if (q.type === "多选" && Array.isArray(q.a)) {
+      ans[q.id] = i < okN ? q.a.slice() : [((Number(q.a[0]) || 0) + 1) % len];
+      return;
+    }
     const correct = Number(q.a);
     ans[q.id] = i < okN ? q.a : (correct + 1) % len;
   });
@@ -43,7 +49,11 @@ export function rowPartScores(ex: ExamSession, r: ExamRow) {
 
 export function examPaperStats(data: TrainingData, ex: ExamSession) {
   const p = paperById(data, ex.paperId);
-  const qs = (ex.snapshot && ex.snapshot.questions) || (p && p.questions) || [];
+  const fromPaper =
+    p && (p.questions?.length ? p.questions : questionsForPaper(data.banks, p));
+  const snap = (ex.snapshot && ex.snapshot.questions) || [];
+  const qs =
+    snap.length && (!fromPaper?.length || snap.length >= fromPaper.length) ? snap : fromPaper || [];
   const total = qs.reduce((s, q) => s + (Number(q.score) || 0), 0);
   return { paper: p, qs, n: qs.length, total: total || (qs.length ? 100 : 0) };
 }
@@ -68,38 +78,48 @@ export function rowNeedsReview(ex: ExamSession, r: ExamRow) {
   return Boolean(r && r.score != null && r.reviewed === false);
 }
 
+/** 培训计划 · 学员与作答：已批阅或无需人工批阅视为已完成 */
+export function paperRosterPhase(ex: ExamSession, r: ExamRow) {
+  const ph = rowPhase(ex, r);
+  if (ph === "已批阅") return "已完成";
+  if ((r.submittedAt || r.score != null) && !rowNeedsReview(ex, r)) return "已完成";
+  if (ph === "待批阅" && !rowNeedsReview(ex, r)) return "已完成";
+  return ph;
+}
+
 export function examSessionHasSubmission(ex?: ExamSession) {
   if (!ex?.rows?.length) return false;
-  return ex.rows.some((r) => Boolean(r.submittedAt));
+  return ex.rows.some((r) => Boolean(r.submittedAt) || r.score != null);
 }
 
 export function rowPhase(ex: ExamSession, r: ExamRow) {
   const phase = planPhase(ex);
   if (phase === "已取消" || phase === "未开始") return "未开始";
-  if (r.inProgress && !r.submittedAt) return "进行中";
-  if (r.score == null && phase === "已结束") return "缺考";
-  if (r.score == null) return "未开始";
-  if (rowNeedsReview(ex, r)) return "已提交";
-  return "已批阅";
+  if (r.score != null || r.submittedAt) {
+    if (rowNeedsReview(ex, r)) return "待批阅";
+    return "已批阅";
+  }
+  if (r.inProgress) return "进行中";
+  if (phase === "已结束") return "缺考";
+  if (phase === "进行中") return "待考";
+  return "未开始";
 }
 
 export function examCounts(ex: ExamSession) {
-  const c: Record<string, number> = { 未开始: 0, 进行中: 0, 已提交: 0, 已批阅: 0, 缺考: 0 };
+  const c: Record<string, number> = { 未开始: 0, 待考: 0, 进行中: 0, 待批阅: 0, 已批阅: 0, 缺考: 0 };
   ex.rows.forEach((r) => {
     const ph = rowPhase(ex, r);
     c[ph] = (c[ph] || 0) + 1;
   });
   const pending = ex.rows.filter((r) => rowNeedsReview(ex, r));
   const online = ex.rows.filter((r) => r.inProgress && r.online).length;
-  const cheatN = ex.rows.filter((r) => (ex.switchLimit || 0) > 0 && (r.cheatSwitch || 0) > (ex.switchLimit || 0)).length;
   const missN = ex.rows.filter((r) => rowPhase(ex, r) === "缺考" || r.overtime).length;
   return {
     c,
     n: ex.rows.length,
-    submitted: (c["已提交"] || 0) + (c["已批阅"] || 0),
+    submitted: (c["待批阅"] || 0) + (c["已批阅"] || 0),
     pending: pending.length,
     online,
-    cheatN,
     missN,
   };
 }
@@ -202,34 +222,6 @@ export function examErrorStats(data: TrainingData, ex: ExamSession) {
     .sort((a, b) => b.n - a.n || a.i - b.i);
 }
 
-export function examPointStats(data: TrainingData, ex: ExamSession) {
-  const qs = examPaperStats(data, ex).qs;
-  const rows = submittedExamRows(ex);
-  const groups = new Map<string, { point: string; miss: number; all: number }>();
-  qs.forEach((item) => {
-    const point = (item.point || "").trim() || "未分类";
-    let g = groups.get(point);
-    if (!g) {
-      g = { point, miss: 0, all: 0 };
-      groups.set(point, g);
-    }
-    rows.forEach((r) => {
-      const ok = examItemCorrect(data, ex, r, item);
-      if (ok == null) return;
-      g.all += 1;
-      if (!ok) g.miss += 1;
-    });
-  });
-  return [...groups.values()]
-    .filter((g) => g.all > 0)
-    .map((g) => ({
-      point: g.point,
-      n: g.all,
-      miss: Math.round((g.miss / g.all) * 100),
-    }))
-    .sort((a, b) => b.miss - a.miss || b.n - a.n);
-}
-
 export function examFilterRows(
   data: TrainingData,
   ex: ExamSession,
@@ -240,7 +232,6 @@ export function examFilterRows(
     if (!hitAll(vals.status) && ph !== vals.status) return false;
     if (!hitAll(vals.klass) && (r.className || personClass(data, r.name)) !== vals.klass) return false;
     if (vals.review === "待批阅" && !rowNeedsReview(ex, r)) return false;
-    if (vals.ab === "切屏" && !((ex.switchLimit || 0) > 0 && (r.cheatSwitch || 0) > (ex.switchLimit || 0))) return false;
     if (vals.ab === "超时" && !(r.overtime || ph === "缺考")) return false;
     return true;
   });

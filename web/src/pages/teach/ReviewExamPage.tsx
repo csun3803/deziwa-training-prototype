@@ -10,7 +10,6 @@ import { useTrainingData } from "@/hooks/useTrainingData";
 import {
   examMakeupLabel,
   examRowRetrainMark,
-  examWindowLabel,
   examWindowOpen,
   openRetrainCount,
   parsePlanTime,
@@ -23,6 +22,9 @@ import {
   sessionById,
   syncLearnerScores,
 } from "@/lib/domain";
+import { nowStamp } from "@/lib/clone";
+import { applyPaperScoreForPlan } from "@/lib/training-plan";
+import { gradeTheoryRowScore } from "@/lib/theory-exam";
 import {
   ensureRowAnswers,
   examAudienceSummary,
@@ -101,14 +103,11 @@ export function ReviewExamPage() {
     | null
     | "early"
     | "cancel"
-    | "extend"
     | "force"
     | "export"
     | "exportStat"
     | "delete"
     | "title"
-    | "attempts"
-    | "time"
     | "people"
     | "cheat"
   >(null);
@@ -236,9 +235,6 @@ export function ReviewExamPage() {
         </Link>
       ) : (
         <>
-          <button type="button" className="btn btn-sm" onClick={() => setModal("extend")}>
-            延长截止时间
-          </button>
           <button type="button" className="btn btn-sm" onClick={() => setModal("force")}>
             强制交卷
           </button>
@@ -298,11 +294,6 @@ export function ReviewExamPage() {
               {follow ? "跟随培训计划 · " : ""}参考 <span className="num">{ct.n}</span> 人
             </p>
           </div>
-          <div>
-            <span className="k">时间窗</span>
-            <strong className="num">{examWindowLabel(ex)}</strong>
-            {follow ? <p className="muted">达标考不限时段</p> : null}
-          </div>
           <div className="exam-sum-nums">
             <div>
               <span className="k">参考</span>
@@ -358,7 +349,7 @@ export function ReviewExamPage() {
             phase={phase}
             follow={follow}
             tpl={tpl}
-            onEdit={(k) => setModal(k === "extend" ? "extend" : k)}
+            onEdit={setModal}
             onCancel={() => setModal("cancel")}
             onDelete={() => setModal("delete")}
           />
@@ -378,9 +369,23 @@ export function ReviewExamPage() {
             else closeDrawer();
           }}
           onGrade={() => {
-            patch((sess) => {
-              const r = sess.rows.find((x) => x.name === drawerRow.name);
-              if (r) r.reviewed = true;
+            commit((d) => {
+              withSession(d, id, (sess) => {
+                const r = sess.rows.find((x) => x.name === drawerRow.name);
+                if (!r) return;
+                const qs = examPaperStats(d, sess).qs;
+                r.reviewed = true;
+                r.score = gradeTheoryRowScore(qs, r.ans || {}, r.subjGrades || {});
+              });
+              const ex = sessionById(d, id);
+              const r = ex?.rows.find((x) => x.name === drawerRow.name);
+              if (ex?.tplId && ex.paperId && r && r.score != null) {
+                applyPaperScoreForPlan(d, drawerRow.name, ex.tplId, ex.paperId, r.score, {
+                  doneAt: r.submittedAt || nowStamp(),
+                  scoreRef: ex.id,
+                });
+              }
+              syncLearnerScores(d);
             });
             closeDrawer();
           }}
@@ -404,9 +409,6 @@ export function ReviewExamPage() {
         }}>
           <p>取消后学员无法进入本场，已发放通知作废。不可恢复为进行中。</p>
         </Modal>
-      ) : null}
-      {modal === "extend" ? (
-        <ExtendModal ex={ex} onClose={() => setModal(null)} onSave={(end) => { patch((sess) => { sess.end = end; }); return true; }} />
       ) : null}
       {modal === "force" ? (
         <Modal title="强制交卷" okLabel="强制交卷" onClose={() => setModal(null)} onConfirm={() => {
@@ -458,8 +460,6 @@ export function ReviewExamPage() {
         </Modal>
       ) : null}
       {modal === "title" ? <TitleModal ex={ex} onClose={() => setModal(null)} patch={patch} /> : null}
-      {modal === "attempts" ? <AttemptsModal ex={ex} onClose={() => setModal(null)} patch={patch} /> : null}
-      {modal === "time" ? <TimeModal ex={ex} onClose={() => setModal(null)} patch={patch} /> : null}
       {modal === "people" ? <PeopleModal data={data} ex={ex} onClose={() => setModal(null)} patch={patch} /> : null}
       {modal === "cheat" ? <CheatModal ex={ex} onClose={() => setModal(null)} patch={patch} /> : null}
     </AppChrome>
@@ -482,12 +482,11 @@ function TabOverview({
   if (phase === "未开始") return <div className="exam-ov-empty">尚未开始</div>;
   if (phase === "已取消") return <div className="exam-ov-empty">计划已取消</div>;
   const st = examScoreStats(ex);
-  const keys = ["未开始", "进行中", "已提交", "已批阅"];
+  const keys = ["未开始", "待考", "进行中", "待批阅", "已批阅"];
   const todos: { href: string; t: string; n: number }[] = [];
   const rtN = openRetrainCount(retrainsForExam(data, ex));
   if (ct.pending) todos.push({ href: tabLink(id, "roster", { review: "1" }), t: "主观题待批阅", n: ct.pending });
   if (ct.missN) todos.push({ href: tabLink(id, "roster", { st: phase === "已结束" ? "缺考" : "未开始", ab: "超时" }), t: "超时未交", n: ct.missN });
-  if (ct.cheatN) todos.push({ href: tabLink(id, "roster", { ab: "切屏" }), t: "切屏次数异常", n: ct.cheatN });
   if (rtN) todos.push({ href: tabLink(id, "retrain"), t: "补学补考", n: rtN });
 
   return (
@@ -615,7 +614,7 @@ function TabRoster({
         <FilterSelect
           label="状态"
           value={filterDraft.status}
-          options={["未开始", "进行中", "已提交", "已批阅", "缺考"]}
+          options={["未开始", "进行中", "待批阅", "已批阅", "缺考"]}
           onChange={(v) => setFilterDraft({ ...filterDraft, status: v })}
         />
         <FilterSelect label="班级" value={filterDraft.klass} options={classes} onChange={(v) => setFilterDraft({ ...filterDraft, klass: v })} />
@@ -646,9 +645,8 @@ function TabRoster({
               ? list.map((r) => {
                   const ph = rowPhase(ex, r);
                   const s = rowPartScores(ex, r).total;
-                  const wait = ph === "已提交" ? " is-wait" : "";
+                  const wait = ph === "待批阅" ? " is-wait" : "";
                   const abnormal: string[] = [];
-                  if ((ex.switchLimit || 0) > 0 && (r.cheatSwitch || 0) > (ex.switchLimit || 0)) abnormal.push("切屏");
                   if (r.overtime || ph === "缺考") abnormal.push("超时");
                   const rtMark = examRowRetrainMark(data, ex, r);
                   return (
@@ -677,7 +675,7 @@ function TabRoster({
                       <td className="col-act" onClick={(e) => e.stopPropagation()}>
                         {s != null || r.inProgress ? (
                           <button type="button" className="btn-link" onClick={() => onOpen(r.name)}>
-                            {ph === "已提交" ? "批阅" : "查看答卷"}
+                            {ph === "待批阅" ? "批阅" : "查看答卷"}
                           </button>
                         ) : (
                           "—"
@@ -799,17 +797,15 @@ function TabSettings({
   phase: string;
   follow: boolean;
   tpl: ReturnType<typeof planTplById> | null;
-  onEdit: (k: "title" | "attempts" | "time" | "people" | "cheat" | "extend") => void;
+  onEdit: (k: "title" | "people" | "cheat") => void;
   onCancel: () => void;
   onDelete: () => void;
 }) {
   const canBase = phase === "未开始";
-  const canTime = phase === "未开始";
-  const canEndOnly = phase === "进行中";
   const canCheat = phase === "未开始";
   const canDel = phase === "未开始" && !sessionHasAnswers(ex);
 
-  const editBtn = (k: "title" | "attempts" | "time" | "people" | "cheat", on: boolean) =>
+  const editBtn = (k: "title" | "people" | "cheat", on: boolean) =>
     on ? (
       <button type="button" className="btn-link" onClick={() => onEdit(k)}>
         编辑
@@ -829,10 +825,6 @@ function TabSettings({
             <dt>关联试卷</dt>
             <dd>
               {ex.paperTitle}
-            </dd>
-            <dt>尝试次数</dt>
-            <dd className="num">
-              {ex.attempts || 1} {editBtn("attempts", canBase)}
             </dd>
             <dt>补考</dt>
             <dd>{examMakeupLabel(ex)}</dd>
@@ -854,15 +846,6 @@ function TabSettings({
               )}
               {follow ? <span className="muted"> · 达标考，名单跟随计划</span> : null}
             </dd>
-            <dt>时间窗</dt>
-            <dd className="num">
-              {examWindowLabel(ex)} {editBtn("time", canTime)}
-              {canEndOnly ? (
-                <button type="button" className="btn-link" onClick={() => onEdit("extend")}>
-                  延长截止
-                </button>
-              ) : null}
-            </dd>
             <dt>发放对象</dt>
             <dd>
               {follow
@@ -877,10 +860,6 @@ function TabSettings({
         <h3>防作弊</h3>
         <div className="panel-body">
           <dl className="meta-list meta-list--plan">
-            <dt>切屏限制</dt>
-            <dd>
-              {ex.switchLimit ? `${ex.switchLimit} 次` : "关闭"} {editBtn("cheat", canCheat)}
-            </dd>
             <dt>题目乱序</dt>
             <dd>
               {ex.shuffleQ ? "是" : "否"} {editBtn("cheat", canCheat)}
@@ -932,8 +911,6 @@ function ExamDrawer({
   const ans = rowAnswers(data, ex, row);
   const ph = rowPhase(ex, row);
   const s = rowPartScores(ex, row).total;
-  const cheat = row.cheatSwitch || 0;
-
   return (
     <>
       <div className="exam-drawer-mask" onClick={onClose} role="presentation" />
@@ -972,15 +949,9 @@ function ExamDrawer({
                   ))}
                 </ul>
               )}
-          <p className="pane-label">切屏记录</p>
-          <p>
-            {cheat
-              ? `切屏 ${cheat} 次${ex.switchLimit && cheat > (ex.switchLimit || 0) ? " · 超出限制" : ""}`
-              : "无切屏"}
-          </p>
         </div>
         <div className="exam-drawer-f">
-          {ph === "已提交" ? (
+          {ph === "待批阅" ? (
             <button type="button" className="btn btn-primary" onClick={onGrade}>
               完成批阅
             </button>
@@ -994,31 +965,6 @@ function ExamDrawer({
   );
 }
 
-function ExtendModal({ ex, onClose, onSave }: { ex: ExamSession; onClose: () => void; onSave: (end: string) => boolean | void }) {
-  const [end, setEnd] = useState(toLocalInput(ex.end));
-  return (
-    <Modal
-      title="延长截止时间"
-      onClose={onClose}
-      onConfirm={() => {
-        const v = fromLocalInput(end);
-        if (!v) return false;
-        const start = parsePlanTime(ex.start || ex.when);
-        const endT = parsePlanTime(v);
-        if (start && endT && endT < start) return false;
-        if (ex.end && parsePlanTime(ex.end) && endT < parsePlanTime(ex.end) && planPhase(ex) === "进行中") return false;
-        onSave(v);
-        return true;
-      }}
-    >
-      <label className="field-lab">
-        截止时间
-        <input className="field" type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} />
-      </label>
-    </Modal>
-  );
-}
-
 function TitleModal({ ex, onClose, patch }: { ex: ExamSession; onClose: () => void; patch: (fn: (ex: ExamSession) => void) => void }) {
   const [title, setTitle] = useState(ex.title);
   return (
@@ -1028,45 +974,8 @@ function TitleModal({ ex, onClose, patch }: { ex: ExamSession; onClose: () => vo
   );
 }
 
-function AttemptsModal({ ex, onClose, patch }: { ex: ExamSession; onClose: () => void; patch: (fn: (ex: ExamSession) => void) => void }) {
-  const [n, setN] = useState(String(ex.attempts || 1));
-  return (
-    <Modal title="尝试次数" onClose={onClose} onConfirm={() => { patch((s) => { s.attempts = Number(n) || 1; }); return true; }}>
-      <input className="field" type="number" value={n} onChange={(e) => setN(e.target.value)} />
-    </Modal>
-  );
-}
-
 function TabRetrain({ data, ex }: { data: TrainingData; ex: ExamSession }) {
   return <RetrainTable data={data} rows={retrainsForExam(data, ex)} />;
-}
-
-function TimeModal({ ex, onClose, patch }: { ex: ExamSession; onClose: () => void; patch: (fn: (ex: ExamSession) => void) => void }) {
-  const [start, setStart] = useState(toLocalInput(ex.start || ex.when));
-  const [end, setEnd] = useState(toLocalInput(ex.end));
-  return (
-    <Modal
-      title="时间窗"
-      onClose={onClose}
-      onConfirm={() => {
-        patch((s) => {
-          s.start = fromLocalInput(start);
-          s.end = fromLocalInput(end);
-          s.when = s.start;
-        });
-        return true;
-      }}
-    >
-      <label className="field-lab">
-        开始
-        <input className="field" type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} />
-      </label>
-      <label className="field-lab">
-        截止
-        <input className="field" type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} />
-      </label>
-    </Modal>
-  );
 }
 
 function PeopleModal({
@@ -1127,7 +1036,6 @@ function PeopleModal({
 }
 
 function CheatModal({ ex, onClose, patch }: { ex: ExamSession; onClose: () => void; patch: (fn: (ex: ExamSession) => void) => void }) {
-  const [sw, setSw] = useState(String(ex.switchLimit || 0));
   const [sh, setSh] = useState(Boolean(ex.shuffleQ));
   const [early, setEarly] = useState(ex.allowEarly !== false);
   return (
@@ -1136,17 +1044,12 @@ function CheatModal({ ex, onClose, patch }: { ex: ExamSession; onClose: () => vo
       onClose={onClose}
       onConfirm={() => {
         patch((s) => {
-          s.switchLimit = Number(sw) || 0;
           s.shuffleQ = sh;
           s.allowEarly = early;
         });
         return true;
       }}
     >
-      <label className="field-lab">
-        切屏限制（次，0 关闭）
-        <input className="field" value={sw} onChange={(e) => setSw(e.target.value)} />
-      </label>
       <label className="switch-row">
         <input type="checkbox" checked={sh} onChange={(e) => setSh(e.target.checked)} /> 题目乱序
       </label>

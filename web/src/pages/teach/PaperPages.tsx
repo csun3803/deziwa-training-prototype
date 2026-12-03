@@ -1,8 +1,10 @@
 import { useNavigate } from "@tanstack/react-router";
 import { AppLink as Link } from "@/components/common/AppLink";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AppChrome } from "@/components/chrome/AppChrome";
 import { FilterBar, FilterSearch, FilterSelect, emptyRow } from "@/components/common/FilterBar";
+import { SysPager } from "@/components/common/SysPager";
+import { useListPager } from "@/hooks/useListPager";
 import { Modal } from "@/components/common/Modal";
 import { StatusTag } from "@/components/common/StatusTag";
 import { POST_OPTS } from "@/data/seed";
@@ -12,7 +14,7 @@ import { pushAudit } from "@/lib/domain";
 import {
   canUnpublishPaper,
   clonePaperRecord,
-  paperInUse,
+  paperPlanRefCount,
   sessionsUsingPaper,
   unpublishPaper,
 } from "@/lib/paper-editor";
@@ -122,7 +124,7 @@ function CreatePaperModal({
           if (paperShowsTheoryCourse(kind)) applyPaperTheoryCourse(row, theory);
           if (paperShowsSimCourse(kind)) applyPaperSimCourse(row, sim);
           d.papers.push(row);
-          pushAudit(d, "考试管理", "新建试卷", title.trim());
+          pushAudit(d, "试卷管理", "新建试卷", title.trim());
         });
         void navigate({ to: "/teach/papers/$id", params: { id: newId } });
         return true;
@@ -203,14 +205,25 @@ export function PapersPage() {
   const [draft, setDraft] = useState({ "f-kind": "全部", "f-status": "全部", "f-course": "全部", "f-q": "" });
   const [applied, setApplied] = useState(draft);
   const [modal, setModal] = useState<PaperModal | null>(null);
-  if (!data) return null;
-  const list = data.papers.filter(
-    (p) =>
-      (hitAll(applied["f-kind"]) || p.kind === applied["f-kind"]) &&
-      (hitAll(applied["f-status"]) || p.status === applied["f-status"]) &&
-      (hitAll(applied["f-course"]) || paperCourseLabel(p) === applied["f-course"] || p.course === applied["f-course"] || p.theoryCourse === applied["f-course"] || p.simCourse === applied["f-course"]) &&
-      hitKw(applied["f-q"], [p.title, p.course, p.theoryCourse, p.simCourse, p.posts]),
+  const list = useMemo(
+    () =>
+      data
+        ? data.papers.filter(
+            (p) =>
+              (hitAll(applied["f-kind"]) || p.kind === applied["f-kind"]) &&
+              (hitAll(applied["f-status"]) || p.status === applied["f-status"]) &&
+              (hitAll(applied["f-course"]) ||
+                paperCourseLabel(p) === applied["f-course"] ||
+                p.course === applied["f-course"] ||
+                p.theoryCourse === applied["f-course"] ||
+                p.simCourse === applied["f-course"]) &&
+              hitKw(applied["f-q"], [p.title, p.course, p.theoryCourse, p.simCourse, p.posts]),
+          )
+        : [],
+    [data, applied],
   );
+  const pager = useListPager(list, JSON.stringify(applied));
+  if (!data) return null;
   const deleting = modal?.kind === "delete" ? data.papers.find((p) => p.id === modal.id) : undefined;
   const deleteRefs = deleting ? sessionsUsingPaper(data, deleting.id) : [];
   const unpublishing = modal?.kind === "unpublish" ? data.papers.find((p) => p.id === modal.id) : undefined;
@@ -219,13 +232,13 @@ export function PapersPage() {
     const copy = clonePaperRecord(data!, p);
     commit((d) => {
       d.papers.push(copy);
-      pushAudit(d, "考试管理", "复制试卷", copy.title);
+      pushAudit(d, "试卷管理", "复制试卷", copy.title);
     });
     void navigate({ to: "/teach/papers/$id", params: { id: copy.id } });
   }
 
   return (
-    <AppChrome opts={{ crumb: ["考试管理", "试卷"] }}>
+    <AppChrome opts={{ crumb: ["试卷管理", "试卷"] }}>
       <FilterBar
         onQuery={() => setApplied({ ...draft })}
         onReset={() => {
@@ -267,8 +280,7 @@ export function PapersPage() {
           </thead>
           <tbody>
             {list.length
-              ? list.map((p) => {
-                  const inUse = paperInUse(data, p);
+              ? pager.slice.map((p) => {
                   const refs = sessionsUsingPaper(data, p.id).length;
                   const canUnpublish = canUnpublishPaper(data, p);
                   return (
@@ -293,7 +305,7 @@ export function PapersPage() {
                       <td className="num">{p.pass}</td>
                       <td className="num">{p.minutes}</td>
                       <td>
-                        <StatusTag label={inUse ? "已锁定" : p.status} />
+                        <StatusTag label={p.status} />
                       </td>
                       <td className="num">{refs}</td>
                       <td className="col-act">
@@ -319,6 +331,7 @@ export function PapersPage() {
           </tbody>
         </table>
       </div>
+      <SysPager page={pager.page} totalPages={pager.totalPages} totalRows={pager.totalRows} onPage={pager.setPage} />
       {modal?.kind === "create" ? <CreatePaperModal data={data} onClose={() => setModal(null)} /> : null}
       {modal?.kind === "delete" && deleting ? (
         deleteRefs.length ? (
@@ -334,7 +347,7 @@ export function PapersPage() {
               commit((d) => {
                 const i = d.papers.findIndex((x) => x.id === deleting.id);
                 if (i >= 0) d.papers.splice(i, 1);
-                pushAudit(d, "考试管理", "删除试卷", deleting.title);
+                pushAudit(d, "试卷管理", "删除试卷", deleting.title);
               });
             }}
           >
@@ -343,20 +356,32 @@ export function PapersPage() {
         )
       ) : null}
       {modal?.kind === "unpublish" && unpublishing ? (
-        <Modal
-          title="撤回草稿"
-          okLabel="撤回"
-          onClose={() => setModal(null)}
-          onConfirm={() => {
-            commit((d) => {
-              const row = d.papers.find((x) => x.id === unpublishing.id);
-              if (row) unpublishPaper(row);
-              pushAudit(d, "考试管理", "撤回试卷", unpublishing.title);
-            });
-          }}
-        >
-          <p>撤回为草稿后可继续改题；重新发布后可被培训班次选用。</p>
-        </Modal>
+        !canUnpublishPaper(data, unpublishing) ? (
+          <Modal title="撤回草稿" cancel={false} okLabel="关闭" onClose={() => setModal(null)}>
+            <p className="muted">
+              已被引用，不可撤回（方案 {paperPlanRefCount(data, unpublishing.id)} 处
+              {sessionsUsingPaper(data, unpublishing.id).length
+                ? `；场次 ${sessionsUsingPaper(data, unpublishing.id).length} 场`
+                : ""}
+              ）。
+            </p>
+          </Modal>
+        ) : (
+          <Modal
+            title="撤回草稿"
+            okLabel="撤回"
+            onClose={() => setModal(null)}
+            onConfirm={() => {
+              commit((d) => {
+                const row = d.papers.find((x) => x.id === unpublishing.id);
+                if (row && canUnpublishPaper(d, row)) unpublishPaper(row);
+                pushAudit(d, "试卷管理", "撤回试卷", unpublishing.title);
+              });
+            }}
+          >
+            <p>撤回为草稿后可继续改题；重新发布后可被培训班次选用。</p>
+          </Modal>
+        )
       ) : null}
     </AppChrome>
   );

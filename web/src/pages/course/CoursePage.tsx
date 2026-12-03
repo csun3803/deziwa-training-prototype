@@ -44,26 +44,13 @@ import {
   practiceStepBlocked,
   sectionBoundQuiz,
 } from "@/lib/phase-quiz";
+import {
+  courseLastLearnAt,
+  courseLearnedMinutes,
+  courseLearnStatus,
+  formatLearnDuration,
+} from "@/lib/learner-learn-record";
 import { effectivePracticePassLine, normalizeCourseScoring } from "@/lib/sim-scoring";
-function courseRecordStatus(pct: number) {
-  if (pct >= 100) return "已完成";
-  if (pct > 0) return "进行中";
-  return "未开始";
-}
-
-function parseCourseHoursMinutes(hours: string) {
-  const m = hours.match(/([\d.]+)/);
-  if (!m) return 0;
-  return Math.round(parseFloat(m[1]) * 60);
-}
-
-function formatLearnDuration(totalMin: number) {
-  if (totalMin <= 0) return "—";
-  if (totalMin < 60) return `${totalMin} 分钟`;
-  const h = Math.floor(totalMin / 60);
-  const r = totalMin % 60;
-  return r ? `${h} 小时 ${r} 分钟` : `${h} 小时`;
-}
 
 export function CoursePage() {
   const { id } = useParams({ strict: false }) as { id: string };
@@ -134,15 +121,26 @@ export function CoursePage() {
   }, [commit, data, id, search.qid]);
 
   useEffect(() => {
-    if (!data || !id) return;
+    if (!data || !id || !user) return;
+    const pct = courseProgress(data, id);
+    if (pct <= 0) return;
     commit((d) => {
-      d.session.courseDone[id] = true;
-      if (user) {
-        maybeFinishRetrain(d, user.name, id);
-        syncPersonObjectProgress(d, user.name, "课程", id, { status: "进行中", progress: 40 }, { onlyOpen: true });
-      }
+      maybeFinishRetrain(d, user.name, id);
+      if (pct >= 100) d.session.courseDone[id] = true;
+      syncPersonObjectProgress(
+        d,
+        user.name,
+        "课程",
+        id,
+        {
+          status: pct >= 100 ? "已完成" : "进行中",
+          progress: pct,
+          ...(pct >= 100 ? { doneAt: nowStamp() } : {}),
+        },
+        { onlyOpen: pct < 100 },
+      );
     });
-  }, [commit, data, id, user]);
+  }, [commit, data, id, user, data.session.quizById, data.session.quizRecById, data.session.pxzPractice, data.session.sim]);
 
   if (!data) return null;
   const store = data;
@@ -737,23 +735,12 @@ export function CoursePage() {
   } else {
     const breakdown = chapterProgress;
     const ringPct = breakdown?.pct ?? courseProgress(data, id);
-    const recordStatus = courseRecordStatus(ringPct);
+    const recordStatus = courseLearnStatus(ringPct);
     const planTasks = user
       ? data.personTasks.filter((t) => t.person === user.name && t.type === "课程" && t.objectId === id)
       : [];
-    const lastLearn = planTasks
-      .map((t) => (t.lastLearnAt || "").trim() || (t.status === "已完成" || t.status === "免修" ? t.doneAt : ""))
-      .filter(Boolean)
-      .sort()
-      .pop();
-    const plannedMin = parseCourseHoursMinutes(teachCourse?.hours || c.hours);
-    const recordedMin = data.session.learnMinutes?.[id];
-    const learnedMin =
-      typeof recordedMin === "number" && recordedMin > 0
-        ? recordedMin
-        : plannedMin > 0
-          ? Math.max(ringPct > 0 ? 1 : 0, Math.round((plannedMin * ringPct) / 100))
-          : 0;
+    const lastLearn = user ? courseLastLearnAt(data, user.name, id) : "";
+    const learnedMin = courseLearnedMinutes(data, id, ringPct, teachCourse?.hours || c.hours);
 
     const all = user ? retrainsOf(data, user.name).filter((r) => r.courseId === id) : [];
     const open = user ? openRetrain(data, user.name, id) : null;

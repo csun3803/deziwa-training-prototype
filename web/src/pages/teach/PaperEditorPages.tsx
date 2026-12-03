@@ -2,10 +2,13 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { AppLink as Link } from "@/components/common/AppLink";
 import { useEffect, useRef, useState } from "react";
 import { AppChrome } from "@/components/chrome/AppChrome";
+import { TheoryExamBody } from "@/components/exam/TheoryExamBody";
+import { TheoryExamShell } from "@/components/exam/TheoryExamShell";
 import { Modal } from "@/components/common/Modal";
 import { StatusTag } from "@/components/common/StatusTag";
 import { POST_OPTS } from "@/data/seed";
 import { cloneQuestion } from "@/data/runtime";
+import { JUDGE_OPTIONS } from "@/lib/question-bank";
 import { useTrainingData } from "@/hooks/useTrainingData";
 import { hitKw, uid, uniqVals } from "@/lib/clone";
 import { paperById, pushAudit } from "@/lib/domain";
@@ -23,9 +26,9 @@ import {
   canUnpublishPaper,
   paperEvenScores,
   paperHasAnswers,
+  paperBankIdsAlreadyUsed,
   paperInsertQuestions,
   paperIssues,
-  paperInUse,
   paperLocked,
   paperMoveQuestion,
   paperQById,
@@ -48,21 +51,12 @@ import {
 } from "@/lib/paper-course";
 import { isSopOnlyKind, isSopScoreItem, isTheoryPaperKind } from "@/lib/paper-kind";
 import { joinPostLabels, parsePostLabels } from "@/lib/question-bank";
+import { theoryExamSections } from "@/lib/theory-exam";
 import type { Paper, Question, TrainingData } from "@/types/training";
 
 function withPaper(data: TrainingData, id: string, fn: (p: Paper) => void) {
   const row = data.papers.find((x) => x.id === id);
   if (row) fn(row);
-}
-
-function paperAnswerLabel(q: Question) {
-  if (isSubjectiveQ(q)) return q.refAnswer || "";
-  if (q.type === "多选") {
-    const keys = Array.isArray(q.a) ? q.a : [];
-    return keys.map((i) => optionLetter(i)).join("、");
-  }
-  if (typeof q.a === "number") return optionLetter(q.a);
-  return "";
 }
 
 function insertStemChip(el: HTMLElement | null, kind: string) {
@@ -125,8 +119,6 @@ export function PaperEditorPage() {
   const [unpublishConfirm, setUnpublishConfirm] = useState(false);
   const [bankSrc, setBankSrc] = useState<string | null>(null);
   const [bankType, setBankType] = useState("全部");
-  const [bankPoint, setBankPoint] = useState("全部");
-  const [bankDiff, setBankDiff] = useState("全部");
   const [bankKw, setBankKw] = useState("");
   const [bankPick, setBankPick] = useState<Record<string, boolean>>({});
   const stemRef = useRef<HTMLDivElement>(null);
@@ -161,7 +153,6 @@ export function PaperEditorPage() {
   useEffect(() => {
     setBankSrc(null);
     setBankType("全部");
-    setBankPoint("全部");
     setBankPick({});
   }, [p?.id]);
 
@@ -176,15 +167,12 @@ export function PaperEditorPage() {
   const pool =
     data && p && theoryOn ? paperBankPool(data, p, bankFilter).filter((item) => !isSopScoreItem(item)) : [];
   const bankOpts = data && p ? banksForPaperKind(data, p.kind) : [];
-  const onPaperBank = new Set(qs.map((x) => x.bankQid || x.id));
+  const onPaperBank = p ? paperBankIdsAlreadyUsed(p, true) : new Set<string>();
   const bankList = pool.filter((item) => {
     if (onPaperBank.has(item.id)) return false;
     if (bankType !== "全部" && item.type !== bankType) return false;
-    if (bankPoint !== "全部" && item.point !== bankPoint) return false;
-    if (theoryOn && bankDiff !== "全部" && !isSopScoreItem(item) && (item.difficulty || "中") !== bankDiff) return false;
-    return hitKw(bankKw, [item.q, item.point, item.type]);
+    return hitKw(bankKw, [item.q, item.type]);
   });
-  const inUse = Boolean(data && p && paperInUse(data, p));
   const canUnpublish = Boolean(data && p && canUnpublishPaper(data, p));
 
   function patchPaper(fn: (row: Paper) => void) {
@@ -206,14 +194,13 @@ export function PaperEditorPage() {
   if (!data) return null;
   if (!p) {
     return (
-      <AppChrome opts={{ crumb: ["考试管理", "试卷"] }}>
+      <AppChrome opts={{ crumb: ["试卷管理", "试卷"] }}>
         <p>未找到试卷。</p>
       </AppChrome>
     );
   }
 
   const typeOpts = ["全部", ...uniqVals(pool, "type")];
-  const pointOpts = ["全部", ...uniqVals(pool, "point")];
 
   function doPublish() {
     if (!data || !p) return;
@@ -226,7 +213,7 @@ export function PaperEditorPage() {
       const row = d.papers.find((x) => x.id === p.id);
       if (row) {
         freezePaper(d, row);
-        pushAudit(d, "考试管理", "发布试卷", row.title);
+        pushAudit(d, "试卷管理", "发布试卷", row.title);
       }
     });
   }
@@ -236,7 +223,7 @@ export function PaperEditorPage() {
     const copy = clonePaperRecord(data, p);
     commit((d) => {
       d.papers.push(copy);
-      pushAudit(d, "考试管理", "复制试卷", copy.title);
+      pushAudit(d, "试卷管理", "复制试卷", copy.title);
     });
     void navigate({ to: "/teach/papers/$id", params: { id: copy.id } });
   }
@@ -246,7 +233,7 @@ export function PaperEditorPage() {
   if (sopOnly) {
     const publishBlock = issues.length ? issues.join("；") : "";
     return (
-      <AppChrome opts={{ crumb: ["考试管理", "试卷", p.title], hideHead: true }}>
+      <AppChrome opts={{ crumb: ["试卷管理", "试卷", p.title], hideHead: true, noSide: true }}>
         <div className="page-head">
           <div>
             <h2 className="course-focus-title">{p.title}</h2>
@@ -258,11 +245,11 @@ export function PaperEditorPage() {
             <button type="button" className="btn btn-sm" onClick={() => setSettingsOpen(true)}>
               设置
             </button>
-            {p.status === "已发布" ? null : (
+            {p.status === "草稿" ? (
               <button type="button" className="btn btn-sm btn-primary" onClick={doPublish}>
                 发布
               </button>
-            )}
+            ) : null}
             {canUnpublish ? (
               <button type="button" className="btn btn-sm" onClick={() => setUnpublishConfirm(true)}>
                 撤回
@@ -306,7 +293,7 @@ export function PaperEditorPage() {
                 const row = d.papers.find((x) => x.id === p.id);
                 if (row) {
                   unpublishPaper(row);
-                  pushAudit(d, "考试管理", "撤回试卷", row.title);
+                  pushAudit(d, "试卷管理", "撤回试卷", row.title);
                 }
               });
               return true;
@@ -321,13 +308,12 @@ export function PaperEditorPage() {
   }
 
   return (
-    <AppChrome opts={{ crumb: ["考试管理", "试卷", p.title], hideHead: true }}>
+    <AppChrome opts={{ crumb: ["试卷管理", "试卷", p.title], hideHead: true, noSide: true }}>
       <div className={`paper-ed${bankOpen ? "" : " is-bank-off"}`}>
         <div className="paper-ed-bar">
           <div className="paper-ed-bar-title">
             <h2>{p.title}</h2>
             <StatusTag label={p.status} />
-            {inUse ? <StatusTag label="已锁定" /> : null}
           </div>
           <div className="paper-ed-bar-act">
             <Link className="btn btn-sm" to={`/teach/papers/${p.id}/preview`}>
@@ -336,11 +322,11 @@ export function PaperEditorPage() {
             <button type="button" className="btn btn-sm" onClick={() => setSettingsOpen(true)}>
               设置
             </button>
-            {p.status === "已发布" ? null : (
+            {p.status === "草稿" ? (
               <button type="button" className="btn btn-sm btn-primary" onClick={doPublish}>
                 发布
               </button>
-            )}
+            ) : null}
             {canUnpublish ? (
               <button type="button" className="btn btn-sm" onClick={() => setUnpublishConfirm(true)}>
                 撤回
@@ -355,8 +341,10 @@ export function PaperEditorPage() {
           </div>
         </div>
         {locked ? (
-          <div className={`paper-ed-alert${inUse ? " is-lock" : ""}`}>
-            {inUse ? "已有考试或作答记录，不可改原卷。请复制为新试卷。" : "已发布。修改请先撤回为草稿。"}
+          <div className={`paper-ed-alert${p.status === "已锁定" ? " is-lock" : ""}`}>
+            {p.status === "已锁定"
+              ? "已有考试或作答记录，不可改原卷。请复制为新试卷。"
+              : "已发布。修改请先撤回为草稿。"}
           </div>
         ) : issues.length ? (
           <div className="paper-ed-alert">{issues.join("；")}</div>
@@ -377,15 +365,19 @@ export function PaperEditorPage() {
               )}
             </div>
             <div className="paper-tree-list">
-              {!qs.length ? <p className="paper-tree-empty">还没有题目</p> : null}
+              {!theoryOn && !qs.length ? <p className="paper-tree-empty">还没有题目</p> : null}
               {(p.sections || []).map((sec, si) => {
                 const secQids = sec.qids.filter((qidItem) => qs.some((x) => x.id === qidItem));
-                if (!secQids.length) return null;
+                if (!theoryOn && !secQids.length) return null;
                 return (
-                <div className="paper-tree-sec" key={sec.id} data-sec={sec.id}>
+                <div
+                  className={`paper-tree-sec${secQids.length ? "" : " is-empty"}`}
+                  key={sec.id}
+                  data-sec={sec.id}
+                >
                   <div
                     className="paper-tree-sec-h"
-                    draggable={!locked}
+                    draggable={!locked && !theoryOn}
                     onDragStart={(ev) => {
                       ev.dataTransfer.setData("text/plain", `s:${sec.id}`);
                     }}
@@ -549,10 +541,14 @@ export function PaperEditorPage() {
                           <div
                             key={i}
                             className={`paper-opt${on ? " is-key" : ""}`}
-                            draggable={!locked}
-                            onDragStart={(ev) => ev.dataTransfer.setData("text/plain", `o:${i}`)}
+                            draggable={!locked && q.type !== "判断"}
+                            onDragStart={(ev) => {
+                              if (q.type === "判断") return;
+                              ev.dataTransfer.setData("text/plain", `o:${i}`);
+                            }}
                             onDragOver={(ev) => ev.preventDefault()}
                             onDrop={(ev) => {
+                              if (q.type === "判断") return;
                               ev.preventDefault();
                               const raw = ev.dataTransfer.getData("text/plain");
                               if (!raw.startsWith("o:")) return;
@@ -590,8 +586,14 @@ export function PaperEditorPage() {
                             >
                               {optionLetter(i)}
                             </button>
-                            {locked ? (
-                              <span className="paper-opt-text">{text}</span>
+                            {locked || q.type === "判断" ? (
+                              <input
+                                className="field"
+                                disabled={q.type === "判断"}
+                                readOnly={q.type !== "判断"}
+                                tabIndex={-1}
+                                value={q.type === "判断" ? JUDGE_OPTIONS[i] ?? text : text}
+                              />
                             ) : (
                               <input
                                 className="field"
@@ -624,6 +626,22 @@ export function PaperEditorPage() {
                         添加选项
                       </button>
                     )}
+                    <label className="field-lab" style={{ marginTop: 12 }}>
+                      解析
+                      <textarea
+                        className="field paper-area"
+                        readOnly={locked}
+                        rows={3}
+                        placeholder="提交后向学员展示"
+                        value={q.explain || ""}
+                        onChange={(ev) =>
+                          patchPaper((row) => {
+                            const cur = paperQById(row, q.id);
+                            if (cur) cur.explain = ev.target.value;
+                          })
+                        }
+                      />
+                    </label>
                   </>
                 ) : null}
                 {isSubjectiveQ(q) ? (
@@ -738,6 +756,23 @@ export function PaperEditorPage() {
             </div>
             {bankFiltersOpen ? (
             <div className="paper-bank-filters">
+              <label className="paper-bank-filter">
+                <span>题型</span>
+                <select className="field" value={bankType} onChange={(e) => setBankType(e.target.value)}>
+                  {typeOpts.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="paper-bank-filter">
+                <span>名称</span>
+                <input
+                  className="field"
+                  placeholder="题干"
+                  value={bankKw}
+                  onChange={(e) => setBankKw(e.target.value)}
+                />
+              </label>
               {theoryOn ? (
                 <label className="paper-bank-filter">
                   <span>题库</span>
@@ -747,7 +782,6 @@ export function PaperEditorPage() {
                     onChange={(e) => {
                       setBankSrc(e.target.value);
                       setBankType("全部");
-                      setBankPoint("全部");
                       setBankPick({});
                     }}
                   >
@@ -760,41 +794,6 @@ export function PaperEditorPage() {
                   </select>
                 </label>
               ) : null}
-              <label className="paper-bank-filter">
-                <span>题型</span>
-                <select className="field" value={bankType} onChange={(e) => setBankType(e.target.value)}>
-                  {typeOpts.map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="paper-bank-filter">
-                <span>知识点</span>
-                <select className="field" value={bankPoint} onChange={(e) => setBankPoint(e.target.value)}>
-                  {pointOpts.map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-              </label>
-              {theoryOn ? (
-                <label className="paper-bank-filter">
-                  <span>难度</span>
-                  <select className="field" value={bankDiff} onChange={(e) => setBankDiff(e.target.value)}>
-                    {["全部", "易", "中", "难"].map((t) => (
-                      <option key={t}>{t}</option>
-                    ))}
-                  </select>
-                </label>
-              ) : null}
-              <label className="paper-bank-filter">
-                <span>名称</span>
-                <input
-                  className="field"
-                  placeholder="题干 / 知识点"
-                  value={bankKw}
-                  onChange={(e) => setBankKw(e.target.value)}
-                />
-              </label>
             </div>
             ) : null}
             <div className="paper-bank-list">
@@ -808,12 +807,9 @@ export function PaperEditorPage() {
                       checked={Boolean(bankPick[item.id])}
                       onChange={(ev) => setBankPick((prev) => ({ ...prev, [item.id]: ev.target.checked }))}
                     />
-                    <span>
+                    <span className="paper-bank-item-body">
+                      <span className="paper-bank-item-type">{item.type}</span>
                       <b>{item.q}</b>
-                      <i>
-                        {item.type} · {item.point || ""}
-                        {item.difficulty ? ` · ${item.difficulty}` : ""}
-                      </i>
                     </span>
                   </label>
                 ))
@@ -833,7 +829,7 @@ export function PaperEditorPage() {
                       .filter((x): x is Question => Boolean(x));
                     if (!items.length) return;
                     patchPaper((row) => {
-                      const next = paperInsertQuestions(row, items, undefined, qid);
+                      const next = paperInsertQuestions(row, items);
                       if (next) setQid(next);
                     });
                     setBankPick({});
@@ -914,7 +910,7 @@ export function PaperEditorPage() {
               const row = d.papers.find((x) => x.id === p.id);
               if (row) {
                 unpublishPaper(row);
-                pushAudit(d, "考试管理", "撤回试卷", row.title);
+                pushAudit(d, "试卷管理", "撤回试卷", row.title);
               }
             });
             return true;
@@ -931,7 +927,6 @@ function PaperSettingsModal({ id, onClose }: { id: string; onClose: () => void }
   const { data, commit } = useTrainingData();
   const p = data ? paperById(data, id) : undefined;
   const postOptions = data ? data.dicts.find((d) => d.id === "d-post")?.items || [...POST_OPTS] : [...POST_OPTS];
-  const banks = data && p ? banksForPaperKind(data, p.kind) : [];
 
   useEffect(() => {
     if (!data || !p) return;
@@ -1046,24 +1041,6 @@ function PaperSettingsModal({ id, onClose }: { id: string; onClose: () => void }
           ) : null}
         </>
       ) : null}
-      {isTheoryPaperKind(p.kind) ? (
-        <label className="field-lab">
-          默认题库
-          <select
-            className="field"
-            disabled={locked}
-            value={p.bankId || ""}
-            onChange={(e) => commit((d) => withPaper(d, id, (row) => { row.bankId = e.target.value; }))}
-          >
-            <option value="">不指定</option>
-            {banks.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.title}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : null}
       <p className="pane-label">岗位</p>
       <div className="people-checks">
         {postOptions.map((name) => (
@@ -1078,9 +1055,6 @@ function PaperSettingsModal({ id, onClose }: { id: string; onClose: () => void }
           </label>
         ))}
       </div>
-      <p className="muted" style={{ marginTop: 12 }}>
-        理论课程仅作标签。含实训须指定实训课程作为考试内容。不及格是否重学、重学哪门由方案前置课程决定。
-      </p>
     </Modal>
   );
 }
@@ -1093,14 +1067,14 @@ export function PaperSettingsPage() {
 
   if (!data || !p) {
     return (
-      <AppChrome opts={{ crumb: ["考试管理", "试卷"] }}>
+      <AppChrome opts={{ crumb: ["试卷管理", "试卷"] }}>
         <p>未找到试卷。</p>
       </AppChrome>
     );
   }
 
   return (
-    <AppChrome opts={{ crumb: ["考试管理", "试卷", p.title], hideHead: true }}>
+    <AppChrome opts={{ crumb: ["试卷管理", "试卷", p.title], hideHead: true, noSide: true }}>
       <PaperSettingsModal id={id} onClose={() => void navigate({ to: "/teach/papers/$id", params: { id } })} />
     </AppChrome>
   );
@@ -1109,11 +1083,12 @@ export function PaperSettingsPage() {
 export function PaperPreviewPage() {
   const { id } = useParams({ strict: false }) as { id: string };
   const { data } = useTrainingData();
+  const [withAnswers, setWithAnswers] = useState(false);
   const p = data ? paperById(data, id) : undefined;
 
   if (!data || !p) {
     return (
-      <AppChrome opts={{ crumb: ["考试管理", "试卷"] }}>
+      <AppChrome opts={{ crumb: ["试卷管理", "试卷"] }}>
         <p>未找到试卷。</p>
       </AppChrome>
     );
@@ -1121,62 +1096,61 @@ export function PaperPreviewPage() {
   if (p.sections && !p.questions?.length) ensurePaperEdit(data, p);
   const sopOnlyPreview = isSopOnlyKind(p.kind);
   const qs = sopOnlyPreview ? [] : paperTheoryQuestions(p);
+  const theoryPaper = isTheoryPaperKind(p.kind);
+  const sections = theoryExamSections(qs, theoryPaper ? p.sections : null, theoryPaper);
+  const mode = withAnswers ? "preview-key" : "preview";
 
   return (
-    <AppChrome opts={{ crumb: ["考试管理", "试卷管理", p.title, "预览"], back: `/teach/papers/${id}` }}>
-      <div className="course-focus">
-        <div className="page-head">
-          <div>
+    <AppChrome opts={{ crumb: ["试卷管理", "试卷管理", p.title, "预览"], back: `/teach/papers/${id}`, hideHead: true, noSide: true }}>
+      <div className={`course-focus theory-exam-focus${withAnswers ? "" : " is-learner"}`}>
+        {sopOnlyPreview ? (
+          <div className="page-head">
             <h2 className="course-focus-title">{p.title}</h2>
-            <p className="muted">
-              {p.kind} · {sopOnlyPreview ? "实训考" : `${qs.length} 题`} · {p.minutes} 分钟 · 及格 {p.pass}
-            </p>
-            {p.simCourseId ? (
-              <p className="muted">
-                实训内容见{" "}
-                <Link className="btn-link" to={`/teach/courses/${p.simCourseId}`}>
-                  {p.simCourse || p.simCourseId}
-                </Link>
-              </p>
-            ) : null}
+            <p className="muted">实训考 · 题目见实训课程评分点</p>
           </div>
-        </div>
-        {qs.length
-          ? qs.map((q, i) => (
-              <div key={q.id} className="exam-q">
-                <h3>
-                  {i + 1}. <span dangerouslySetInnerHTML={{ __html: stemHtmlOf(q) }} />{" "}
-                  <span className="muted num">{Number(q.score) || 0} 分</span>
-                </h3>
-                {isSubjectiveQ(q) ? (
+        ) : (
+          <TheoryExamShell
+            title={p.title}
+            sections={sections}
+            meta={
+              <>
+                {p.kind} · {qs.length} 题 · {p.minutes} 分钟 · 及格 {p.pass}
+                {p.simCourseId ? (
                   <>
-                    <textarea className="field paper-area" readOnly placeholder="作答区" />
-                    {q.allowAttach ? <p className="muted">可上传附件</p> : null}
-                    {q.refAnswer ? <p className="muted">参考答案：{q.refAnswer}</p> : null}
-                    {q.rubric ? <p className="muted">评分标准：{q.rubric}</p> : null}
+                    {" · 实训 "}
+                    <Link className="btn-link" to={`/teach/courses/${p.simCourseId}`}>
+                      {p.simCourse || p.simCourseId}
+                    </Link>
                   </>
-                ) : isSopScoreItem(q) ? (
-                  <p className="muted">
-                    {q.type} · {q.point || ""}
-                    {q.rubric ? ` · ${q.rubric}` : ""}
-                  </p>
-                ) : (
-                  <>
-                    {(q.options || []).map((o, j) => {
-                      const keys = q.type === "多选" ? (Array.isArray(q.a) ? q.a : []) : [Number(q.a)];
-                      const on = keys.indexOf(j) >= 0;
-                      return (
-                        <label key={j} className={on ? "paper-opt is-key" : ""} style={{ display: "block", marginBottom: 6 }}>
-                          <input type={q.type === "多选" ? "checkbox" : "radio"} disabled checked={on} /> {o}
-                        </label>
-                      );
-                    })}
-                    {paperAnswerLabel(q) ? <p className="muted">正确答案：{paperAnswerLabel(q)}</p> : null}
-                  </>
-                )}
+                ) : null}
+              </>
+            }
+            toolbar={
+              <div className="theory-exam-view-toggle" role="group" aria-label="预览视角">
+                <button
+                  type="button"
+                  className={`btn btn-ghost btn-sm${withAnswers ? "" : " is-on"}`}
+                  onClick={() => setWithAnswers(false)}
+                >
+                  学员视角
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-ghost btn-sm${withAnswers ? " is-on" : ""}`}
+                  onClick={() => setWithAnswers(true)}
+                >
+                  含答案
+                </button>
               </div>
-            ))
-          : <p>没有题目。</p>}
+            }
+          >
+            {qs.length ? (
+              <TheoryExamBody sections={sections} mode={mode} disabled />
+            ) : (
+              <p className="muted">没有题目。</p>
+            )}
+          </TheoryExamShell>
+        )}
       </div>
     </AppChrome>
   );

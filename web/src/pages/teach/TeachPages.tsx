@@ -1,8 +1,10 @@
 import { Navigate, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { AppLink as Link } from "@/components/common/AppLink";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AppChrome } from "@/components/chrome/AppChrome";
 import { FilterBar, FilterSearch, FilterSelect, emptyRow } from "@/components/common/FilterBar";
+import { SysPager } from "@/components/common/SysPager";
+import { useListPager } from "@/hooks/useListPager";
 import { Modal } from "@/components/common/Modal";
 import { StatusTag } from "@/components/common/StatusTag";
 import { POST_OPTS, TEACH_COURSE_CREATE_TYPES, TEACH_COURSE_NAV, TEACH_COURSE_STATUSES, TEACH_COURSE_TYPES } from "@/data/seed";
@@ -91,18 +93,22 @@ export function TeachCoursesPage() {
   const [draft, setDraft] = useState({ "f-type": "全部", "f-status": "全部", "f-post": "全部", "f-q": "" });
   const [applied, setApplied] = useState(draft);
   const [modal, setModal] = useState<ListModal | null>(null);
+  const list = useMemo(() => {
+    if (!data) return [];
+    return sortTeachCoursesCrusherFirst(
+      data.teachCourses.filter(
+        (c) =>
+          (hitAll(applied["f-type"]) || c.type === applied["f-type"]) &&
+          (hitAll(applied["f-status"]) || c.status === applied["f-status"]) &&
+          (hitAll(applied["f-post"]) || c.posts.indexOf(applied["f-post"]) >= 0) &&
+          hitKw(applied["f-q"], [c.title, c.posts]),
+      ),
+    );
+  }, [data, applied]);
+  const pager = useListPager(list, JSON.stringify(applied));
   if (!data) return null;
   const postOptions = data.dicts.find((d) => d.id === "d-post")?.items || [...POST_OPTS];
   const posts = uniq(data.teachCourses.flatMap((c) => c.posts.split(/[ /]+/).filter(Boolean)));
-  const list = sortTeachCoursesCrusherFirst(
-    data.teachCourses.filter(
-      (c) =>
-        (hitAll(applied["f-type"]) || c.type === applied["f-type"]) &&
-        (hitAll(applied["f-status"]) || c.status === applied["f-status"]) &&
-        (hitAll(applied["f-post"]) || c.posts.indexOf(applied["f-post"]) >= 0) &&
-        hitKw(applied["f-q"], [c.title, c.posts]),
-    ),
-  );
   const deleting = modal?.kind === "delete" ? data.teachCourses.find((c) => c.id === modal.id) : undefined;
 
   return (
@@ -157,7 +163,7 @@ export function TeachCoursesPage() {
           </thead>
           <tbody>
             {list.length
-              ? list.map((c) => {
+              ? pager.slice.map((c) => {
                   const refs = courseRefCount(data, c.id);
                   return (
                     <tr key={c.id}>
@@ -185,6 +191,7 @@ export function TeachCoursesPage() {
           </tbody>
         </table>
       </div>
+      <SysPager page={pager.page} totalPages={pager.totalPages} totalRows={pager.totalRows} onPage={pager.setPage} />
       {modal?.kind === "create" ? (
         <CreateCourseModal
           postOptions={postOptions}
@@ -389,6 +396,15 @@ export function TeachCoursePage() {
   const pack = teachPack(store, course);
   const navIds = TEACH_COURSE_NAV as Array<{ id: string; name: string }>;
   const view = navIds.some((n) => n.id === search.tab) ? search.tab! : "info";
+  if (search.tab === "record") {
+    void navigate({
+      to: "/teach/courses/$id",
+      params: { id },
+      search: courseSearchPreserve("chapters", "base"),
+      replace: true,
+    });
+    return null;
+  }
   if (view === "quiz" && search.qid) {
     return <Navigate to="/teach/courses/$id/quizzes/$qid" params={{ id, qid: search.qid }} />;
   }
@@ -2089,8 +2105,8 @@ export function CourseArchivesPage() {
                   <StatusTag label={c.status} />
                 </td>
                 <td className="col-act">
-                  <Link className="btn-link" to={`/teach/courses/${c.id}?tab=record`}>
-                    学情
+                  <Link className="btn-link" to={`/teach/courses/${c.id}?tab=chapters`}>
+                    详情
                   </Link>
                 </td>
               </tr>
@@ -2104,5 +2120,5 @@ export function CourseArchivesPage() {
 
 export function CourseArchivePage() {
   const { id } = useParams({ strict: false }) as { id: string };
-  return <Navigate to={"/teach/courses/$id" as const} params={{ id }} search={{ tab: "record" }} />;
+  return <Navigate to={"/teach/courses/$id" as const} params={{ id }} search={{ tab: "chapters" }} />;
 }

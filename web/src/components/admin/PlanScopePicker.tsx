@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { FilterSearch, FilterSelect, emptyRow } from "@/components/common/FilterBar";
 import { hitAll, hitKw, uniq } from "@/lib/clone";
-import { peopleOnPost } from "@/lib/training-plan";
+import { allPlantPeopleNames, peopleOnPost, peopleOnPosts } from "@/lib/training-plan";
 import type { TrainingData } from "@/types/training";
 
 function toggleName(list: string[], name: string) {
@@ -15,17 +15,23 @@ function sortNames(list: string[]) {
 export function PlanScopePicker({
   data,
   post,
+  posts,
   names,
   onNamesChange,
   compact,
+  scoped,
 }: {
   data: TrainingData;
-  post: string;
+  post?: string;
+  posts?: string[];
   names: string[];
   onNamesChange: (names: string[]) => void;
   compact?: boolean;
+  /** 为 true 时仅展示 posts 内人员，且不展示「全厂员工」 */
+  scoped?: boolean;
 }) {
-  const people = peopleOnPost(data, post);
+  const postList = posts?.length ? posts : post ? [post] : [];
+  const people = postList.length ? peopleOnPosts(data, postList) : scoped ? [] : peopleOnPost(data, post || "");
   const [draft, setDraft] = useState({ dept: "全部", group: "全部", kw: "" });
   const [applied, setApplied] = useState(draft);
   const deptOpts = uniq(people.map((p) => p.dept).filter(Boolean));
@@ -61,7 +67,12 @@ export function PlanScopePicker({
           已选 <b className="num">{names.length}</b> / <span className="num">{people.length}</span> 人
         </p>
         <div className="plan-scope-head-act">
-          <button type="button" className="btn-link" onClick={() => onNamesChange(people.map((p) => p.name))}>
+          {!scoped && !postList.length ? (
+            <button type="button" className="btn-link" onClick={() => onNamesChange(sortNames(allPlantPeopleNames(data)))}>
+              全厂员工
+            </button>
+          ) : null}
+          <button type="button" className="btn-link" onClick={() => onNamesChange(sortNames(people.map((p) => p.name)))}>
             全选
           </button>
           <button type="button" className="btn-link" onClick={() => onNamesChange([])}>

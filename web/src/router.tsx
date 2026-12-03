@@ -9,7 +9,7 @@ import {
 import { useEffect } from "react";
 import { ensureTrainingData, getTrainingData } from "@/data/runtime";
 import { USERS } from "@/data/seed";
-import { isStaffPath } from "@/lib/navigation";
+import { STAFF_HOME, isStaffPath } from "@/lib/navigation";
 import { isStaffRole } from "@/lib/domain";
 import type { User } from "@/types/training";
 import { AdminLoginPage, LearnerLoginPage } from "@/pages/login/LoginPage";
@@ -17,12 +17,18 @@ import { LearnPage } from "@/pages/learn/LearnPage";
 import { CoursePage } from "@/pages/course/CoursePage";
 import { SimPage } from "@/pages/sim/SimPage";
 import { ExamPage } from "@/pages/exam/ExamPage";
-import { ArchivePage } from "@/pages/archive/ArchivePage";
 import { BoardPage } from "@/pages/admin/BoardPage";
 import { PeoplePage, PersonDetailPage } from "@/pages/admin/PeoplePages";
 import { DeptsPage, GroupsPage, RolesPage } from "@/pages/admin/OrgPages";
 import { AuditPage, DictDetailPage, DictPage, ParamsPage } from "@/pages/admin/SystemPages";
-import { PlanCreatePage, PlanListPage, TemplateDetailPage, TemplateListPage } from "@/pages/admin/PlanPages";
+import {
+  PlanCreatePage,
+  PlanInstEditPage,
+  PlanListPage,
+  TemplateCreatePage,
+  TemplateDetailPage,
+  TemplateListPage,
+} from "@/pages/admin/PlanPages";
 import { PlanDetailPage } from "@/pages/admin/PlanDetailPage";
 import { CompEvalPage, CompModelPage } from "@/pages/admin/CompPages";
 import { BankDetailPage, BankPage } from "@/pages/teach/BankPages";
@@ -67,7 +73,7 @@ function requireAuth(pathname: string) {
   }
   if (pathname === LOGIN_ADMIN) {
     if (!isStaffRole(user.role)) throw redirect({ to: LOGIN_LEARNER });
-    throw redirect({ to: "/admin" });
+    throw redirect({ to: STAFF_HOME });
   }
   if (!isStaffRole(user.role) && isStaffPath(pathname)) {
     throw redirect({ to: "/learn" });
@@ -111,28 +117,43 @@ const indexRoute = createRoute({
   path: "/",
   beforeLoad: () => {
     const user = currentUser();
-    throw redirect({ to: user && isStaffRole(user.role) ? "/admin" : "/learn" });
+    throw redirect({ to: user && isStaffRole(user.role) ? STAFF_HOME : "/learn" });
   },
 });
 const learnRoute = createRoute({ getParentRoute: () => rootRoute, path: "/learn", validateSearch: anySearch, component: LearnPage });
 const courseRoute = createRoute({ getParentRoute: () => rootRoute, path: "/course/$id", validateSearch: anySearch, component: CoursePage });
 const simRoute = createRoute({ getParentRoute: () => rootRoute, path: "/sim/$id", validateSearch: anySearch, component: SimPage });
 const examRoute = createRoute({ getParentRoute: () => rootRoute, path: "/exam", validateSearch: anySearch, component: ExamPage });
-const archiveRoute = createRoute({ getParentRoute: () => rootRoute, path: "/archive", component: ArchivePage });
+const archiveRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/archive",
+  validateSearch: anySearch,
+  beforeLoad: ({ search }) => {
+    const { pane, inst, ...rest } = search as Record<string, string>;
+    throw redirect({
+      to: "/learn",
+      search: { tab: "archive", ...(pane ? { pane } : {}), ...(inst ? { inst } : {}), ...rest },
+    });
+  },
+});
 
 const adminRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin", component: BoardPage });
 const planListRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin/plan", validateSearch: anySearch, component: PlanListPage });
 const planNewRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin/plan/new", component: PlanCreatePage });
+const planEditRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin/plan/$id/edit", component: PlanInstEditPage });
 const planDetailRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin/plan/$id", validateSearch: anySearch, component: PlanDetailPage });
 const tplListRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin/templates", component: TemplateListPage });
-const tplNewRoute = createRoute({
+const tplNewRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin/templates/create", component: TemplateCreatePage });
+const tplDetailRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/admin/templates/new",
-  beforeLoad: () => {
-    throw redirect({ to: "/admin/templates" });
+  path: "/admin/templates/$id",
+  beforeLoad: ({ params }) => {
+    if (params.id === "new" || params.id === "create") {
+      throw redirect({ to: "/admin/templates/create" });
+    }
   },
+  component: TemplateDetailPage,
 });
-const tplDetailRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin/templates/$id", component: TemplateDetailPage });
 const compModelRoute = createRoute({ getParentRoute: () => rootRoute, path: "/admin/comp/model", validateSearch: anySearch, component: CompModelPage });
 const compPeopleRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -225,6 +246,7 @@ const routeTree = rootRoute.addChildren([
   adminRoute,
   planListRoute,
   planNewRoute,
+  planEditRoute,
   planDetailRoute,
   tplListRoute,
   tplNewRoute,

@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AppChrome } from "@/components/chrome/AppChrome";
 import { FilterBar, FilterSearch, FilterSelect, emptyRow } from "@/components/common/FilterBar";
+import { SysPager } from "@/components/common/SysPager";
+import { useListPager } from "@/hooks/useListPager";
 import { Modal } from "@/components/common/Modal";
 import { StatusTag } from "@/components/common/StatusTag";
 import { ROLE_MENUS, ROLE_PORTALS } from "@/data/seed";
@@ -14,8 +16,12 @@ export function DeptsPage() {
   const [draft, setDraft] = useState({ "f-status": "全部", "f-q": "" });
   const [applied, setApplied] = useState(draft);
   const [edit, setEdit] = useState<OrgDept | null | "new">(null);
+  const list = useMemo(
+    () => (data ? data.depts.filter((d) => (hitAll(applied["f-status"]) || d.status === applied["f-status"]) && hitKw(applied["f-q"], [d.name, d.code, d.lead])) : []),
+    [data, applied],
+  );
+  const pager = useListPager(list, JSON.stringify(applied));
   if (!data) return null;
-  const list = data.depts.filter((d) => (hitAll(applied["f-status"]) || d.status === applied["f-status"]) && hitKw(applied["f-q"], [d.name, d.code, d.lead]));
   return (
     <AppChrome opts={{ crumb: ["系统管理", "部门"] }}>
       <FilterBar
@@ -48,7 +54,7 @@ export function DeptsPage() {
           </thead>
           <tbody>
             {list.length
-              ? list.map((d) => (
+              ? pager.slice.map((d) => (
                   <tr key={d.id}>
                     <td>{d.name}</td>
                     <td className="num">{d.code || "—"}</td>
@@ -68,6 +74,7 @@ export function DeptsPage() {
           </tbody>
         </table>
       </div>
+      <SysPager page={pager.page} totalPages={pager.totalPages} totalRows={pager.totalRows} onPage={pager.setPage} />
       {edit ? (
         <Modal
           title={edit === "new" ? "新建部门" : "编辑部门"}
@@ -120,13 +127,20 @@ export function GroupsPage() {
   const [draft, setDraft] = useState({ "f-post": "全部", "f-status": "全部", "f-q": "" });
   const [applied, setApplied] = useState(draft);
   const [edit, setEdit] = useState<OrgGroup | null | "new">(null);
-  if (!data) return null;
-  const list = data.groups.filter(
-    (g) =>
-      (hitAll(applied["f-post"]) || g.post === applied["f-post"]) &&
-      (hitAll(applied["f-status"]) || g.status === applied["f-status"]) &&
-      hitKw(applied["f-q"], [g.name, ...(g.names || [])]),
+  const list = useMemo(
+    () =>
+      data
+        ? data.groups.filter(
+            (g) =>
+              (hitAll(applied["f-post"]) || g.post === applied["f-post"]) &&
+              (hitAll(applied["f-status"]) || g.status === applied["f-status"]) &&
+              hitKw(applied["f-q"], [g.name, ...(g.names || [])]),
+          )
+        : [],
+    [data, applied],
   );
+  const pager = useListPager(list, JSON.stringify(applied));
+  if (!data) return null;
   return (
     <AppChrome opts={{ crumb: ["系统管理", "班组"] }}>
       <FilterBar
@@ -160,7 +174,7 @@ export function GroupsPage() {
           </thead>
           <tbody>
             {list.length
-              ? list.map((g) => (
+              ? pager.slice.map((g) => (
                   <tr key={g.id}>
                     <td>{g.name}</td>
                     <td>{g.post || "—"}</td>
@@ -180,6 +194,7 @@ export function GroupsPage() {
           </tbody>
         </table>
       </div>
+      <SysPager page={pager.page} totalPages={pager.totalPages} totalRows={pager.totalRows} onPage={pager.setPage} />
       {edit ? (
         <Modal
           title={edit === "new" ? "新建班组" : "编辑班组"}
@@ -238,8 +253,19 @@ export function RolesPage() {
   const [applied, setApplied] = useState(draft);
   const [edit, setEdit] = useState<SysRole | null | "new">(null);
   const [portal, setPortal] = useState("学生端");
+  const list = useMemo(
+    () =>
+      data
+        ? data.roles.filter(
+            (r) =>
+              (hitAll(applied["f-portal"]) || r.portal === applied["f-portal"]) &&
+              (hitAll(applied["f-status"]) || r.status === applied["f-status"]),
+          )
+        : [],
+    [data, applied],
+  );
+  const pager = useListPager(list, JSON.stringify(applied));
   if (!data) return null;
-  const list = data.roles.filter((r) => (hitAll(applied["f-portal"]) || r.portal === applied["f-portal"]) && (hitAll(applied["f-status"]) || r.status === applied["f-status"]));
   return (
     <AppChrome opts={{ crumb: ["系统管理", "角色权限"] }}>
       <FilterBar
@@ -279,7 +305,7 @@ export function RolesPage() {
           </thead>
           <tbody>
             {list.length
-              ? list.map((r) => (
+              ? pager.slice.map((r) => (
                   <tr key={r.id}>
                     <td>{r.name}</td>
                     <td>{r.portal}</td>
@@ -306,6 +332,7 @@ export function RolesPage() {
           </tbody>
         </table>
       </div>
+      <SysPager page={pager.page} totalPages={pager.totalPages} totalRows={pager.totalRows} onPage={pager.setPage} />
       {edit ? (
         <Modal
           title={edit === "new" ? "新建角色" : "编辑角色"}

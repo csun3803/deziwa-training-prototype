@@ -6,6 +6,7 @@ import { resetTrainingData } from "@/data/runtime";
 import { useTrainingData, useUser } from "@/hooks/useTrainingData";
 import { isStaffRole } from "@/lib/domain";
 import { STAFF_NAV, learnerRailTab, matchStaffNav, sidenavGroups } from "@/lib/navigation";
+import { learnerPlanOpenTodos } from "@/lib/learner-plan-access";
 
 export interface ChromeOpts {
   noSide?: boolean;
@@ -13,6 +14,8 @@ export interface ChromeOpts {
   back?: string;
   title?: string;
   crumb?: string[];
+  badge?: ReactNode;
+  actions?: ReactNode;
 }
 
 function searchRecord(search: unknown): Record<string, string> {
@@ -32,6 +35,21 @@ function searchRecord(search: unknown): Record<string, string> {
     if (k) out[decodeURIComponent(k)] = decodeURIComponent(v || "");
   });
   return out;
+}
+
+function FocusHead({ back, title, badge, actions }: { back: string; title?: string; badge?: ReactNode; actions?: ReactNode }) {
+  return (
+    <div className="focus-head">
+      <Link className="btn-back" to={back} aria-label="返回">
+        返回
+      </Link>
+      <div className="focus-head-main">
+        {title ? <strong className="focus-title">{title}</strong> : null}
+        {badge}
+      </div>
+      {actions ? <div className="focus-head-act">{actions}</div> : null}
+    </div>
+  );
 }
 
 function Crumb({ items }: { items: string[] }) {
@@ -88,6 +106,41 @@ function TopMeta() {
   );
 }
 
+function LearnerRailIcon({ id }: { id: string }) {
+  if (id === "todo") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          fill="currentColor"
+          d="M8.25 3.75A2.25 2.25 0 0 0 6 6v12a2.25 2.25 0 0 0 2.25 2.25h9A2.25 2.25 0 0 0 19.5 18V8.56a2.25 2.25 0 0 0-.66-1.59l-3.81-3.81A2.25 2.25 0 0 0 13.44 2.25H8.25zm0 1.5h4.69v3.75a.75.75 0 0 0 .75.75h3.75V18a.75.75 0 0 1-.75.75h-9a.75.75 0 0 1-.75-.75V6c0-.414.336-.75.75-.75zm1.72 8.53 1.94 1.94 3.84-3.84a.75.75 0 1 1 1.06 1.06l-4.37 4.37a.75.75 0 0 1-1.06 0l-2.47-2.47a.75.75 0 1 1 1.06-1.06z"
+        />
+      </svg>
+    );
+  }
+  if (id === "course") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" d="M6 3.75h11.25A2.25 2.25 0 0 1 19.5 6v14.25H7.5A1.5 1.5 0 0 0 6 21.75V5.25A1.5 1.5 0 0 1 7.5 3.75H6zm0 18h12.75V21H7.5a.75.75 0 0 1 0-1.5H18.75v-1.5H7.5A2.25 2.25 0 0 0 6 20.25z" />
+      </svg>
+    );
+  }
+  if (id === "archive") {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          fill="currentColor"
+          d="M5.25 3.75A2.25 2.25 0 0 0 3 6v13.5A2.25 2.25 0 0 0 5.25 21.75h13.5A2.25 2.25 0 0 0 21 19.5V8.25h-4.125A2.25 2.25 0 0 1 14.625 6V1.875H5.25zM15.75 1.875V6h4.125M7.5 10.5h9v1.5h-9v-1.5zm0 3.75h9v1.5h-9v-1.5zm0 3.75h6v1.5h-6v-1.5z"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="currentColor" d="M4.5 16.7 15.2 6l2.8 2.8L7.3 19.5H4.5v-2.8zm13.4-9.2 1.4-1.4c.4-.4.4-1 0-1.4L17.3 3.3c-.4-.4-1-.4-1.4 0l-1.4 1.4 2.8 2.8z" />
+    </svg>
+  );
+}
+
 function LearnerRail() {
   const user = useUser();
   const { data, commit } = useTrainingData();
@@ -95,28 +148,30 @@ function LearnerRail() {
   if (!user || !data) return null;
   const tab = learnerRailTab(location.pathname, searchRecord(location.search));
   const items = [
+    { id: "todo", name: "待办", to: "/learn?tab=todo" },
     { id: "course", name: "课程", to: "/learn" },
     { id: "exam", name: "考试", to: "/learn?tab=exam" },
+    { id: "archive", name: "档案", to: "/learn?tab=archive" },
   ];
+  const todoN = learnerPlanOpenTodos(data, user.name).length;
+  const workNo = data.people.find((p) => p.name === user.name)?.account || user.id;
   return (
     <>
-      <Link className="rail-user" to="/archive">
+      <div className="rail-user" aria-label={`${user.name}，工号 ${workNo}`}>
         <span className="rail-avatar">{user.name.slice(0, 1)}</span>
         <strong>{user.name}</strong>
-      </Link>
+        <em className="num">{workNo}</em>
+      </div>
       <nav className="rail-nav" aria-label="学员功能">
         {items.map((t) => (
           <Link key={t.id} className={`rail-link${tab === t.id ? " is-active" : ""}`} to={t.to}>
-            {t.id === "course" ? (
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="currentColor" d="M6 3.75h11.25A2.25 2.25 0 0 1 19.5 6v14.25H7.5A1.5 1.5 0 0 0 6 21.75V5.25A1.5 1.5 0 0 1 7.5 3.75H6zm0 18h12.75V21H7.5a.75.75 0 0 1 0-1.5H18.75v-1.5H7.5A2.25 2.25 0 0 0 6 20.25z" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="currentColor" d="M4.5 16.7 15.2 6l2.8 2.8L7.3 19.5H4.5v-2.8zm13.4-9.2 1.4-1.4c.4-.4.4-1 0-1.4L17.3 3.3c-.4-.4-1-.4-1.4 0l-1.4 1.4 2.8 2.8z" />
-              </svg>
-            )}
+            <LearnerRailIcon id={t.id} />
             <span>{t.name}</span>
+            {t.id === "todo" && todoN ? (
+              <span className="rail-badge num" aria-label={`${todoN} 条待办`}>
+                {todoN}
+              </span>
+            ) : null}
           </Link>
         ))}
       </nav>
@@ -146,6 +201,8 @@ export function AppChrome({ children, opts }: { children?: ReactNode; opts?: Chr
   const hideHead = opts?.hideHead;
   const back = opts?.back;
   const title = opts?.title;
+  const badge = opts?.badge;
+  const actions = opts?.actions;
   const noSideOpt = opts?.noSide;
   const crumb = opts?.crumb;
 
@@ -167,14 +224,7 @@ export function AppChrome({ children, opts }: { children?: ReactNode; opts?: Chr
             <LearnerRail />
           </aside>
           <div className="workspace">
-            {back ? (
-              <div className="focus-head">
-                <Link className="btn-back" to={back} aria-label="返回">
-                  返回
-                </Link>
-                {title ? <strong className="focus-title">{title}</strong> : null}
-              </div>
-            ) : null}
+            {back ? <FocusHead back={back} title={title} badge={badge} actions={actions} /> : null}
             {hideHead || back ? null : <div className="main-head">{crumb ? <Crumb items={crumb} /> : null}</div>}
             <main className="main" id="main">
               {children ?? <Outlet />}
@@ -236,14 +286,7 @@ export function AppChrome({ children, opts }: { children?: ReactNode; opts?: Chr
             )}
         </nav>
         <div className="workspace">
-          {back ? (
-            <div className="focus-head">
-              <Link className="btn-back" to={back} aria-label="返回">
-                返回
-              </Link>
-              {title ? <strong className="focus-title">{title}</strong> : null}
-            </div>
-          ) : null}
+          {back ? <FocusHead back={back} title={title} badge={badge} actions={actions} /> : null}
           {hideHead || back ? null : (
             <div className="main-head">
               {crumb ? <Crumb items={crumb} /> : matched ? <Crumb items={[matched.tab.name, matched.page.name]} /> : null}

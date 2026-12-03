@@ -17,8 +17,10 @@ from ue_s01_s10_clips import (
 
 HERE = Path(__file__).parent
 JSON_PATH = HERE / "sop-course-entity-s01-s10.json"
-XLSX_PATH = HERE / "旋回年度检修-S01-S10-课程脚本表.xlsx"
-MD_PATH = HERE / "旋回年度检修-S01-S10-课程脚本文稿.md"
+PHASE_QUIZ_PATH = HERE / "pxz-phase-quiz-seeds.json"
+S01_S10_DIR = HERE / "旋回年度检修-S01-S10-课程脚本"
+XLSX_PATH = S01_S10_DIR / "旋回年度检修-S01-S10-课程脚本表.xlsx"
+MD_PATH = S01_S10_DIR / "旋回年度检修-S01-S10-课程脚本文稿.md"
 
 # 人读 md/xlsx 不写出具体机位（由 UE 填）；JSON 仍保留 cameraId 供 Web
 DOCS_CAMERA_BLANK = True
@@ -465,7 +467,61 @@ def step_info_rows(step: dict) -> list[list]:
     return rows
 
 
-def collect_rows(data: dict) -> dict:
+def load_phase_quiz_seeds() -> dict:
+    if not PHASE_QUIZ_PATH.is_file():
+        return {"quizzes": []}
+    return json.loads(PHASE_QUIZ_PATH.read_text(encoding="utf-8"))
+
+
+def phase_quiz_map(seeds: dict) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for quiz in seeds.get("quizzes") or []:
+        pid = quiz.get("phaseId")
+        if pid:
+            out[pid] = quiz
+    return out
+
+
+def build_phase_quiz_rows(seeds: dict) -> list[list]:
+    rows: list[list] = []
+    for quiz in seeds.get("quizzes") or []:
+        for item in quiz.get("questions") or []:
+            opts = item.get("options") or []
+            ans = int(item.get("a", 0))
+            rows.append(
+                [
+                    quiz.get("id"),
+                    quiz.get("phaseId"),
+                    quiz.get("title"),
+                    item.get("id"),
+                    item.get("q"),
+                    opts[0] if len(opts) > 0 else "",
+                    opts[1] if len(opts) > 1 else "",
+                    opts[2] if len(opts) > 2 else "",
+                    opts[3] if len(opts) > 3 else "",
+                    chr(65 + ans) if 0 <= ans < 26 else ans,
+                    item.get("explain") or "",
+                ]
+            )
+    return rows
+
+
+def write_phase_quiz_md(quiz: dict) -> list[str]:
+    lines: list[str] = ["", f"### {quiz.get('title') or quiz.get('id')}", ""]
+    for item in quiz.get("questions") or []:
+        qid = item.get("id") or ""
+        lines.append(f"**{qid}**  {item.get('q') or ''}")
+        ans = int(item.get("a", 0))
+        for i, text in enumerate(item.get("options") or []):
+            mark = "　**正确**" if i == ans else ""
+            lines.append(f"- {chr(65 + i)} {text}{mark}")
+        if item.get("explain"):
+            lines.append(f"- 解析：{item.get('explain')}")
+        lines.append("")
+    return lines
+
+
+def collect_rows(data: dict, phase_seeds: dict | None = None) -> dict:
     course = data["course"]
     phases = data["phases"]
     catalog = catalog_labels(course)
@@ -601,6 +657,8 @@ def collect_rows(data: dict) -> dict:
                         ]
                     )
 
+    phase_quiz_rows = build_phase_quiz_rows(phase_seeds or {})
+
     return {
         "course": course,
         "phases": phases,
@@ -612,6 +670,8 @@ def collect_rows(data: dict) -> dict:
         "ue_anim_rows": ue_anim_rows,
         "target_rows": target_rows,
         "quiz_rows": quiz_rows,
+        "phase_quiz_rows": phase_quiz_rows,
+        "phase_quiz_map": phase_quiz_map(phase_seeds or {}),
     }
 
 
@@ -731,6 +791,25 @@ def write_xlsx(pack: dict) -> None:
         ],
         pack["quiz_rows"],
     )
+    if pack.get("phase_quiz_rows"):
+        write_sheet(
+            wb,
+            "09-阶段随堂测",
+            [
+                "卷编号",
+                "阶段",
+                "卷名",
+                "题编号",
+                "题干",
+                "A",
+                "B",
+                "C",
+                "D",
+                "正确答案",
+                "解析",
+            ],
+            pack["phase_quiz_rows"],
+        )
 
     map_rows = [[cn, en, desc, scope] for cn, en, desc, scope in FIELD_MAP]
     map_rows.append(["", "", "", ""])
@@ -860,8 +939,12 @@ def write_md(pack: dict) -> None:
             f"## {phase['id']} {phase['title']}",
             "",
             f"阶段随堂测：{qtxt}",
-            "",
         ]
+        phase_quiz = (pack.get("phase_quiz_map") or {}).get(phase["id"])
+        if phase_quiz:
+            lines += write_phase_quiz_md(phase_quiz)
+        else:
+            lines.append("")
         for step in phase.get("steps") or []:
             lines += [
                 f"### {step['id']} {step['title']}",
@@ -950,6 +1033,7 @@ def write_md(pack: dict) -> None:
 
 
 def main() -> None:
+    S01_S10_DIR.mkdir(parents=True, exist_ok=True)
     data = json.loads(JSON_PATH.read_text(encoding="utf-8"))
     if ensure_ue_animation_fields(data):
         JSON_PATH.write_text(
@@ -957,7 +1041,8 @@ def main() -> None:
             encoding="utf-8",
         )
         print("Updated", JSON_PATH, "(UE animation fields)")
-    pack = collect_rows(data)
+    phase_seeds = load_phase_quiz_seeds()
+    pack = collect_rows(data, phase_seeds)
     write_xlsx(pack)
     write_md(pack)
     print("Wrote", MD_PATH)

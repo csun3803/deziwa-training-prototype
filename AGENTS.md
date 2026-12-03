@@ -47,6 +47,6 @@ cd d:\My\dsy\dzw-px
 python docs\validate_all.py
 ```
 
-或分别：`validate_op_how.py`（how）、`validate_pack_entity.py`（targets / 机位 / 工具字段）。改 JSON 后同步人读文档：`python docs\build_sop_docs.py`。
+或分别：`validate_op_how.py`（how）、`validate_pack_entity.py`（targets / 机位 / 工具字段）。改 JSON 后同步人读文档：`python docs\build_sop_docs.py`（产出在 `docs/旋回年度检修-S01-S10-课程脚本/`，见 `docs/entity-sync.md`）。
 
 前者核对 `how` 与 OP 数量；后者核对 `targets` / `distractors` / `requireToolId` / `cameraId`（步骤与 OP）。运行时欠项见 `docs/runtime-config-gap.md`。

@@ -311,7 +311,6 @@ export interface TeachQuizQuestion {
   id?: string;
   q: string;
   type: string;
-  point: string;
   options?: string[];
   a?: number | number[];
   bankQid?: string;
@@ -343,13 +342,15 @@ export interface Question {
   bankQid?: string;
   q: string;
   type: string;
+  /** 实训评分题：关联步骤名（非理论「知识点」） */
   point?: string;
   courseId?: string;
   course?: string;
   options?: string[];
   a?: number | number[] | string;
   score?: number;
-  difficulty?: string;
+  /** 客观题作答后向学员展示的解析 */
+  explain?: string;
   refAnswer?: string;
   rubric?: string;
   allowAttach?: boolean;
@@ -421,7 +422,10 @@ export interface ExamRow {
   ueScore?: number;
   deduct?: string[];
   log?: string[];
+  errorLog?: SimOpErrorRecord[];
   ans?: Record<string, unknown>;
+  /** 简答人工给分（题 id → 得分） */
+  subjGrades?: Record<string, number>;
 }
 
 export interface ExamSession {
@@ -494,11 +498,11 @@ export interface CompModel {
 export interface PlanTpl {
   id: string;
   title: string;
+  /** 展示用：多岗位以「、」连接 */
   post: string;
+  /** 适用岗位（多选） */
+  posts?: string[];
   kind: string;
-  modelId: string;
-  modelVer: string;
-  ver: string;
   status: string;
   desc: string;
   dueMode: string;
@@ -515,12 +519,11 @@ export interface TplTask {
   objectId: string;
   itemId: string;
   countEval: boolean;
-  locked: boolean;
   order: number;
   preId: string;
   makeup?: boolean;
   makeupN?: number;
-  /** 方案内试卷：未及格是否须完成前置课程链补学后再补考 */
+  /** 试卷任务：未及格是否须完成前置课程链补学后再补考 */
   retrainOnFail?: boolean;
 }
 
@@ -548,6 +551,8 @@ export interface PlanInstance {
   tplId: string;
   batch: string;
   post: string;
+  /** 本班适用岗位（来自方案，用于发布范围） */
+  posts?: string[];
   peopleNames: string[];
   groups: string[];
   start: string;
@@ -557,9 +562,13 @@ export interface PlanInstance {
   evidenceMode?: EvidenceMode;
   /** 本班次是否按复训办 */
   retrain?: boolean;
+  /** 本班临期提醒提前天数；未设则沿用关联方案 */
+  remindDays?: number[];
+  /** 截止后是否继续逾期提醒；未设则沿用关联方案 */
+  overdueRemind?: boolean;
   allowWaive?: boolean;
   examRules?: PlanExamRule[];
-  snapshot?: { modelId: string; modelVer: string; tplVer: string; courseVers?: Record<string, string> };
+  snapshot?: { modelId: string; modelVer: string; courseVers?: Record<string, string> };
   closedReason?: string;
   kind?: string;
   cycle?: string;

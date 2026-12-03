@@ -38,6 +38,7 @@ jobs:
         working-directory: web
         env:
           APP_BASE: /${{ github.event.repository.name }}/
+          VITE_ENABLE_STEP_JUMP: "true"
         run: |
           npm exec vite build
           cp dist/index.html dist/404.html

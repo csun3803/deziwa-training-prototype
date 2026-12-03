@@ -64,8 +64,8 @@ export function matchPostModelItem(data: TrainingData, post: string | undefined,
   return matchModelItem(data, publishedModelForPost(data, post)?.id, type, objectId);
 }
 
-export function tplBindsModel(tpl?: PlanTpl | null) {
-  return Boolean(tpl?.modelId);
+export function tplBindsModel(_tpl?: PlanTpl | null) {
+  return false;
 }
 
 function betterStamp(a: string, b: string) {

@@ -1,8 +1,10 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { AppLink as Link } from "@/components/common/AppLink";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppChrome } from "@/components/chrome/AppChrome";
 import { FilterBar, FilterSearch, FilterSelect, emptyRow } from "@/components/common/FilterBar";
+import { SysPager } from "@/components/common/SysPager";
+import { useListPager } from "@/hooks/useListPager";
 import { Modal } from "@/components/common/Modal";
 import { StatusTag } from "@/components/common/StatusTag";
 import { POST_OPTS } from "@/data/seed";
@@ -10,6 +12,7 @@ import { useTrainingData } from "@/hooks/useTrainingData";
 import { hitAll, hitKw, todayYmd, uid } from "@/lib/clone";
 import { POST_STATUS_OPTS, computePersonEval } from "@/lib/competency";
 import { deptNames, itemDisplayName, itemObjectId, paperById, postNames, pushAudit } from "@/lib/domain";
+import { publishedPapers } from "@/lib/training-plan";
 import type { CompItem, TrainingData } from "@/types/training";
 
 function courseOf(data: TrainingData, it: CompItem) {
@@ -52,16 +55,24 @@ export function CompEvalPage() {
   useEffect(() => {
     setDraft(applied);
   }, [applied.post, applied.dept, applied.st, applied.q]);
-  if (!data) return null;
 
-  const scoped = data.people.filter((p) => {
-    if (!hitAll(applied.post) && p.post !== applied.post) return false;
-    if (!hitAll(applied.dept) && p.dept !== applied.dept) return false;
-    return hitKw(applied.q, [p.name, p.post, p.dept]);
-  });
-  const views = scoped.map((p) => ({ p, view: computePersonEval(data, p) }));
+  const views = useMemo(() => {
+    if (!data) return [];
+    const scoped = data.people.filter((p) => {
+      if (!hitAll(applied.post) && p.post !== applied.post) return false;
+      if (!hitAll(applied.dept) && p.dept !== applied.dept) return false;
+      return hitKw(applied.q, [p.name, p.post, p.dept]);
+    });
+    return scoped.map((p) => ({ p, view: computePersonEval(data, p) }));
+  }, [data, applied.post, applied.dept, applied.q]);
+  const list = useMemo(
+    () => views.filter((x) => hitAll(applied.st) || x.view.result.postStatus === applied.st),
+    [views, applied.st],
+  );
+  const pager = useListPager(list, `${applied.post}|${applied.dept}|${applied.st}|${applied.q}`);
   const countOf = (st: string) => views.filter((x) => x.view.result.postStatus === st).length;
-  const list = views.filter((x) => hitAll(applied.st) || x.view.result.postStatus === applied.st);
+
+  if (!data) return null;
 
   function go(next: typeof applied) {
     void navigate({ to: "/admin/comp/people", search: evalSearch(next) as never });
@@ -114,13 +125,12 @@ export function CompEvalPage() {
               <th>岗位状态</th>
               <th>能力项</th>
               <th>缺口</th>
-              <th>最近取证</th>
               <th className="col-act">操作</th>
             </tr>
           </thead>
           <tbody>
             {list.length
-              ? list.map(({ p, view }) => {
+              ? pager.slice.map(({ p, view }) => {
                   const e = view.result;
                   return (
                     <tr key={p.name}>
@@ -136,7 +146,6 @@ export function CompEvalPage() {
                       </td>
                       <td className="num">{e.allN ? e.okN + " / " + e.allN : "—"}</td>
                       <td>{e.gaps?.length ? e.gaps.join("、") : "—"}</td>
-                      <td className="num">{view.lastAt ? view.lastAt.slice(0, 10) : "—"}</td>
                       <td className="col-act">
                         <Link className="btn-link" to={`/admin/people/who/${encodeURIComponent(p.name)}?pane=comp&from=eval`}>
                           档案
@@ -145,10 +154,11 @@ export function CompEvalPage() {
                     </tr>
                   );
                 })
-              : emptyRow(8)}
+              : emptyRow(7)}
           </tbody>
         </table>
       </div>
+      <SysPager page={pager.page} totalPages={pager.totalPages} totalRows={pager.totalRows} onPage={pager.setPage} />
     </AppChrome>
   );
 }
@@ -335,7 +345,7 @@ export function CompModelPage() {
               {edit.kind === "考试" ? "试卷" : "课程"}
               <select className="field" id="m-obj" defaultValue={edit.item ? itemObjectId(edit.item) : ""}>
                 {edit.kind === "考试"
-                  ? data.papers.map((p) => (
+                  ? publishedPapers(data).map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.title}
                       </option>

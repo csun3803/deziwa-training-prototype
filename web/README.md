@@ -16,7 +16,7 @@ npm run dev
 
 ## GitHub Pages
 
-根目录 [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) 在推送 `main` 时用 `APP_BASE=/<仓库名>/` 构建本目录。线上路径与仓库名一致，例如 `…/deziwa-training-prototype/login`。本地 `npm run build` 不加 `APP_BASE` 时仍输出根路径 `/` 站点。
+根目录 [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) 在推送 `main` 时用 `APP_BASE=/<仓库名>/` 构建本目录，并设 `VITE_ENABLE_STEP_JUMP=true`（旋回实训 **练习/考核** 顶栏「跳步」下拉，便于线上演示）。线上路径与仓库名一致，例如 `…/deziwa-training-prototype/login`。本地 `npm run build` 不加 `APP_BASE` 时仍输出根路径 `/` 站点；本地默认 `npm run dev` 自带跳步，无需该变量。
 
 | 入口 | 账号 | 密码 | 角色 |
 |------|------|------|------|

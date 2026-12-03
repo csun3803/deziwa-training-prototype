@@ -11,11 +11,14 @@ export interface NavTab {
   pages: NavPage[];
 }
 
+/** 管理端登录与 `/` 默认落地页 */
+export const STAFF_HOME = "/teach/courses";
+
 export const STAFF_NAV: NavTab[] = [
   { id: "teach", name: "课程管理", pages: [{ id: "ver", name: "课程", to: "/teach/courses" }] },
   {
     id: "bank",
-    name: "考试管理",
+    name: "试卷管理",
     pages: [
       { id: "q", name: "题库", to: "/teach/bank" },
       { id: "p", name: "试卷", to: "/teach/papers" },
@@ -101,9 +104,11 @@ export function sidenavGroups(tab: NavTab) {
 }
 
 export function learnerRailTab(pathname: string, search: Record<string, string>) {
+  if (pathname === "/archive" || (pathname === "/learn" && search.tab === "archive")) return "archive";
   if (pathname === "/exam" || (pathname === "/learn" && search.tab === "exam") || (pathname.startsWith("/sim") && search.mode === "exam")) {
     return "exam";
   }
+  if (pathname === "/learn" && search.tab === "todo") return "todo";
   if (pathname === "/learn" || pathname.startsWith("/course") || pathname.startsWith("/sim")) return "course";
   return "";
 }

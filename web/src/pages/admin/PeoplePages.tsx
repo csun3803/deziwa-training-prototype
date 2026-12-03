@@ -3,6 +3,8 @@ import { AppLink as Link } from "@/components/common/AppLink";
 import { useMemo, useState } from "react";
 import { AppChrome } from "@/components/chrome/AppChrome";
 import { FilterBar, FilterSearch, FilterSelect, emptyRow } from "@/components/common/FilterBar";
+import { SysPager } from "@/components/common/SysPager";
+import { useListPager } from "@/hooks/useListPager";
 import { Modal } from "@/components/common/Modal";
 import { StatusTag } from "@/components/common/StatusTag";
 import { useTrainingData } from "@/hooks/useTrainingData";
@@ -161,16 +163,20 @@ export function PeoplePage() {
   const [exportOpen, setExportOpen] = useState(false);
   const [importText, setImportText] = useState("姓名,账号,部门,岗位\n示例,demo,机电部,机修");
 
-  if (!data) return null;
+  const list = useMemo(() => {
+    if (!data) return [] as Person[];
+    return data.people.filter((p) => {
+      if (!hitAll(applied["f-post"]) && p.post !== applied["f-post"]) return false;
+      if (!hitAll(applied["f-dept"]) && p.dept !== applied["f-dept"]) return false;
+      if (!hitAll(applied["f-role"]) && (p.role || "学员") !== applied["f-role"]) return false;
+      if (!hitAll(applied["f-group"]) && (p.group || "") !== applied["f-group"]) return false;
+      if (!hitAll(applied["f-enabled"]) && (p.enabled || "启用") !== applied["f-enabled"]) return false;
+      return hitKw(applied["f-q"], [p.name, p.post, p.dept, p.account, p.role, p.group]);
+    });
+  }, [data, applied]);
+  const pager = useListPager(list, JSON.stringify(applied));
 
-  const list = data.people.filter((p) => {
-    if (!hitAll(applied["f-post"]) && p.post !== applied["f-post"]) return false;
-    if (!hitAll(applied["f-dept"]) && p.dept !== applied["f-dept"]) return false;
-    if (!hitAll(applied["f-role"]) && (p.role || "学员") !== applied["f-role"]) return false;
-    if (!hitAll(applied["f-group"]) && (p.group || "") !== applied["f-group"]) return false;
-    if (!hitAll(applied["f-enabled"]) && (p.enabled || "启用") !== applied["f-enabled"]) return false;
-    return hitKw(applied["f-q"], [p.name, p.post, p.dept, p.account, p.role, p.group]);
-  });
+  if (!data) return null;
 
   return (
     <AppChrome opts={{ crumb: ["系统管理", "人员档案"] }}>
@@ -218,7 +224,7 @@ export function PeoplePage() {
           </thead>
           <tbody>
             {list.length
-              ? list.map((p) => (
+              ? pager.slice.map((p) => (
                   <tr key={p.name}>
                     <td>
                       <Link className="btn-link" to={`/admin/people/who/${encodeURIComponent(p.name)}`}>
@@ -247,6 +253,7 @@ export function PeoplePage() {
           </tbody>
         </table>
       </div>
+      <SysPager page={pager.page} totalPages={pager.totalPages} totalRows={pager.totalRows} onPage={pager.setPage} />
       {edit ? (
         <Modal
           title={edit === "new" ? "新建人员" : "编辑人员"}
@@ -318,10 +325,6 @@ export function PeoplePage() {
       ) : null}
     </AppChrome>
   );
-}
-
-function evidenceText(row: ItemEval) {
-  return row.score != null ? row.score + " 分" : row.doneAt ? "已完成" : "—";
 }
 
 export function PersonDetailPage() {
@@ -541,7 +544,7 @@ export function PersonDetailPage() {
   } else {
     body = (
       <>
-        <div className="kpi-row kpi-row-3">
+        <div className="kpi-row kpi-row-2">
           <div className="kpi">
             <span>岗位状态</span>
             <strong>{e.postStatus || "未评价"}</strong>
@@ -549,10 +552,6 @@ export function PersonDetailPage() {
           <div className="kpi">
             <span>能力项</span>
             <strong className="num">{e.allN ? e.okN + " / " + e.allN : "—"}</strong>
-          </div>
-          <div className="kpi">
-            <span>最近取证</span>
-            <strong className="num">{view.lastAt ? view.lastAt.slice(0, 10) : "—"}</strong>
           </div>
         </div>
         <div className="pane-label-row">
@@ -566,8 +565,6 @@ export function PersonDetailPage() {
                 <th className="col-now">类型</th>
                 <th className="col-now">达标线</th>
                 <th className="col-now">状态</th>
-                <th className="col-now">证据</th>
-                <th className="col-now">取证日</th>
                 <th>来源</th>
                 <th className="col-act">操作</th>
               </tr>
@@ -583,8 +580,6 @@ export function PersonDetailPage() {
                         <StatusTag label={row.status} />
                         {row.overridden ? <span className="muted-count">复核</span> : null}
                       </td>
-                      <td className="num col-now">{evidenceText(row)}</td>
-                      <td className="num col-now">{row.doneAt ? row.doneAt.slice(0, 10) : "—"}</td>
                       <td>{row.source || "—"}</td>
                       <td className="col-act">
                         <button type="button" className="btn-link" onClick={() => openReview(row)}>
@@ -593,7 +588,7 @@ export function PersonDetailPage() {
                       </td>
                     </tr>
                   ))
-                : emptyRow(8, model ? "未配置能力项。" : "该岗位尚无已发布模型。")}
+                : emptyRow(6, model ? "未配置能力项。" : "该岗位尚无已发布模型。")}
             </tbody>
           </table>
         </div>
@@ -693,10 +688,6 @@ export function PersonDetailPage() {
             <dd>
               <StatusTag label={reviewing.liveStatus} />
             </dd>
-            <dt>证据</dt>
-            <dd className="num">{evidenceText(reviewing)}</dd>
-            <dt>取证日</dt>
-            <dd className="num">{reviewing.doneAt ? reviewing.doneAt.slice(0, 10) : "—"}</dd>
             <dt>来源</dt>
             <dd>{reviewing.source || "—"}</dd>
           </dl>

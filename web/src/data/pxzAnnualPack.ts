@@ -3,6 +3,12 @@ import { simOpKindFromHow } from "@/lib/course-editor";
 import { DEFAULT_COURSE_SCORING } from "@/lib/sim-scoring";
 import { PXZ_CAMERA_MASTER, PXZ_MODEL_MASTER } from "@/data/pxzPipelineIds";
 import { rebuildPackCatalog } from "@/lib/course-editor";
+import { PXZ_QUIZ_BANK } from "@/data/pxzQuizBank";
+
+function packChoiceQuiz(qid: keyof typeof PXZ_QUIZ_BANK, stem: string, explain?: string) {
+  const row = PXZ_QUIZ_BANK[qid];
+  return { stem, options: [...row.options], answer: row.a, explain };
+}
 
 function op(
   order: number,
@@ -49,14 +55,13 @@ const PXZ_ANNUAL_SECTIONS = [
     {
       title: "技术准备",
       phaseId: "P01",
-      quizId: "pxz-annual-p01",
       lessons: [
         {
           no: "S01",
           stepId: "S01",
           title: "核对工具备件",
           href,
-          risk: "工装额定载荷不足或未标定，大件无法安全下放。",
+          risk: "维修车、顶升工装等须核对额定载荷并已标定，否则下放油缸等大件时可能失稳坠物。",
           camera: "工装区",
           cameraId: "JW001",
           sceneProps: { showToolsPallet: true },
@@ -84,10 +89,11 @@ const PXZ_ANNUAL_SECTIONS = [
             op(2, "现场题", "浮层单选", "对照已核对的工装，选择正确的一组。", "浮层单选题 Q01", {
               id: "S01.OP2",
               quizId: "Q01",
-              stem: "下放油缸和偏心套，哪组工装必须同时到位？",
-              options: ["维修车 + 安装丝杠 G0065B-31", "仅手拉葫芦", "电焊机 + 手电钻", "管道扳手 + 万用表"],
-              answer: 0,
-              explain: "油缸与偏心套须落到维修车平台，并用安装丝杠导向；手拉葫芦不能替代；电焊机、管道扳手等与本次工装无关。",
+              ...packChoiceQuiz(
+                "Q01",
+                "下放油缸和偏心套，哪组工装必须同时到位？",
+                "油缸与偏心套须落到维修车平台，并用安装丝杠导向；手拉葫芦不能替代；电焊机、管道扳手等与本次工装无关。",
+              ),
             }),
           ],
         },
@@ -103,7 +109,7 @@ const PXZ_ANNUAL_SECTIONS = [
           stepId: "S02",
           title: "通知停机",
           href,
-          risk: "未停给料或皮带会导致腔内存料、余料滑落。",
+          risk: "给料、皮带未停稳就开工，破碎腔内余料可能继续落入或滑落，伤人损设备。",
           camera: "控制室侧",
           cameraId: "JW002",
           checkList: { demo: "named", practice: "progress" },
@@ -111,14 +117,7 @@ const PXZ_ANNUAL_SECTIONS = [
             op(1, "Q16 停机要点", "浮层单选", "先明确停机安排：由控制室调度停机，再到现场逐点确认。", "浮层 Q16；答对后显示三台停机确认体", {
               id: "S02.OP1",
               quizId: "Q16",
-              stem: "开始停机确认前，应先做什么？",
-              options: [
-                "通知控制室安排停机，再到现场逐点确认已停稳",
-                "直接进入电气隔离，停机与挂牌可同时进行",
-                "现场就地停机后即可开工，不必通知控制室",
-                "先开展检修与清料，停机由后续班组协调",
-              ],
-              answer: 0,
+              ...packChoiceQuiz("Q16", "开始停机确认前，应先做什么？", "停机须由控制室统一调度并闭锁，再逐点现场确认；关联工艺未停会在作业区域继续来料。"),
             }),
             op(2, "设备已停确认", "场景点选题", "在场景中点选已停稳的设备，三台都要点到。", "点选三台已停设备确认", {
               id: "S02.OP2",
@@ -139,7 +138,7 @@ const PXZ_ANNUAL_SECTIONS = [
           stepId: "S03",
           title: "电气隔离挂牌",
           href,
-          risk: "未隔离时可能被远程启动。",
+          risk: "未完成电气隔离并挂牌，破碎机仍可能被远程或集中控制误启动。",
           camera: "高压柜",
           cameraId: "JW003",
           sceneProps: { showIsoTools: true },
@@ -188,6 +187,7 @@ const PXZ_ANNUAL_SECTIONS = [
               id: "S03.OP7",
               quizId: "Q17",
               cameraId: "JW002",
+              ...packChoiceQuiz("Q17", "主回路与控制电源已挂牌后，远程启动许可应如何处理？", "远程闭锁须在控制室工艺/程控侧落实，现场以联系与确认为主。"),
             }),
           ],
         },
@@ -196,7 +196,7 @@ const PXZ_ANNUAL_SECTIONS = [
           stepId: "S04",
           title: "液压与蓄能器泄压",
           href,
-          risk: "带压拆管会造成液压油喷射。",
+          risk: "液压系统未泄压就拆管，高压油可能喷射伤人并污染环境。",
           camera: "液压站",
           cameraId: "JW005",
           operations: [
@@ -224,6 +224,7 @@ const PXZ_ANNUAL_SECTIONS = [
               quizId: "Q02",
               examVeto: true,
               vetoCode: "V02",
+              ...packChoiceQuiz("Q02", "液压泄压时，蓄能平衡缸如何处理？", "蓄能器与泵站独立储压，泵站回零后蓄能器仍可能有压。带压拆管会喷射。"),
             }),
             op(6, "蓄能器回零", "场景点选", "打开蓄能器泄压阀，确认压力表回零。", "蓄能器泄压，蓄能压力表回零", {
               id: "S04.OP6",
@@ -237,7 +238,7 @@ const PXZ_ANNUAL_SECTIONS = [
           stepId: "S05",
           title: "润滑与气源隔离",
           href,
-          risk: "气路残余压力或润滑泵误启动。",
+          risk: "气路残压未排净或润滑泵误启动，拆卸时介质可能喷出、部件可能突然动作。",
           camera: "润滑与气源",
           cameraId: "JW006",
           checkList: { demo: "named", practice: "progress" },
@@ -258,7 +259,7 @@ const PXZ_ANNUAL_SECTIONS = [
           stepId: "S06",
           title: "试启动验能",
           href,
-          risk: "只挂牌未试启动，无法确认远程已闭锁。",
+          risk: "只做挂牌不做试启动，无法确认远程回路确已闭锁。",
           camera: "就地盘",
           cameraId: "JW004",
           operations: [
@@ -279,6 +280,7 @@ const PXZ_ANNUAL_SECTIONS = [
               quizId: "Q03",
               examVeto: true,
               vetoCode: "V01",
+              ...packChoiceQuiz("Q03", "电气挂牌完成后，怎样确认远程启动已闭锁？", "只挂牌未试启动不能证明远程闭锁有效。应切到就地后试启动，主机必须完全不动。"),
               onPass: {
                 cameraId: "JW007",
                 revealModelIds: ["MD018", "MD019", "MD020", "MD021"],
@@ -311,7 +313,7 @@ const PXZ_ANNUAL_SECTIONS = [
           stepId: "S07",
           title: "许可与防护",
           href,
-          risk: "无证指挥吊装、高处坠落。",
+          risk: "本步须办起重与高处作业许可：无持证指挥不得吊运；高处未防坠有坠落伤人的风险。",
           camera: "厂区全景",
           cameraId: "JW007",
           sceneProps: { showPermit: true },
@@ -347,7 +349,7 @@ const PXZ_ANNUAL_SECTIONS = [
           stepId: "S08",
           title: "上部清料",
           href,
-          risk: "臂内残料最多约 10 t，未清就起吊会超载。",
+          risk: "横梁臂内残料可达约 10 t，未清净就起吊易超载或坠物。",
           camera: "受料斗 / 腔上",
           cameraId: "JW008",
           sceneProps: { showHopperClear: true },
@@ -374,7 +376,7 @@ const PXZ_ANNUAL_SECTIONS = [
           stepId: "S09",
           title: "出料仓清料",
           href,
-          risk: "出料仓未清到维修平台以下就开维修车，会撞击油缸。考核进入后续进车 → 否决 V03。",
+          risk: "出料仓须清至维修平台以下再允许维修车进场，否则车辆可能顶撞油缸并造成人身伤害。",
           camera: "出料仓",
           cameraId: "JW009",
           sceneProps: { showDischarge: true },
@@ -396,7 +398,7 @@ const PXZ_ANNUAL_SECTIONS = [
           stepId: "S10",
           title: "诊断与更换清单",
           href,
-          risk: "把衬板超限理解成可以带着横梁进腔割衬板。",
+          risk: "定锥衬板磨损超限时，不可保留横梁、进腔切割更换；应另行组织拆横梁后按规程更换。",
           camera: "受料斗 / 腔上",
           cameraId: "JW008",
           sceneProps: { showDiagnose: true },
@@ -423,15 +425,11 @@ const PXZ_ANNUAL_SECTIONS = [
             op(4, "Q04 衬板处置", "浮层单选", "衬板磨损已确认为超限，选择正确的下一步做法。", "浮层 Q04 四选一", {
               id: "S10.OP5",
               quizId: "Q04",
-              stem: "诊断发现定锥衬板磨损超限，下一步正确的做法是？",
-              options: [
-                "先拆横梁和主轴，定锥衬板更换另按规程组织，不在腔位内就地施工",
-                "保留横梁，人员进腔用割炬切除超限衬板后回装",
-                "先下放油缸至维修车，再在腔内切割更换定锥衬板",
-                "不停机，经给料口吊装工具进腔更换定锥衬板",
-              ],
-              answer: 0,
-              explain: "不能在腔内有横梁时进腔切割换板。须先自上而下拆除横梁、主轴，再进入定锥衬板更换工序。",
+              ...packChoiceQuiz(
+                "Q04",
+                "诊断发现定锥衬板磨损超限，下一步正确的做法是？",
+                "不能在腔内有横梁时进腔切割换板。须先自上而下拆除横梁、主轴，再进入定锥衬板更换工序。",
+              ),
             }),
           ],
         },

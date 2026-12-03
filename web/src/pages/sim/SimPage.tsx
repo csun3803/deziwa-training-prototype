@@ -14,6 +14,7 @@ import {
   maybeFinishRetrain,
   pushArchive,
   sessionById,
+  sessionHref,
   sessionStatus,
   sopSteps,
   syncLearnerScores,
@@ -64,16 +65,12 @@ function SagSimPage({ id }: { id: string }) {
       }
       if (examSess) {
         const block = examEnterBlock(data, examSess, user.name);
-        if (block?.type === "retrain") {
-          void navigate({ to: examCourseHref(data, block.courseId || examSess.courseId || id) });
-          return;
-        }
         if (block?.type === "prereq") {
           void navigate({ to: examCourseHref(data, block.courseId) });
           return;
         }
         if (block?.type === "nomakeup") {
-          void navigate({ to: "/learn", search: { tab: "exam" } });
+          void navigate({ to: sessionHref(examSess) });
         }
       }
     }
@@ -123,7 +120,7 @@ function SagSimPage({ id }: { id: string }) {
     if (timerRef.current) clearInterval(timerRef.current);
     syncLearnerScores(d);
     pushArchive(d, "SOP 实训考试 " + s.score + " 分");
-    const ex = search.sid ? sessionById(d, search.sid) : sessionById(d, "ex-sop-11");
+    const ex = search.sid ? sessionById(d, search.sid) : sessionById(d, "ex-liner-open");
     if (user && ex) {
       const row = ex.rows.find((r) => r.name === user.name);
       if (row) {

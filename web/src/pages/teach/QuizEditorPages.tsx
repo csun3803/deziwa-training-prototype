@@ -20,8 +20,12 @@ import {
   quizQuestionFromBank,
   quizStatusLabel,
   QUIZ_EDITOR_TYPES,
+  QUIZ_SECTION_TITLES,
+  insertQuizQuestionsByType,
+  quizSectionTitleForType,
 } from "@/lib/course-editor";
 import { defaultBankIdForCourse, optionLetter, remapAnswerIndex } from "@/lib/paper-editor";
+import { JUDGE_OPTIONS } from "@/lib/question-bank";
 import { pushAudit, teachQuizzes, theoryBanks } from "@/lib/domain";
 import type { Question, TeachCourse, TeachQuiz, TeachQuizQuestion, TrainingData } from "@/types/training";
 
@@ -163,7 +167,6 @@ export function QuizEditorPage() {
   const [delConfirm, setDelConfirm] = useState(false);
   const [bankSrc, setBankSrc] = useState<string | null>(null);
   const [bankType, setBankType] = useState("全部");
-  const [bankPoint, setBankPoint] = useState("全部");
   const [bankKw, setBankKw] = useState("");
   const [bankPick, setBankPick] = useState<Record<string, boolean>>({});
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -204,7 +207,6 @@ export function QuizEditorPage() {
   useEffect(() => {
     setBankSrc(null);
     setBankType("全部");
-    setBankPoint("全部");
     setBankPick({});
   }, [quizId]);
 
@@ -218,12 +220,10 @@ export function QuizEditorPage() {
   const bankList = pool.filter((item) => {
     if (onQuizBank.has(item.id)) return false;
     if (bankType !== "全部" && item.type !== bankType) return false;
-    if (bankPoint !== "全部" && (item.point || "") !== bankPoint) return false;
-    return hitKw(bankKw, [item.q, item.point, item.type]);
+    return hitKw(bankKw, [item.q, item.type]);
   });
 
   const typeOpts = ["全部", ...uniqVals(pool, "type")];
-  const pointOpts = ["全部", ...uniqVals(pool, "point")];
 
   const chrome = { crumb: ["课程管理", course?.title || "", quiz?.title || ""], hideHead: true, noSide: true as const };
   const backTo = `/teach/courses/${courseId}?tab=quiz`;
@@ -400,22 +400,40 @@ export function QuizEditorPage() {
               )}
             </div>
             <div className="paper-tree-list">
-              {!questions.length ? <p className="paper-tree-empty">还没有题目</p> : null}
-              {questions.map((item, i) => (
-                <div
-                  key={item.id || i}
-                  className={`paper-tree-q${qid === item.id ? " is-current" : ""}`}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => item.id && setQid(item.id)}
-                  onKeyDown={(ev) => {
-                    if (ev.key === "Enter" && item.id) setQid(item.id);
-                  }}
-                >
-                  <b className="num">{i + 1}</b>
-                  <span>{item.q.trim() || "（未填写题干）"}</span>
-                </div>
-              ))}
+              {QUIZ_SECTION_TITLES.map((secTitle, si) => {
+                const secItems = questions
+                  .map((item, idx) => ({ item, idx }))
+                  .filter(({ item }) => quizSectionTitleForType(item.type) === secTitle);
+                return (
+                  <div
+                    className={`paper-tree-sec${secItems.length ? "" : " is-empty"}`}
+                    key={secTitle}
+                  >
+                    <div className="paper-tree-sec-h">
+                      {["一", "二", "三", "四"][si] || si + 1}、{secTitle}
+                    </div>
+                    {secItems.length
+                      ? secItems.map(({ item }, j) => (
+                          <div
+                            key={item.id || `q-${si}-${j}`}
+                            className={`paper-tree-q${qid === item.id ? " is-current" : ""}`}
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => item.id && setQid(item.id)}
+                            onKeyDown={(ev) => {
+                              if (ev.key === "Enter" && item.id) setQid(item.id);
+                            }}
+                          >
+                            <b className="num">
+                              {questions.findIndex((x) => x.id === item.id) + 1}
+                            </b>
+                            <span>{item.q.trim() || "（未填写题干）"}</span>
+                          </div>
+                        ))
+                      : null}
+                  </div>
+                );
+              })}
             </div>
           </aside>
           <section className="paper-ed-main">
@@ -425,9 +443,7 @@ export function QuizEditorPage() {
               <>
                 <div className="paper-q-head">
                   <span className="tag tag-info">{q.type}</span>
-                  <span className="muted">
-                    第 {qi + 1} 题 · <span className="tag tag-mute">{q.point || "未分类"}</span>
-                  </span>
+                  <span className="muted">第 {qi + 1} 题</span>
                   {locked ? null : (
                     <>
                       <select
@@ -534,10 +550,14 @@ export function QuizEditorPage() {
                       <div
                         key={i}
                         className={`paper-opt${on ? " is-key" : ""}`}
-                        draggable={!locked}
-                        onDragStart={(ev) => ev.dataTransfer.setData("text/plain", `o:${i}`)}
+                        draggable={!locked && q.type !== "判断"}
+                        onDragStart={(ev) => {
+                          if (q.type === "判断") return;
+                          ev.dataTransfer.setData("text/plain", `o:${i}`);
+                        }}
                         onDragOver={(ev) => ev.preventDefault()}
                         onDrop={(ev) => {
+                          if (q.type === "判断") return;
                           ev.preventDefault();
                           const raw = ev.dataTransfer.getData("text/plain");
                           if (!raw.startsWith("o:")) return;
@@ -576,8 +596,14 @@ export function QuizEditorPage() {
                         >
                           {optionLetter(i)}
                         </button>
-                        {locked ? (
-                          <span className="paper-opt-text">{text}</span>
+                        {locked || q.type === "判断" ? (
+                          <input
+                            className="field"
+                            disabled={q.type === "判断"}
+                            readOnly={q.type !== "判断"}
+                            tabIndex={-1}
+                            value={q.type === "判断" ? JUDGE_OPTIONS[i] ?? text : text}
+                          />
                         ) : (
                           <input
                             className="field"
@@ -642,6 +668,23 @@ export function QuizEditorPage() {
             </div>
             <div className="paper-bank-filters">
               <label className="paper-bank-filter">
+                <span>题型</span>
+                <select className="field" value={bankType} onChange={(e) => setBankType(e.target.value)}>
+                  {typeOpts.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="paper-bank-filter">
+                <span>名称</span>
+                <input
+                  className="field"
+                  placeholder="题干"
+                  value={bankKw}
+                  onChange={(e) => setBankKw(e.target.value)}
+                />
+              </label>
+              <label className="paper-bank-filter">
                 <span>题库</span>
                 <select
                   className="field"
@@ -649,7 +692,6 @@ export function QuizEditorPage() {
                   onChange={(e) => {
                     setBankSrc(e.target.value);
                     setBankType("全部");
-                    setBankPoint("全部");
                     setBankPick({});
                   }}
                 >
@@ -660,31 +702,6 @@ export function QuizEditorPage() {
                     </option>
                   ))}
                 </select>
-              </label>
-              <label className="paper-bank-filter">
-                <span>题型</span>
-                <select className="field" value={bankType} onChange={(e) => setBankType(e.target.value)}>
-                  {typeOpts.map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="paper-bank-filter">
-                <span>知识点</span>
-                <select className="field" value={bankPoint} onChange={(e) => setBankPoint(e.target.value)}>
-                  {pointOpts.map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="paper-bank-filter">
-                <span>名称</span>
-                <input
-                  className="field"
-                  placeholder="题干 / 知识点"
-                  value={bankKw}
-                  onChange={(e) => setBankKw(e.target.value)}
-                />
               </label>
             </div>
             <div className="paper-bank-list">
@@ -698,12 +715,9 @@ export function QuizEditorPage() {
                       checked={Boolean(bankPick[item.id])}
                       onChange={(ev) => setBankPick((prev) => ({ ...prev, [item.id]: ev.target.checked }))}
                     />
-                    <span>
+                    <span className="paper-bank-item-body">
+                      <span className="paper-bank-item-type">{item.type}</span>
                       <b>{item.q}</b>
-                      <i>
-                        {item.type} · {item.point || ""}
-                        {item.difficulty ? ` · ${item.difficulty}` : ""}
-                      </i>
                     </span>
                   </label>
                 ))
@@ -723,9 +737,10 @@ export function QuizEditorPage() {
                       .map((bq) => (bq ? quizQuestionFromBank(bq) : null))
                       .filter((x): x is TeachQuizQuestion => Boolean(x));
                     if (!items.length) return;
-                    const insertAt = questions.length ? qi + 1 : 0;
-                    patchQuiz((row) => row.questions.splice(insertAt, 0, ...items));
-                    setQid(items[0].id!);
+                    patchQuiz((row) => {
+                      row.questions = insertQuizQuestionsByType(row.questions, items);
+                    });
+                    setQid(items[items.length - 1].id!);
                     setBankPick({});
                   }}
                 >

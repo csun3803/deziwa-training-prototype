@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { USERS } from "@/data/seed";
 import { useTrainingData } from "@/hooks/useTrainingData";
 import { isStaffRole } from "@/lib/domain";
+import { STAFF_HOME } from "@/lib/navigation";
 import type { User } from "@/types/training";
 
 type LoginPortal = "learner" | "admin";
@@ -35,7 +36,7 @@ function LoginPortalPage({ portal }: { portal: LoginPortal }) {
     commit((d) => {
       d.session.userId = id;
     });
-    void navigate({ to: staff ? "/admin" : "/learn" });
+    void navigate({ to: staff ? STAFF_HOME : "/learn" });
   }
 
   return (

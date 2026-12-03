@@ -1,26 +1,25 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AppLink as Link } from "@/components/common/AppLink";
 import { StatusTag } from "@/components/common/StatusTag";
-import { examPassLine, isPaperTplTask } from "@/lib/domain";
+import { useTrainingData } from "@/hooks/useTrainingData";
+import { examPassLine, isPaperTplTask, syncLearnerScores } from "@/lib/domain";
 import {
   ensureRowAnswers,
   examPaperStats,
-  optionText,
   rowAnswers,
-  rowDeducts,
+  rowNeedsReview,
   rowPartScores,
   rowPhase,
 } from "@/lib/exam-plan";
+import { examRowErrorLog } from "@/lib/sim-error-log";
+import { isSubjectiveQ, optionLetter } from "@/lib/paper-editor";
 import { isSopOnlyKind } from "@/lib/paper-kind";
-import { taskObjectTitle } from "@/lib/training-plan";
+import { applyPaperScoreForPlan, taskObjectTitle } from "@/lib/training-plan";
+import { gradeTheoryRowScore, theoryQuestionAnswered, theoryQuestionCorrect } from "@/lib/theory-exam";
 import type { ExamRow, ExamSession, PersonTask, Question, TrainingData, TplTask } from "@/types/training";
 
 function ansHref(home: string, taskId: string, name: string) {
   return `${home}?task=${encodeURIComponent(taskId)}&ans=${encodeURIComponent(name)}`;
-}
-
-function optLetter(i: number) {
-  return String.fromCharCode(65 + i);
 }
 
 function canOpenAnswer(sess: ExamSession | undefined, name: string) {
@@ -30,24 +29,62 @@ function canOpenAnswer(sess: ExamSession | undefined, name: string) {
   return rowPhase(sess, row) !== "未开始";
 }
 
-function resultTag(ex: ExamSession, row: ExamRow | undefined, score: number | null) {
-  if (!row || score == null) return row ? (rowPhase(ex, row) === "缺考" ? "缺考" : "未交卷") : "未交卷";
+export function answerHeadStatus(ex: ExamSession, row: ExamRow | undefined, score: number | null) {
+  if (!row || score == null) {
+    const ph = row ? rowPhase(ex, row) : "未开始";
+    if (ph === "缺考") return "缺考";
+    return "未交卷";
+  }
+  if (rowNeedsReview(ex, row)) return "待批阅";
   return score >= examPassLine(ex) ? "及格" : "不及格";
 }
 
-function deductAmt(q: Question) {
-  if (q.score) return Number(q.score);
-  return q.type === "关键安全" ? 20 : 10;
+export function answerNeighbors(sess: ExamSession | undefined, people: PersonTask[], name: string) {
+  const neighbors = people.map((p) => p.person).filter((n) => canOpenAnswer(sess, n));
+  const i = neighbors.indexOf(name);
+  return {
+    prev: i > 0 ? neighbors[i - 1] : "",
+    next: i >= 0 && i < neighbors.length - 1 ? neighbors[i + 1] : "",
+  };
+}
+
+function subjGrade(row: ExamRow, qid: string) {
+  const g = row.subjGrades?.[qid];
+  return g != null && Number.isFinite(g) ? g : null;
+}
+
+function subjNeedsGrade(q: Question, ans: Record<string, unknown>, row: ExamRow) {
+  if (row.reviewed) return false;
+  if (!isSubjectiveQ(q)) return false;
+  if (!theoryQuestionAnswered(q, ans)) return false;
+  return subjGrade(row, q.id) == null;
+}
+
+function optIndexes(raw: unknown): number[] {
+  if (Array.isArray(raw)) return raw.map((x) => Number(x)).filter((n) => Number.isFinite(n));
+  if (raw == null || raw === "") return [];
+  const n = Number(raw);
+  return Number.isFinite(n) ? [n] : [];
 }
 
 type QNavState = "ok" | "bad" | "empty" | "pending" | "deduct";
 
-function theoryNavState(item: Question, pick: unknown, row: ExamRow): QNavState {
-  const subj = item.type === "简答";
-  const answered = pick != null && pick !== "";
-  if (subj) return row.reviewed ? "ok" : "pending";
-  if (!answered) return "empty";
-  return Number(pick) === Number(item.a) ? "ok" : "bad";
+function theoryNavState(item: Question, pick: unknown, row: ExamRow, ans: Record<string, unknown>): QNavState {
+  if (isSubjectiveQ(item)) {
+    if (!theoryQuestionAnswered(item, ans)) return "empty";
+    if (row.reviewed || subjGrade(row, item.id) != null) return "ok";
+    return "pending";
+  }
+  if (pick == null || pick === "" || (Array.isArray(pick) && !pick.length)) return "empty";
+  return theoryQuestionCorrect(item, ans) ? "ok" : "bad";
+}
+
+function navLabel(state: QNavState, subj: boolean) {
+  if (state === "pending") return "待批";
+  if (state === "empty") return "未答";
+  if (state === "bad") return "错误";
+  if (state === "deduct") return "扣分";
+  return subj ? "已批" : "正确";
 }
 
 function scrollToAns(id: string) {
@@ -89,17 +126,6 @@ function useAnsNavSpy(ids: string[]) {
   return activeId;
 }
 
-function theoryNavLabel(state: QNavState) {
-  if (state === "ok") return "正确";
-  if (state === "bad") return "错误";
-  if (state === "pending") return "待批";
-  return "未答";
-}
-
-function stepNavLabel(state: QNavState) {
-  return state === "deduct" ? "扣分" : "达标";
-}
-
 function AnsDetailLayout({ nav, children }: { nav: ReactNode; children: ReactNode }) {
   return (
     <div className="ans-detail-layout">
@@ -112,65 +138,34 @@ function AnsDetailLayout({ nav, children }: { nav: ReactNode; children: ReactNod
 }
 
 function AnswerQNav({
-  title,
   items,
   activeId,
+  pendingN,
 }: {
-  title: string;
-  items: { id: string; n: number; state: QNavState }[];
+  items: { id: string; n: number; state: QNavState; label: string }[];
   activeId: string;
+  pendingN: number;
 }) {
-  const current = items.find((x) => x.id === activeId)?.n;
   return (
     <>
       <h3 className="ans-q-nav-title">
-        <span>{title}</span>
-        {current ? (
+        <span>题目</span>
+        {pendingN ? (
           <span className="ans-q-nav-now">
-            当前 <b className="num">{current}</b>
+            待批 <b className="num">{pendingN}</b>
           </span>
         ) : null}
       </h3>
-      <ul className="ans-q-nav-steps">
+      <ul className="ans-q-nav-grid">
         {items.map((it) => (
           <li key={it.id}>
             <button
               type="button"
-              className={`ans-q-nav-step is-${it.state}${activeId === it.id ? " is-current" : ""}`}
+              title={`第 ${it.n} 题 ${it.label}`}
+              className={`ans-q-nav-cell is-${it.state}${activeId === it.id ? " is-current" : ""}`}
               onClick={() => scrollToAns(it.id)}
             >
               <span className="num">{it.n}</span>
-              <span className="ans-q-nav-step-s">{theoryNavLabel(it.state)}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
-
-function AnswerStepNav({ items, activeId }: { items: { id: string; n: number; state: QNavState }[]; activeId: string }) {
-  const current = items.find((x) => x.id === activeId)?.n;
-  return (
-    <>
-      <h3 className="ans-q-nav-title">
-        <span>步骤</span>
-        {current ? (
-          <span className="ans-q-nav-now">
-            当前 <b className="num">{current}</b>
-          </span>
-        ) : null}
-      </h3>
-      <ul className="ans-q-nav-steps">
-        {items.map((it) => (
-          <li key={it.id}>
-            <button
-              type="button"
-              className={`ans-q-nav-step is-${it.state}${activeId === it.id ? " is-current" : ""}`}
-              onClick={() => scrollToAns(it.id)}
-            >
-              <span className="num">{it.n}</span>
-              <span className="ans-q-nav-step-s">{stepNavLabel(it.state)}</span>
             </button>
           </li>
         ))}
@@ -181,6 +176,7 @@ function AnswerStepNav({ items, activeId }: { items: { id: string; n: number; st
 
 export function PlanAnswerView({
   data,
+  planId,
   tt,
   home,
   sess,
@@ -188,12 +184,14 @@ export function PlanAnswerView({
   people,
 }: {
   data: TrainingData;
+  planId: string;
   tt: TplTask;
   home: string;
   sess?: ExamSession;
   name: string;
   people: PersonTask[];
 }) {
+  const { commit } = useTrainingData();
   const rosterBack = `${home}?task=${encodeURIComponent(tt.id)}&tab=roster`;
   if (!sess) {
     return (
@@ -210,9 +208,10 @@ export function PlanAnswerView({
     );
   }
 
-  const row = sess.rows.find((r) => r.name === name);
-  if (row) ensureRowAnswers(data, sess, row);
-  const ph = row ? rowPhase(sess, row) : "未开始";
+  const exLive = data.sessions.find((s) => s.id === sess.id) || sess;
+  const row = exLive.rows.find((r) => r.name === name);
+  if (row) ensureRowAnswers(data, exLive, row);
+  const ph = row ? rowPhase(exLive, row) : "未开始";
   if (ph === "未开始") {
     return (
       <div className="plan-check-shell">
@@ -228,96 +227,106 @@ export function PlanAnswerView({
     );
   }
 
-  const ps = examPaperStats(data, sess);
-  const score = row ? rowPartScores(sess, row).total : null;
-  const pass = examPassLine(sess);
-  const paperTitle = sess.paperTitle || ps.paper?.title || taskObjectTitle(data, tt.type, tt.objectId);
-  const sop = isSopOnlyKind(sess.kind) || isSopOnlyKind(ps.paper?.kind || "");
-  const neighbors = people.map((p) => p.person).filter((n) => canOpenAnswer(sess, n));
-  const i = neighbors.indexOf(name);
-  const prev = i > 0 ? neighbors[i - 1] : "";
-  const next = i >= 0 && i < neighbors.length - 1 ? neighbors[i + 1] : "";
-  const cheat = row?.cheatSwitch || 0;
-  const ans = row ? rowAnswers(data, sess, row) : {};
-  const okN = sop
-    ? 0
-    : ps.qs.filter((q) => q.type !== "简答" && Number(ans[q.id]) === Number(q.a)).length;
-  const tag = resultTag(sess, row, score);
+  const ps = examPaperStats(data, exLive);
+  const score = row ? rowPartScores(exLive, row).total : null;
+  const pass = examPassLine(exLive);
+  const paperTitle = exLive.paperTitle || ps.paper?.title || taskObjectTitle(data, tt.type, tt.objectId);
+  const sop = isSopOnlyKind(exLive.kind) || isSopOnlyKind(ps.paper?.kind || "");
+  const ans = row ? rowAnswers(data, exLive, row) : {};
+  const hasSubj = ps.qs.some((q) => isSubjectiveQ(q));
+  const pendingReview = Boolean(row && rowNeedsReview(exLive, row) && hasSubj);
+  const needGradeN = row ? ps.qs.filter((q) => subjNeedsGrade(q, ans, row)).length : 0;
+  const paperId = exLive.paperId || tt.objectId;
+
+  function setSubjGrade(qid: string, pts: number) {
+    if (!row) return;
+    commit((d) => {
+      const ex = d.sessions.find((s) => s.id === exLive.id);
+      const r = ex?.rows.find((x) => x.name === name);
+      if (!r) return;
+      if (!r.subjGrades) r.subjGrades = {};
+      r.subjGrades[qid] = pts;
+    });
+  }
+
+  function finishReview() {
+    if (!row) return;
+    if (ps.qs.some((q) => subjNeedsGrade(q, ans, row))) return;
+    commit((d) => {
+      const ex = d.sessions.find((s) => s.id === exLive.id);
+      const r = ex?.rows.find((x) => x.name === name);
+      if (!ex || !r) return;
+      const qs = examPaperStats(d, ex).qs;
+      if (!r.subjGrades) r.subjGrades = {};
+      qs.forEach((q) => {
+        if (isSubjectiveQ(q) && r.subjGrades![q.id] == null) r.subjGrades![q.id] = 0;
+      });
+      r.reviewed = true;
+      r.score = gradeTheoryRowScore(qs, r.ans || ans, r.subjGrades);
+      applyPaperScoreForPlan(d, name, planId, paperId, r.score, {
+        doneAt: r.submittedAt || "",
+        scoreRef: ex.id,
+      });
+      syncLearnerScores(d);
+    });
+  }
+
+  const scoreTone = pendingReview ? "" : score == null ? "" : score >= pass ? " is-ok" : " is-bad";
 
   return (
     <div className="plan-check-shell">
-      <div className="exam-sum">
-        <div className="exam-sum-head">
-          <div className="exam-sum-title">
-            <h2 className="course-focus-title">{name}</h2>
-            <StatusTag label={tag} />
+      <div className="plan-id">
+        <div className="plan-facts">
+          <div className="plan-fact">
+            <span className="k">试卷</span>
+            <div className="v">{paperTitle}</div>
           </div>
-          <div className="exam-sum-act">
-            {prev ? (
-              <Link className="btn btn-sm" to={ansHref(home, tt.id, prev)}>
-                上一位
-              </Link>
-            ) : null}
-            {next ? (
-              <Link className="btn btn-sm" to={ansHref(home, tt.id, next)}>
-                下一位
-              </Link>
-            ) : null}
-            <Link className="btn btn-sm" to={rosterBack}>
-              返回
-            </Link>
+          <div className="plan-fact">
+            <span className="k">提交</span>
+            <div className="v num">{row?.submittedAt || "—"}</div>
+          </div>
+          <div className="plan-fact">
+            <span className="k">用时</span>
+            <div className="v">
+              {row?.durationMin != null ? (
+                <>
+                  <span className="num">{row.durationMin}</span> 分钟
+                </>
+              ) : (
+                "—"
+              )}
+            </div>
           </div>
         </div>
-        <div className="exam-sum-grid">
+        <div className="plan-kpis">
           <div>
-            <span className="k">试卷</span>
-            <strong>
-              <Link className="btn-link" to={"/teach/papers/" + (sess.paperId || tt.objectId) + "/preview"}>
-                {paperTitle}
-              </Link>
-            </strong>
-            <p className="muted">
-              {ps.n} 题 · 总分 <span className="num">{ps.total}</span>
-            </p>
+            <span>得分</span>
+            <b className={`num${scoreTone}`}>{score == null ? "—" : score}</b>
           </div>
           <div>
-            <span className="k">得分</span>
-            <strong className="num">{score == null ? "—" : score}</strong>
-            <p className="muted">
-              及格 <span className="num">{pass}</span>
-              {row?.durationMin != null ? ` · 用时 ${row.durationMin} 分` : ""}
-            </p>
+            <span>及格</span>
+            <b className="num">{pass}</b>
           </div>
-          <div>
-            <span className="k">提交</span>
-            <strong className="num">{row?.submittedAt || "—"}</strong>
-            <p className="muted">
-              尝试 <span className="num">{row?.attemptsUsed || 0}</span> / {sess.attempts || 1}
-            </p>
-          </div>
-          <div className="exam-sum-nums">
-            <div>
-              <span className="k">得分</span>
-              <b className="num">{score == null ? "—" : score}</b>
-            </div>
-            <div>
-              <span className="k">{sop ? "扣分" : "正确"}</span>
-              <b className="num">{sop ? Math.max(0, (ps.total || 100) - (score || 0)) : okN}</b>
-            </div>
-            <div>
-              <span className="k">切屏</span>
-              <b className="num">{cheat}</b>
-            </div>
-          </div>
+          {pendingReview ? (
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              disabled={needGradeN > 0}
+              title={needGradeN > 0 ? `还有 ${needGradeN} 道简答未给分` : undefined}
+              onClick={finishReview}
+            >
+              完成批阅
+            </button>
+          ) : null}
         </div>
       </div>
       <div className="exam-plan-pane">
         {!row || score == null ? (
           <div className="exam-ov-empty">未交卷</div>
         ) : sop ? (
-          <SopSheet data={data} ex={sess} row={row} qs={ps.qs} total={ps.total} score={score} />
+          <SopSheet data={data} ex={exLive} row={row} />
         ) : (
-          <TheorySheet qs={ps.qs} ans={ans} row={row} />
+          <TheorySheet qs={ps.qs} ans={ans} row={row} onGrade={setSubjGrade} />
         )}
       </div>
     </div>
@@ -328,159 +337,202 @@ function TheorySheet({
   qs,
   ans,
   row,
+  onGrade,
 }: {
   qs: Question[];
   ans: Record<string, unknown>;
   row: ExamRow;
+  onGrade: (qid: string, pts: number) => void;
 }) {
   const navItems = qs.map((item, i) => {
     const pick = ans[item.id];
-    const state = theoryNavState(item, pick, row);
-    return { id: `ans-q-${item.id}`, n: i + 1, state };
+    const state = theoryNavState(item, pick, row, ans);
+    return { id: `ans-q-${item.id}`, n: i + 1, state, label: navLabel(state, isSubjectiveQ(item)) };
   });
+  const pendingN = navItems.filter((x) => x.state === "pending").length;
   const activeId = useAnsNavSpy(navItems.map((x) => x.id));
   if (!qs.length) return <div className="exam-ov-empty">试卷题目未就绪。</div>;
   return (
-    <AnsDetailLayout nav={<AnswerQNav title="题目导航" items={navItems} activeId={activeId} />}>
+    <AnsDetailLayout nav={<AnswerQNav items={navItems} activeId={activeId} pendingN={pendingN} />}>
       <div className="ans-sheet">
-      {qs.map((item, i) => {
-        const pick = ans[item.id];
-        const subj = item.type === "简答";
-        const score = Number(item.score) || Math.round(100 / Math.max(1, qs.length));
-        const answered = pick != null && pick !== "";
-        const ok = !subj && Number(pick) === Number(item.a);
-        const mark = subj ? (row.reviewed ? "已批阅" : "待批阅") : !answered ? "未作答" : ok ? "正确" : "错误";
-        const opts = item.options || [];
-        const correctIdx = Number(item.a);
-        const pickIdx = Number(pick);
-        return (
-          <div key={item.id} id={`ans-q-${item.id}`} className="ans-q">
-            <div className="ans-q-h">
-              <b className="num">{i + 1}.</b>
-              <span>{item.type || "单选"}</span>
-              <span className="num">{score} 分</span>
-              <StatusTag label={mark} />
-            </div>
-            <p className="ans-q-stem">{item.q}</p>
-            {subj ? (
-              <p className="muted">{answered ? String(pick) : "未作答"}</p>
-            ) : (
-              <ul className="ans-opts">
-                {opts.map((t, oi) => {
-                  const isPick = answered && oi === pickIdx;
-                  const isOk = oi === correctIdx;
-                  return (
-                    <li
-                      key={t}
-                      className={`ans-opt${isPick ? " is-pick" : ""}${isOk ? " is-ok" : ""}`}
+        {qs.map((item, i) => {
+          const pick = ans[item.id];
+          const subj = isSubjectiveQ(item);
+          const maxPts = Number(item.score) || Math.round(100 / Math.max(1, qs.length));
+          const answered = theoryQuestionAnswered(item, ans);
+          const ok = subj ? null : theoryQuestionCorrect(item, ans);
+          const graded = subj ? subjGrade(row, item.id) : null;
+          const mark = subj
+            ? row.reviewed || graded != null
+              ? `已批 ${graded ?? 0}`
+              : answered
+                ? "待批阅"
+                : "未作答"
+            : !answered
+              ? "未作答"
+              : ok
+                ? "正确"
+                : "错误";
+          const opts = item.type === "判断" && !(item.options || []).length ? ["是", "否"] : item.options || [];
+          const keys = optIndexes(item.a);
+          const picked = optIndexes(pick);
+          const showGrade = subj && answered && !row.reviewed;
+          const earned = subj
+            ? graded
+            : !answered
+              ? 0
+              : ok
+                ? maxPts
+                : 0;
+          const ptsTone = earned == null ? " is-wait" : earned >= maxPts ? " is-ok" : earned > 0 ? " is-half" : " is-bad";
+          return (
+            <div key={item.id} id={`ans-q-${item.id}`} className={`ans-q${showGrade ? " is-subj-pending" : ""}`}>
+              <div className="ans-q-h">
+                <b className="num">{i + 1}.</b>
+                <span>{item.type || "单选"}</span>
+                <StatusTag label={mark} />
+                <span className={`ans-q-pts num${ptsTone}`}>
+                  {earned == null ? "—" : earned}
+                  <i> / {maxPts}</i>
+                </span>
+              </div>
+              <p className="ans-q-stem">{item.q}</p>
+              {subj ? (
+                <>
+                  {answered ? <div className="ans-subj">{String(pick)}</div> : <p className="muted">未作答</p>}
+                  {item.refAnswer ? (
+                    <p className="ans-q-ref">
+                      <span className="ans-lab">参考</span>
+                      {item.refAnswer}
+                    </p>
+                  ) : null}
+                  {item.rubric?.trim() ? (
+                    <p className="ans-q-ref">
+                      <span className="ans-lab">要点</span>
+                      {item.rubric.trim()}
+                    </p>
+                  ) : null}
+                </>
+              ) : (
+                <ul className="ans-opts">
+                  {opts.map((t, oi) => {
+                    const isPick = picked.indexOf(oi) >= 0;
+                    const isKey = keys.indexOf(oi) >= 0;
+                    const cls = [
+                      "ans-opt",
+                      isKey ? "is-key" : "",
+                      isPick && !isKey ? "is-bad" : "",
+                      isPick && isKey ? "is-pick" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ");
+                    return (
+                      <li key={`${item.id}-${oi}`} className={cls}>
+                        <span className="num">{optionLetter(oi)}</span>
+                        {t}
+                        {isKey ? <span className="ans-opt-mark">正解</span> : null}
+                        {isPick && !isKey ? <span className="ans-opt-mark is-bad">作答</span> : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {showGrade ? (
+                <div className="ans-subj-grade">
+                  {item.explain?.trim() && !item.refAnswer ? <p className="muted">解析：{item.explain.trim()}</p> : null}
+                  <div className="ans-grade-act" role="group" aria-label="给分">
+                    <label className="ans-grade-input-wrap">
+                      得分
+                      <input
+                        className="ans-grade-input num"
+                        type="number"
+                        min={0}
+                        max={maxPts}
+                        step={1}
+                        value={graded ?? ""}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          if (v === "") return;
+                          const n = Number(v);
+                          if (!Number.isFinite(n)) return;
+                          onGrade(item.id, Math.min(maxPts, Math.max(0, n)));
+                        }}
+                      />
+                      <span className="muted">/ {maxPts}</span>
+                    </label>
+                    <button type="button" className={`btn btn-sm${graded === maxPts ? " btn-primary" : ""}`} onClick={() => onGrade(item.id, maxPts)}>
+                      满分
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn btn-sm${graded != null && graded !== maxPts && graded !== 0 ? " btn-primary" : ""}`}
+                      onClick={() => onGrade(item.id, Math.round(maxPts / 2))}
                     >
-                      <span className="num">{optLetter(oi)}</span>
-                      {t}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            {subj ? null : ok ? (
-              <p className="ans-q-result">正确</p>
-            ) : (
-              <p className="ans-q-result">
-                学员：{answered ? `${optLetter(pickIdx)} ${optionText(item, pick)}` : "未作答"}
-                {" · "}
-                正确：{optLetter(correctIdx)} {optionText(item, item.a)}
-              </p>
-            )}
-          </div>
-        );
-      })}
+                      半分
+                    </button>
+                    <button type="button" className={`btn btn-sm${graded === 0 ? " btn-primary" : ""}`} onClick={() => onGrade(item.id, 0)}>
+                      0 分
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+              {!subj && item.explain?.trim() ? (
+                <p className="ans-q-ref">
+                  <span className="ans-lab">解析</span>
+                  {item.explain.trim()}
+                </p>
+              ) : null}
+            </div>
+          );
+        })}
       </div>
     </AnsDetailLayout>
   );
 }
 
-function SopSheet({
-  data,
-  ex,
-  row,
-  qs,
-  total,
-  score,
-}: {
-  data: TrainingData;
-  ex: ExamSession;
-  row: ExamRow;
-  qs: Question[];
-  total: number;
-  score: number;
-}) {
-  const raw = rowDeducts(data, ex, row);
-  const hits = qs.map((q) => {
-    const rec = raw.find((d) => d.indexOf(q.q) >= 0 || (!!q.point && d.indexOf(q.point) >= 0));
-    const n = rec ? deductAmt(q) : 0;
-    return { step: q.point || q.q, rec: rec || "—", n, q };
-  });
-  const listed = hits.reduce((s, x) => s + x.n, 0);
-  const deduct = listed || Math.max(0, total - score);
-  const rest = Math.max(0, deduct - listed);
-  const stepNav = hits.map((x, i) => ({
-    id: `ans-step-${x.q.id}`,
-    n: i + 1,
-    state: (x.n > 0 ? "deduct" : "ok") as QNavState,
-  }));
-  const activeId = useAnsNavSpy(stepNav.map((x) => x.id));
+function SopSheet({ data, ex, row }: { data: TrainingData; ex: ExamSession; row: ExamRow }) {
+  const errorLog = examRowErrorLog(data, ex, row);
   return (
-    <AnsDetailLayout nav={<AnswerStepNav items={stepNav} activeId={activeId} />}>
-      <div className="ans-sheet">
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>步骤</th>
-              <th>记录</th>
-              <th>扣分</th>
-            </tr>
-          </thead>
-          <tbody>
-            {hits.length
-              ? hits.map((x) => (
-                  <tr key={x.q.id} id={`ans-step-${x.q.id}`}>
-                    <td>{x.step}</td>
-                    <td>{x.rec}</td>
-                    <td className="num">{x.n ? `−${x.n}` : "0"}</td>
-                  </tr>
-                ))
-              : raw.length
-                ? raw.map((d) => (
-                    <tr key={d}>
-                      <td>—</td>
-                      <td>{d}</td>
-                      <td className="num">—</td>
-                    </tr>
-                  ))
-                : (
-                    <tr>
-                      <td colSpan={3}>无扣分记录</td>
-                    </tr>
-                  )}
-            {rest ? (
+    <div className="ans-sheet">
+      <h3 className="ans-sheet-title">操作记录</h3>
+      {errorLog.length ? (
+        <div className="table-wrap">
+          <table>
+            <thead>
               <tr>
-                <td>其他</td>
-                <td>过程扣分</td>
-                <td className="num">−{rest}</td>
+                <th>步骤</th>
+                <th>操作</th>
+                <th>操作类型</th>
+                <th>扣分类型</th>
+                <th className="num">分值</th>
               </tr>
-            ) : null}
-          </tbody>
-        </table>
-      </div>
-      <p className="ans-q-result">
-        满分 <span className="num">{total}</span>
-        {" − "}
-        扣分 <span className="num">{deduct}</span>
-        {" = "}
-        得分 <span className="num">{score}</span>
-      </p>
-      </div>
-    </AnsDetailLayout>
+            </thead>
+            <tbody>
+              {errorLog.map((rec, i) => (
+                <tr key={`${rec.summary}-${rec.stepId}-${i}`}>
+                  <td>{rec.stepTitle || rec.stepId || "—"}</td>
+                  <td>
+                    {rec.opId ? (
+                      <span className="mono">
+                        {rec.opId}
+                        {rec.opDoneLabel ? ` ${rec.opDoneLabel}` : ""}
+                      </span>
+                    ) : (
+                      rec.opDoneLabel || "—"
+                    )}
+                  </td>
+                  <td>{rec.opHow || "—"}</td>
+                  <td>{rec.faultKind}</td>
+                  <td className="num">−{rec.points}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="muted">尚无记录。</p>
+      )}
+    </div>
   );
 }
 

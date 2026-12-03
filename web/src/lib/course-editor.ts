@@ -8,7 +8,13 @@ import {
 } from "@/data/pxzPipelineIds";
 import { PXZ_PHASE_QUIZ_SEEDS } from "@/data/pxzPhaseQuizzes";
 import { clone, nowStamp, uid } from "@/lib/clone";
-import { applyQuestionType, defaultOptionsForType, type QuestionDraft } from "@/lib/question-bank";
+import {
+  applyQuestionType,
+  defaultOptionsForType,
+  judgeOptionsCopy,
+  normalizeJudgeAnswer,
+  type QuestionDraft,
+} from "@/lib/question-bank";
 import { isSceneMultiSelect } from "@/lib/sim-op-engine";
 import { HOW_SCENE_MULTI, isSceneMultiHow, normalizePackHow } from "@/lib/sim-pack-how";
 import type {
@@ -668,20 +674,65 @@ export function migratePxzAnnualQuizzes(c: TeachCourse) {
     if (PXZ_PHASE_QUIZ_SEEDS.some((s) => s.id === q.id)) return true;
     return !/^pxz-annual-q\d+$/.test(q.id);
   });
+  const seedIds = new Set(PXZ_PHASE_QUIZ_SEEDS.map((s) => s.id));
+  list = list.filter((q) => !q.phaseId || seedIds.has(q.id));
   PXZ_PHASE_QUIZ_SEEDS.forEach((seed) => {
     const i = list.findIndex((q) => q.id === seed.id);
+    const snap = JSON.parse(JSON.stringify(seed)) as TeachQuiz;
     if (i < 0) {
-      list.push(JSON.parse(JSON.stringify(seed)) as TeachQuiz);
+      list.push(snap);
       return;
     }
     if (!list[i].phaseId) list[i].phaseId = seed.phaseId;
-    if (!list[i].questions?.length) list[i].questions = JSON.parse(JSON.stringify(seed.questions));
+    list[i].questions = snap.questions;
+    list[i].minutes = snap.minutes;
+    list[i].pass = snap.pass;
+    list[i].title = snap.title;
   });
   c.quizzes = list;
 }
 
 export const QUIZ_STATUSES = ["草稿", "已发布"] as const;
 export const QUIZ_EDITOR_TYPES = ["单选", "多选", "判断"] as const;
+
+export const QUIZ_SECTION_TITLES = ["单选题", "多选题", "判断题"] as const;
+
+export function quizSectionTitleForType(type: string) {
+  if (type === "单选") return "单选题";
+  if (type === "多选") return "多选题";
+  if (type === "判断") return "判断题";
+  return type || "题目";
+}
+
+/** 随堂测按题型章节：插入到该章节末尾 */
+export function insertQuizQuestionsByType(questions: TeachQuizQuestion[], items: TeachQuizQuestion[]) {
+  const next = questions.slice();
+  const order = QUIZ_EDITOR_TYPES as readonly string[];
+  items.forEach((item) => {
+    const t = item.type;
+    let insertAt = next.length;
+    for (let i = next.length - 1; i >= 0; i--) {
+      if (next[i].type === t) {
+        insertAt = i + 1;
+        break;
+      }
+    }
+    if (insertAt === next.length) {
+      const ti = order.indexOf(t as (typeof order)[number]);
+      if (ti >= 0) {
+        for (let j = 0; j < next.length; j++) {
+          const ji = order.indexOf(next[j].type as (typeof order)[number]);
+          if (ji >= 0 && ji > ti) {
+            insertAt = j;
+            break;
+          }
+        }
+      }
+    }
+    next.splice(insertAt, 0, item);
+  });
+  return next;
+}
 
 export { applyQuestionType } from "@/lib/question-bank";
 
@@ -954,7 +1005,6 @@ function buildDefaultQuizzes(c: TeachCourse): TeachQuiz[] {
             id: uid("tqq"),
             q: item.q,
             type: "单选",
-            point: ch,
             options: item.options?.slice() || defaultOptionsForType("单选"),
             a: item.a ?? 0,
           }))
@@ -963,7 +1013,6 @@ function buildDefaultQuizzes(c: TeachCourse): TeachQuiz[] {
               id: uid("tqq"),
               q: `进入「${ch}」相关作业前，应先完成哪项确认？`,
               type: "单选",
-              point: ch,
               options: ["查阅检修方案并对照现场", "直接凭经验开工", "先送电再挂牌", "跳过隔离快速进入"],
               a: 0,
             },
@@ -971,7 +1020,6 @@ function buildDefaultQuizzes(c: TeachCourse): TeachQuiz[] {
               id: uid("tqq"),
               q: `「${ch}」相关关键步骤可否跳过？`,
               type: "判断",
-              point: ch,
               options: ["是", "否"],
               a: 1,
             },
@@ -1024,23 +1072,16 @@ function optionLabel(i: number) {
   return `选项 ${String.fromCharCode(65 + i)}`;
 }
 
-export function normalizeQuizQuestion(item: TeachQuizQuestion, hint?: { chapter?: string }) {
+export function normalizeQuizQuestion(item: TeachQuizQuestion, _hint?: { chapter?: string }) {
   if (!item.id) item.id = uid("tqq");
   if (item.type === "关键安全") item.type = "单选";
   if (item.type !== "单选" && item.type !== "判断" && item.type !== "多选") item.type = "单选";
 
-  const point = (item.point || hint?.chapter || "未分类").trim();
-  item.point = point;
-  item.q = item.q?.trim() || `关于「${point}」的随堂考查`;
+  item.q = item.q?.trim() || "（未填写题干）";
 
   if (item.type === "判断") {
-    const raw = item.options || [];
-    item.options = [
-      raw[0]?.trim() || "是",
-      raw[1]?.trim() || "否",
-    ];
-    const a = typeof item.a === "number" ? item.a : 0;
-    item.a = a >= 0 && a < 2 ? a : 0;
+    item.options = judgeOptionsCopy();
+    item.a = normalizeJudgeAnswer(item.a);
     return;
   }
 
@@ -1068,7 +1109,7 @@ export function normalizeQuizQuestion(item: TeachQuizQuestion, hint?: { chapter?
 export function normalizeQuiz(quiz: TeachQuiz, course?: TeachCourse) {
   const chapter = course?.chapters?.[0];
   (quiz.questions || []).forEach((item, i) => {
-    normalizeQuizQuestion(item, { chapter: item.point || course?.chapters?.[i] || chapter });
+    normalizeQuizQuestion(item, { chapter: course?.chapters?.[i] || chapter });
   });
 }
 
@@ -1266,8 +1307,6 @@ export function draftFromQuizQuestion(item?: TeachQuizQuestion): QuestionDraft {
   return {
     q: item?.q || "",
     type,
-    point: item?.point || "",
-    difficulty: "中",
     options,
     a:
       item?.type === "多选"
@@ -1279,6 +1318,7 @@ export function draftFromQuizQuestion(item?: TeachQuizQuestion): QuestionDraft {
         : typeof item?.a === "number"
           ? item.a
           : 0,
+    explain: item?.explain || "",
     refAnswer: "",
     rubric: "",
   };
@@ -1289,7 +1329,7 @@ export function isQuizObjectiveType(type: string) {
 }
 
 export function newBlankQuizQuestion(): TeachQuizQuestion {
-  return { id: uid("tqq"), q: "", type: "单选", point: "未分类", options: ["", "", "", ""], a: 0, explain: "" };
+  return { id: uid("tqq"), q: "", type: "单选", options: ["", "", "", ""], a: 0, explain: "" };
 }
 
 export function gradeQuizAnswers(
@@ -1352,17 +1392,14 @@ export function quizQuestionFromBank(q: Question): TeachQuizQuestion | null {
   if (!type) return null;
   const options = q.options?.length ? q.options.slice() : defaultOptionsForType(type);
   if (type === "判断") {
-    const opts = options.length >= 2 ? options.slice(0, 2) : ["是", "否"];
-    const a = typeof q.a === "number" ? q.a : 0;
     return {
       id: uid("tqq"),
       bankQid: q.id,
       q: q.q,
       type,
-      point: q.point?.trim() || "未分类",
-      options: opts,
-      a: a < opts.length ? a : 0,
-      explain: q.refAnswer?.trim() || "",
+      options: judgeOptionsCopy(),
+      a: normalizeJudgeAnswer(q.a),
+      explain: q.explain?.trim() || q.refAnswer?.trim() || "",
     };
   }
   const opts = options.map((o) => o.trim()).filter(Boolean);
@@ -1376,10 +1413,9 @@ export function quizQuestionFromBank(q: Question): TeachQuizQuestion | null {
       bankQid: q.id,
       q: q.q,
       type,
-      point: q.point?.trim() || "未分类",
       options: opts,
       a: [...new Set(keys)].sort((x, y) => x - y),
-      explain: q.refAnswer?.trim() || "",
+      explain: q.explain?.trim() || q.refAnswer?.trim() || "",
     };
   }
   const a = typeof q.a === "number" ? q.a : 0;
@@ -1388,10 +1424,9 @@ export function quizQuestionFromBank(q: Question): TeachQuizQuestion | null {
     bankQid: q.id,
     q: q.q,
     type,
-    point: q.point?.trim() || "未分类",
     options: opts,
     a: a >= 0 && a < opts.length ? a : 0,
-    explain: q.refAnswer?.trim() || "",
+    explain: q.explain?.trim() || q.refAnswer?.trim() || "",
   };
 }
 
@@ -1399,25 +1434,26 @@ export function quizQuestionFromDraft(draft: QuestionDraft): { ok: true; item: T
   const q = draft.q.trim();
   if (!q) return { ok: false, error: "请填写题干" };
   const type = draft.type;
-  const point = draft.point.trim() || "未分类";
+  const explain = draft.explain.trim();
   if (type === "判断") {
-    const options = draft.options.length >= 2 ? draft.options.slice(0, 2) : ["是", "否"];
-    const a = typeof draft.a === "number" ? draft.a : 0;
-    return { ok: true, item: { q, type, point, options, a } };
+    return {
+      ok: true,
+      item: { q, type, options: judgeOptionsCopy(), a: normalizeJudgeAnswer(draft.a), explain: explain || undefined },
+    };
   }
   if (type === "单选") {
     const options = draft.options.map((o) => o.trim()).filter(Boolean);
     if (options.length < 2) return { ok: false, error: "至少填写两个选项" };
     const a = typeof draft.a === "number" ? draft.a : 0;
     if (a < 0 || a >= options.length) return { ok: false, error: "请选择正确答案" };
-    return { ok: true, item: { q, type, point, options, a } };
+    return { ok: true, item: { q, type, options, a, explain: explain || undefined } };
   }
   if (type === "多选") {
     const options = draft.options.map((o) => o.trim()).filter(Boolean);
     if (options.length < 2) return { ok: false, error: "至少填写两个选项" };
     const keys = Array.isArray(draft.a) ? draft.a.filter((i) => i >= 0 && i < options.length) : [];
     if (!keys.length) return { ok: false, error: "请选择正确答案" };
-    return { ok: true, item: { q, type, point, options, a: [...new Set(keys)].sort((x, y) => x - y) } };
+    return { ok: true, item: { q, type, options, a: [...new Set(keys)].sort((x, y) => x - y), explain: explain || undefined } };
   }
   return { ok: false, error: "不支持的题型" };
 }

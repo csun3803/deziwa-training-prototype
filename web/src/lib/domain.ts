@@ -1,7 +1,9 @@
 import { QUIZ, SOP, USERS } from "@/data/seed";
 import { ensureCoursePack, ensureCourseQuizzes, quizIsVisibleToLearners, resolveLearnerQuiz } from "@/lib/course-editor";
-import { cloneQuestion } from "@/data/runtime";
-import { addDaysYmd, hitAll, todayYmd, toRoute, uniq } from "@/lib/clone";
+import { cloneQuestion, questionsForPaper } from "@/data/runtime";
+import { addDaysYmd, hitAll, nowStamp, todayYmd, toRoute, uniq } from "@/lib/clone";
+import { isSubjectiveQ } from "@/lib/paper-editor";
+import { fillTheoryQuestionScores } from "@/lib/paper-editor";
 import { isSopOnlyKind } from "@/lib/paper-kind";
 import { learnerCourseProgressBreakdown } from "@/lib/phase-quiz";
 import type {
@@ -21,6 +23,8 @@ import type {
   TrainingData,
   User,
 } from "@/types/training";
+
+export { nowStamp } from "@/lib/clone";
 
 export function userOf(data: TrainingData): User | null {
   if (!data.session.userId) return null;
@@ -314,6 +318,13 @@ export function personClass(data: TrainingData, name: string) {
   return (p && (p.group || p.post)) || "—";
 }
 
+export function personPost(data: TrainingData, name: string, row?: { post?: string }) {
+  const fromRow = row?.post?.trim();
+  if (fromRow) return fromRow;
+  const p = data.people.find((x) => x.name === name);
+  return p?.post?.trim() || "—";
+}
+
 export function examFollowsPlan(ex: ExamSession) {
   return !!(ex && ex.tplId && examWindowOpen(ex) && !ex.cancelled);
 }
@@ -384,12 +395,8 @@ export function paperTplTaskForExam(data: TrainingData, ex: ExamSession) {
   return tplTaskList(data, inst).find((t) => isPaperTplTask(t.type) && t.objectId === ex.paperId) || null;
 }
 
-export function examFailRetrainEnabled(data: TrainingData, ex: ExamSession) {
-  const ids = examPlanCoursePrereqs(data, ex);
-  if (!ids.length) return false;
-  const tt = paperTplTaskForExam(data, ex);
-  if (tt && tt.retrainOnFail === false) return false;
-  return true;
+export function examFailRetrainEnabled(_data: TrainingData, _ex: ExamSession) {
+  return false;
 }
 
 export function examRetrainCourseIds(data: TrainingData, ex: ExamSession) {
@@ -401,8 +408,8 @@ export function examRetrainCourseIds(data: TrainingData, ex: ExamSession) {
 export function examRetrainOn(ex?: ExamSession | null, data?: TrainingData) {
   if (!ex) return false;
   if (data && ex.tplId) return examFailRetrainEnabled(data, ex);
-  if (data) return examRetrainCourseIds(data, ex).length > 0;
-  return !!(ex.retrain && examCourseId(ex));
+  if (ex.retrain && examCourseId(ex) && !ex.tplId) return examRetrainCourseIds(data || ({} as TrainingData), ex).length > 0;
+  return false;
 }
 
 export function examRetrainLabel(ex?: ExamSession | null, data?: TrainingData) {
@@ -451,8 +458,8 @@ export function examRowCanMakeup(
 export function examFailHint(ex: ExamSession, data?: TrainingData) {
   const rt = examRetrainOn(ex, data);
   const mk = examAllowsMakeup(ex);
-  if (rt && mk) return "未及格，须先完成前置课程补学，完成后可补考。";
-  if (rt) return "未及格，须先完成前置课程补学。";
+  if (mk) return "未及格，本场允许补考。";
+  if (rt) return "未及格。";
   if (mk) return "未及格，可补考。";
   return "未及格，本场不允许补考。";
 }
@@ -484,7 +491,7 @@ export function learnerSessions(data: TrainingData) {
   if (!u) return [];
   return data.sessions
     .map((ex, i) => ({ ex, i }))
-    .filter(({ ex }) => ex.rows.some((r) => r.name === u.name))
+    .filter(({ ex }) => Boolean(ex.tplId?.trim()) && ex.rows.some((r) => r.name === u.name))
     .sort((a, b) => {
       const ap = isPxzExamSession(a.ex) ? 0 : 1;
       const bp = isPxzExamSession(b.ex) ? 0 : 1;
@@ -499,6 +506,47 @@ export function examRec(data: TrainingData, sid: string) {
   return data.session.examBySession[sid];
 }
 
+/** 学员作答同步到场次名册（管理端阅卷、名册读 row，不读 examBySession） */
+export function mirrorTheoryAnswersToRow(data: TrainingData, exId: string, personName: string, ans: Record<string, unknown>) {
+  const ex = data.sessions.find((s) => s.id === exId);
+  if (!ex || ex.kind !== "理论") return;
+  const row = ensureExamRow(data, ex, personName);
+  if (row.score != null) return;
+  row.ans = { ...ans };
+  row.inProgress = true;
+}
+
+/** 理论交卷：分数、答案、提交时间写入场次 row，供管理端名册与作答详情 */
+export function persistTheoryExamRow(
+  data: TrainingData,
+  ex: ExamSession,
+  personName: string,
+  part: { score: number; ans: Record<string, unknown>; questions: Question[] },
+) {
+  const sess = data.sessions.find((s) => s.id === ex.id) ?? ex;
+  const row = ensureExamRow(data, sess, personName);
+  const at = nowStamp();
+  const hasSubjective = part.questions.some((q) => isSubjectiveQ(q));
+  row.score = part.score;
+  row.ans = { ...part.ans };
+  row.submittedAt = at;
+  row.inProgress = false;
+  row.online = false;
+  row.attemptsUsed = (row.attemptsUsed || 0) + 1;
+  row.status = "已交卷";
+  if (hasSubjective) row.reviewed = false;
+  else if (row.reviewed == null) row.reviewed = true;
+}
+
+function ensureExamRow(data: TrainingData, ex: ExamSession, personName: string): ExamRow {
+  let row = ex.rows.find((r) => r.name === personName);
+  if (row) return row;
+  const p = data.people.find((x) => x.name === personName);
+  row = { name: personName, post: p?.post || "", score: null, status: "未考" };
+  ex.rows.push(row);
+  return row;
+}
+
 export function examTaskDone(data: TrainingData, id: string) {
   const ex = sessionById(data, id);
   if (!ex) return false;
@@ -508,7 +556,6 @@ export function examTaskDone(data: TrainingData, id: string) {
   if ((ex.kind === "实训" || ex.kind === "实操") && ex.paperId === "paper-liner") return !!(data.session.sopExam && data.session.sopExam.done.liner);
   const rec = data.session.examBySession[id];
   if (rec && rec.score != null) return true;
-  if (id === "ex-theory-11" && data.session.examScore != null) return true;
   return false;
 }
 
@@ -521,7 +568,6 @@ export function examTaskScore(data: TrainingData, id: string) {
   if ((ex.kind === "实训" || ex.kind === "实操") && ex.paperId === "paper-liner" && data.session.sopExam?.done.liner) return data.session.sopExam.score;
   const rec = data.session.examBySession[id];
   if (rec && rec.score != null) return rec.score;
-  if (id === "ex-theory-11") return data.session.examScore;
   return null;
 }
 
@@ -641,16 +687,6 @@ export function examEnterBlock(data: TrainingData, ex: ExamSession, name: string
       return { type: "prereq" as const, text: "请先完成：" + miss.map((id) => teachCourseTitle(data, id)).join("、"), courseId: miss[0] };
     }
   }
-  if (examRetrainOn(ex, data)) {
-    const rt = openExamRetrain(data, ex, name);
-    if (rt) {
-      const text =
-        examAllowsMakeup(ex) && row && row.score != null
-          ? "请先完成前置课程补学（第" + rt.round + "轮）后再补考。"
-          : "请先完成前置课程补学（第" + rt.round + "轮）。";
-      return { type: "retrain" as const, rt, text, courseId: rt.courseId };
-    }
-  }
   if (!row || row.score == null) return null;
   if (row.score >= examPassLine(ex)) return null;
   if (makeupLeft(ex, row)) return null;
@@ -711,48 +747,37 @@ export function maybeFinishRetrain(data: TrainingData, name: string, courseId: s
   if (allDone) row.retrainStatus = "复训完成";
 }
 
-export function applyExamFail(data: TrainingData, ex: ExamSession, name: string) {
-  if (!examRetrainOn(ex, data)) return;
-  const courseIds = examRetrainCourseIds(data, ex);
-  if (!courseIds.length) return;
-  const u = userOf(data);
-  let lastRound = 1;
-  courseIds.forEach((courseId, i) => {
-    let rt = data.retrains.find((r) => r.name === name && r.courseId === courseId && (r.examId === ex.id || !r.examId));
-    if (rt) {
-      rt.status = "复训中";
-      rt.round += 1;
-      if (rt.reasons.indexOf("不合格") < 0) rt.reasons.push("不合格");
-      rt.examId = ex.id;
-      rt.tplId = rt.tplId || ex.tplId || "";
-      rt.history = rt.history || [];
-      rt.history.push({ round: rt.round, reason: "不合格", at: todayYmd() });
-    } else {
-      rt = {
-        id: "rt-" + Date.now() + "-" + i,
-        name,
-        courseId,
-        itemId: "",
-        examId: ex.id,
-        tplId: ex.tplId || "",
-        kind: "补学",
-        round: 1,
-        reasons: ["不合格"],
-        status: "复训中",
-        due: addDaysYmd(14),
-        result: "",
-        history: [{ round: 1, reason: "不合格", at: todayYmd() }],
-      };
-      data.retrains.unshift(rt);
-    }
-    lastRound = rt.round;
-    if (u && u.name === name) resetCourseProgress(data, courseId);
-  });
+export function applyExamFail(_data: TrainingData, _ex: ExamSession, _name: string) {
+  // 不及格仅依场次补考次数，不生成补学、不重置关联课程进度（周期复训另开班次）。
+}
+
+export type LearnerExamFilterKey =
+  | "all"
+  | "wait"
+  | "prereq"
+  | "pending"
+  | "makeup"
+  | "pass"
+  | "fail"
+  | "miss";
+
+export function learnerExamFilterKey(data: TrainingData, ex: ExamSession, name: string): LearnerExamFilterKey {
+  const st = sessionStatus(ex);
+  const score = examTaskScore(data, ex.id);
+  const done = examTaskDone(data, ex.id);
+  const passLine = examPassLine(ex);
+  const pass = score != null && score >= passLine;
+  const block = examEnterBlock(data, ex, name);
   const row = ex.rows.find((r) => r.name === name);
-  if (row) {
-    row.retrainStatus = "复训中";
-    row.retrainRound = lastRound;
-  }
+  const canMakeup = examRowCanMakeup(ex, row, score, passLine, data);
+  if (st === "待开考") return "wait";
+  if (block?.type === "prereq") return "prereq";
+  if (canMakeup) return "makeup";
+  if (done && pass) return "pass";
+  if (st === "已结束" && !done) return "miss";
+  if (done && score != null && !pass) return "fail";
+  if (block?.type === "nomakeup") return "fail";
+  return "pending";
 }
 
 export function resetCourseProgress(data: TrainingData, courseId: string) {
@@ -797,33 +822,70 @@ export function syncPersonObjectProgress(
 export function syncLearnerScores(data: TrainingData) {
   const u = userOf(data);
   data.sessions.forEach((ex) => {
-    const g = ex.rows.find((r) => r.name === "刚工") || (u && ex.rows.find((r) => r.name === u.name));
+    const name = u?.name || "刚工";
+    const g = ex.rows.find((r) => r.name === name);
     if (!g) return;
     if (ex.kind === "理论") {
       const rec = data.session.examBySession[ex.id];
-      const score = rec && rec.score != null ? rec.score : ex.id === "ex-theory-11" ? data.session.examScore : null;
-      if (score != null) {
+      const score = rec && rec.score != null ? rec.score : null;
+      if (score != null && g.score == null) {
+        const qs = examQuestions(ex, data);
+        persistTheoryExamRow(data, ex, name, { score, ans: rec.ans || {}, questions: qs });
+      } else if (score != null) {
         g.score = score;
-        if (g.status === "未考" || g.status === "未开考" || g.status === "缺考") g.status = "已交卷";
+        if (!g.submittedAt) g.submittedAt = nowStamp();
+        if (!g.ans || !Object.keys(g.ans).length) g.ans = { ...(rec?.ans || {}) };
+        if (g.status === "未考" || g.status === "未开考" || g.status === "缺考" || g.status === "待考") g.status = "已交卷";
+        g.inProgress = false;
+        g.online = false;
       }
     }
-    if ((ex.kind === "实训" || ex.kind === "实操") && ex.id === "ex-sop-11" && data.session.sopExam?.done.liner) {
+    if ((ex.kind === "实训" || ex.kind === "实操") && ex.paperId === "paper-liner" && data.session.sopExam?.done.liner) {
       g.score = data.session.sopExam.score;
       g.deduct = (data.session.sopExam.deduct || []).slice();
       g.log = (data.session.sopExam.log || []).slice();
       if (g.status === "未考" || g.status === "未开考" || g.status === "缺考" || g.status === "待考") g.status = "已交卷";
     }
-    if ((ex.kind === "实训" || ex.kind === "实操") && ex.id === "ex-pxz-open" && data.session.pxzPractice?.finished) {
-      g.score = data.session.pxzPractice.score;
-      g.deduct = (data.session.pxzPractice.deduct || []).slice();
+    if ((ex.kind === "实训" || ex.kind === "实操") && ex.ueCourseId === "pxz-annual" && data.session.pxzPractice?.finished) {
+      const pxz = data.session.pxzPractice;
+      g.score = pxz.score;
+      g.deduct = (pxz.deduct || []).slice();
+      if (pxz.errorLog?.length) g.errorLog = pxz.errorLog.slice();
       if (g.status === "未考" || g.status === "未开考" || g.status === "缺考" || g.status === "待考") g.status = "已交卷";
     }
   });
 }
 
-export function examQuestions(ex: ExamSession): Question[] {
-  if (ex.snapshot?.questions?.length) return ex.snapshot.questions;
-  return (EXAM_FALLBACK() as Question[]);
+function paperQuestionsForExam(data: TrainingData, paperId: string): Question[] {
+  const p = paperById(data, paperId);
+  if (!p) return [];
+  const questions = p.questions?.length ? p.questions : questionsForPaper(data.banks, p);
+  if (!questions.length) return [];
+  const map = Object.fromEntries(questions.map((q) => [q.id, q]));
+  const out: Question[] = [];
+  const seen = new Set<string>();
+  (p.sections || []).forEach((sec) => {
+    (sec.qids || []).forEach((id) => {
+      if (seen.has(id) || !map[id]) return;
+      seen.add(id);
+      out.push(map[id]);
+    });
+  });
+  const ordered = out.length ? out : questions;
+  return ordered.filter((q) => q.type === "单选" || q.type === "多选" || q.type === "判断" || q.type === "简答");
+}
+
+export function examQuestions(ex: ExamSession, data?: TrainingData): Question[] {
+  if (ex.snapshot?.questions?.length) return fillTheoryQuestionScores(ex.snapshot.questions);
+  if (data && ex.paperId) {
+    const qs = paperQuestionsForExam(data, ex.paperId);
+    if (qs.length) return fillTheoryQuestionScores(qs);
+  }
+  return fillTheoryQuestionScores(EXAM_FALLBACK() as Question[]);
+}
+
+export function examQuestionCount(ex: ExamSession, data: TrainingData) {
+  return examQuestions(ex, data).length;
 }
 
 function EXAM_FALLBACK(): Question[] {

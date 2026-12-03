@@ -1,8 +1,10 @@
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { AppLink as Link } from "@/components/common/AppLink";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AppChrome } from "@/components/chrome/AppChrome";
 import { FilterBar, FilterSearch, FilterSelect, emptyRow } from "@/components/common/FilterBar";
+import { SysPager } from "@/components/common/SysPager";
+import { useListPager } from "@/hooks/useListPager";
 import { Modal } from "@/components/common/Modal";
 import { QuestionForm } from "@/components/common/QuestionForm";
 import { POST_OPTS } from "@/data/seed";
@@ -185,11 +187,13 @@ export function BankPage() {
   const [draft, setDraft] = useState({ "f-course": "全部", "f-q": "" });
   const [applied, setApplied] = useState(draft);
   const [modal, setModal] = useState<BankModal | null>(null);
-  if (!data) return null;
-  const all = theoryBanks(data);
-  const banks = all.filter(
-    (b) => (hitAll(applied["f-course"]) || b.course === applied["f-course"]) && hitKw(applied["f-q"], [b.title, b.posts, b.course]),
+  const all = useMemo(() => (data ? theoryBanks(data) : []), [data]);
+  const banks = useMemo(
+    () => all.filter((b) => (hitAll(applied["f-course"]) || b.course === applied["f-course"]) && hitKw(applied["f-q"], [b.title, b.posts, b.course])),
+    [all, applied],
   );
+  const pager = useListPager(banks, JSON.stringify(applied));
+  if (!data) return null;
   const editing = modal?.kind === "meta" && modal.bankId !== "new" ? all.find((b) => b.id === modal.bankId) : undefined;
   const deleting = modal?.kind === "delete-bank" ? all.find((b) => b.id === modal.bankId) : undefined;
   const deleteRefs = deleting ? papersUsingBank(data, deleting) : [];
@@ -205,7 +209,7 @@ export function BankPage() {
         applyCourseToBank(row, course);
         row.posts = postsVal;
         d.banks.unshift(row);
-        pushAudit(d, "考试管理", "新建题库", row.title);
+        pushAudit(d, "试卷管理", "新建题库", row.title);
       });
       void navigate({ to: "/teach/bank/$id", params: { id: newId } });
       return true;
@@ -216,7 +220,7 @@ export function BankPage() {
       row.title = name.trim();
       applyCourseToBank(row, course);
       row.posts = postsVal;
-      pushAudit(d, "考试管理", "编辑题库", row.title);
+      pushAudit(d, "试卷管理", "编辑题库", row.title);
     });
     return true;
   }
@@ -228,14 +232,14 @@ export function BankPage() {
       const row = d.banks.find((x) => x.id === bankId);
       if (!row) return;
       row.questions.push(...demoImportQuestions(row));
-      pushAudit(d, "考试管理", "导入题目", row.title);
+      pushAudit(d, "试卷管理", "导入题目", row.title);
     });
     void navigate({ to: "/teach/bank/$id", params: { id: bankId } });
     return true;
   }
 
   return (
-    <AppChrome opts={{ crumb: ["考试管理", "题库"] }}>
+    <AppChrome opts={{ crumb: ["试卷管理", "题库"] }}>
       <FilterBar
         onQuery={() => setApplied({ ...draft })}
         onReset={() => {
@@ -271,7 +275,7 @@ export function BankPage() {
           </thead>
           <tbody>
             {banks.length
-              ? banks.map((b) => (
+              ? pager.slice.map((b) => (
                   <tr key={b.id}>
                     <td>{b.title}</td>
                     <td>{b.course || "—"}</td>
@@ -295,6 +299,7 @@ export function BankPage() {
           </tbody>
         </table>
       </div>
+      <SysPager page={pager.page} totalPages={pager.totalPages} totalRows={pager.totalRows} onPage={pager.setPage} />
       {modal?.kind === "meta" ? (
         <BankMetaModal
           title={modal.bankId === "new" ? "新建题库" : "编辑题库"}
@@ -322,7 +327,7 @@ export function BankPage() {
               commit((d) => {
                 const i = d.banks.findIndex((x) => x.id === deleting.id);
                 if (i >= 0) d.banks.splice(i, 1);
-                pushAudit(d, "考试管理", "删除题库", deleting.title);
+                pushAudit(d, "试卷管理", "删除题库", deleting.title);
               });
             }}
           >
@@ -340,12 +345,16 @@ export function BankDetailPage() {
   const [draft, setDraft] = useState({ "f-type": "全部", "f-q": "" });
   const [applied, setApplied] = useState(draft);
   const [modal, setModal] = useState<BankModal | null>(null);
+  const b = data ? theoryBanks(data).find((x) => x.id === id) : undefined;
+  const rows = useMemo(() => {
+    if (!b) return [];
+    return b.questions.filter(
+      (q) => (hitAll(applied["f-type"]) || q.type === applied["f-type"]) && hitKw(applied["f-q"], [q.q, q.course, b.course]),
+    );
+  }, [b, applied]);
+  const pager = useListPager(rows, `${id}|${JSON.stringify(applied)}`);
   if (!data) return null;
-  const b = theoryBanks(data).find((x) => x.id === id);
-  if (!b) return <AppChrome opts={{ crumb: ["考试管理", "题库"] }}>未找到题库。</AppChrome>;
-  const rows = b.questions.filter(
-    (q) => (hitAll(applied["f-type"]) || q.type === applied["f-type"]) && hitKw(applied["f-q"], [q.q, q.course, b.course]),
-  );
+  if (!b) return <AppChrome opts={{ crumb: ["试卷管理", "题库"] }}>未找到题库。</AppChrome>;
   const editingQ = modal?.kind === "question" && modal.q !== "new" ? modal.q : undefined;
   const deletingQ = modal?.kind === "delete-q" ? b.questions.find((q) => q.id === modal.qid) : undefined;
   const qRefs = deletingQ ? papersUsingQuestion(data, deletingQ.id) : [];
@@ -361,17 +370,17 @@ export function BankDetailPage() {
           courseId: bank.courseId,
           course: bank.course,
         });
-        pushAudit(d, "考试管理", "新增题目", item.q);
+        pushAudit(d, "试卷管理", "新增题目", item.q);
       } else {
         const cur = bank.questions.find((x) => x.id === existing.id);
         if (cur) Object.assign(cur, item);
-        pushAudit(d, "考试管理", "编辑题目", item.q);
+        pushAudit(d, "试卷管理", "编辑题目", item.q);
       }
     });
   }
 
   return (
-    <AppChrome opts={{ crumb: ["考试管理", "题库", b.title], back: "/teach/bank", title: b.title, hideHead: true }}>
+    <AppChrome opts={{ crumb: ["试卷管理", "题库", b.title], back: "/teach/bank", title: b.title, hideHead: true }}>
       <div className="page-head">
         <div>
           <h2 className="course-focus-title">{b.title}</h2>
@@ -409,7 +418,7 @@ export function BankDetailPage() {
             {!b.questions.length
               ? emptyRow(3, "还没有题目。")
               : rows.length
-                ? rows.map((q) => (
+                ? pager.slice.map((q) => (
                     <tr key={q.id}>
                       <td>{q.q}</td>
                       <td className="col-type">{q.type}</td>
@@ -427,6 +436,7 @@ export function BankDetailPage() {
           </tbody>
         </table>
       </div>
+      <SysPager page={pager.page} totalPages={pager.totalPages} totalRows={pager.totalRows} onPage={pager.setPage} />
       {modal?.kind === "question" ? (
         <QuestionEditModal
           initial={editingQ}
@@ -444,7 +454,7 @@ export function BankDetailPage() {
               const row = d.banks.find((x) => x.id === b.id);
               if (!row) return;
               row.questions.push(...demoImportQuestions(row));
-              pushAudit(d, "考试管理", "导入题目", row.title);
+              pushAudit(d, "试卷管理", "导入题目", row.title);
             });
           }}
         />
@@ -460,7 +470,7 @@ export function BankDetailPage() {
               if (!row) return;
               const i = row.questions.findIndex((x) => x.id === deletingQ.id);
               if (i >= 0) row.questions.splice(i, 1);
-              pushAudit(d, "考试管理", "删除题目", deletingQ.q);
+              pushAudit(d, "试卷管理", "删除题目", deletingQ.q);
             });
           }}
         >
