@@ -9,6 +9,7 @@ import {
   taskObjectTitle,
   tplTaskList,
 } from "@/lib/domain";
+import { dispatchJobById } from "@/lib/dispatch-jobs";
 import { examSessionForPersonPaper } from "@/lib/training-plan";
 import type { PersonTask, TrainingData } from "@/types/training";
 import { dueRemind, instRemindProfile, type DueRemind } from "@/lib/plan-remind";
@@ -28,6 +29,8 @@ export interface LearnerTodoItem {
 }
 
 function planInstTitle(data: TrainingData, planId: string) {
+  const dj = dispatchJobById(data, planId);
+  if (dj) return dj.title;
   return planTplById(data, planId)?.title || planId;
 }
 

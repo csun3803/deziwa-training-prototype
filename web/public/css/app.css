@@ -859,6 +859,17 @@ tbody tr:hover td { background: color-mix(in oklab, var(--accent) 40%, transpare
   line-height: 1.2;
   white-space: nowrap;
 }
+.sim-stat-err.is-bump {
+  display: inline-block;
+  color: var(--destructive);
+  animation: sim-stat-err-bump 0.55s ease;
+}
+@keyframes sim-stat-err-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.42); }
+  70% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
 .sim-canvas-wrap {
   position: absolute;
   inset: 0;
@@ -1063,6 +1074,31 @@ tbody tr:hover td { background: color-mix(in oklab, var(--accent) 40%, transpare
   color: var(--primary-foreground);
 }
 .sim-node.is-locked { opacity: 0.45; }
+.sim-node--quiz {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.sim-node-quiz-mark {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 10%, var(--background));
+  border: 1px solid color-mix(in oklab, var(--primary) 28%, var(--border));
+}
+.sim-node--quiz.is-done .sim-node-quiz-mark {
+  color: var(--success);
+  border-color: color-mix(in oklab, var(--success) 35%, var(--border));
+  background: color-mix(in oklab, var(--success) 10%, var(--background));
+}
 .sim-checks li.is-done { color: var(--success); }
 .sim-dock-status {
   margin: 0;
@@ -1109,6 +1145,14 @@ tbody tr:hover td { background: color-mix(in oklab, var(--accent) 40%, transpare
 .sim-quiz-opt.is-answer {
   border-color: var(--success);
   background: color-mix(in oklab, var(--success) 12%, var(--background));
+}
+.sim-quiz-opt.is-wrong-pick {
+  border-color: var(--destructive);
+  background: color-mix(in oklab, var(--destructive) 12%, var(--background));
+  color: color-mix(in oklab, var(--destructive) 85%, var(--foreground));
+}
+.sim-quiz-opt.is-wrong-pick .num {
+  color: var(--destructive);
 }
 .sim-quiz-opt .num {
   flex: 0 0 18px;

@@ -41,7 +41,6 @@ import {
   learnerQuizOpenHref,
   learnerSectionQuizLocked,
   phaseStepsDone,
-  practiceStepBlocked,
   sectionBoundQuiz,
 } from "@/lib/phase-quiz";
 import {
@@ -260,10 +259,18 @@ export function CoursePage() {
         </div>
       );
     }
+    const pxzPhaseDemoHref =
+      id === "pxz-annual" && qz.phaseId
+        ? toRoute(
+            `/sim/pxz-annual?mode=demo&step=${encodeURIComponent(
+              coursePack.sections[si]?.lessons[coursePack.sections[si]!.lessons.length - 1]?.stepId || "S01",
+            )}`,
+          )
+        : null;
     return (
       <Link
         className={`cat-lesson cat-lesson--quiz${done ? " is-done" : ""}`}
-        to={learnerQuizOpenHref(id, qz.id, done)}
+        to={done || !pxzPhaseDemoHref ? learnerQuizOpenHref(id, qz.id, done) : pxzPhaseDemoHref}
         key={`quiz-${qz.id}`}
       >
         <span className="cat-quiz-mark">测</span>
@@ -411,17 +418,10 @@ export function CoursePage() {
                   for (let i = 0; i < si; i++) g += coursePack.sections[i].lessons.length;
                   const globalIdx = g + li;
                   const done = courseLessonDone(data, id, globalIdx);
-                  const pxzDoneN = data.session.pxzPractice?.finished || data.session.sim.done.pxz ? 99 : data.session.pxzPractice?.doneIds.length || 0;
-                  const teachRow = data.teachCourses.find((t) => t.id === id);
-                  const pxzBlocked =
-                    id === "pxz-annual" &&
-                    practiceStepBlocked(data, teachRow, les.stepId || les.no, "practice") &&
-                    !data.session.pxzPractice?.finished &&
-                    !data.session.sim.done.pxz;
-                  let locked = lessonSeqLocked(globalIdx);
-                  if (!done) {
-                    if (id === "liner" && globalIdx + 1 > data.session.sim.step) locked = true;
-                    if (id === "pxz-annual" && (globalIdx > pxzDoneN || pxzBlocked)) locked = true;
+                  let locked = false;
+                  if (!simTraining) {
+                    locked = lessonSeqLocked(globalIdx);
+                    if (!done && id === "liner" && globalIdx + 1 > data.session.sim.step) locked = true;
                   }
                   const rowClass = `cat-lesson${locked ? " is-locked" : ""}${done ? " is-done" : ""}`;
                   const rowInner = (
@@ -508,8 +508,9 @@ export function CoursePage() {
       </>
     );
   } else if (view === "quiz") {
-    const pxzDoneIds = data.session.pxzPractice?.doneIds || [];
-    const pxzFinished = !!data.session.pxzPractice?.finished || !!data.session.sim.done.pxz;
+    const pxzDoneIds = data.session.pxzDemo?.doneIds || [];
+    const pxzFinished =
+      !!data.session.pxzDemo?.finished || !!data.session.pxzPractice?.finished || !!data.session.sim.done.pxz;
     const quizSi =
       quizFocus != null
         ? coursePack.sections.findIndex((s) => sectionBoundQuiz(teachCourse, s, quizList)?.id === quizFocus.id)
@@ -530,10 +531,10 @@ export function CoursePage() {
     if (focusLocked) {
       pane = (
         <>
-          <p className="page-lead">该随堂测在对应阶段全部步骤完成后开放。练习不及格可重考；考核模式不出现阶段随堂测。</p>
+          <p className="page-lead">该随堂测在演示学习中、对应阶段全部步骤完成后出现（阶段要点复习）。</p>
           <p>
-            <Link className="btn btn-primary" to="/sim/pxz-annual">
-              继续练习
+            <Link className="btn btn-primary" to="/sim/pxz-annual?mode=demo">
+              继续演示学习
             </Link>
           </p>
         </>

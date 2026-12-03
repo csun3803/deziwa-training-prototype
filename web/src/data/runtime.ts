@@ -32,6 +32,9 @@ import {
   COURSE_RETRAINS,
   EVAL_RESULTS,
   EXAM,
+  DISPATCH_EXAM_SESSIONS,
+  DISPATCH_JOBS,
+  DISPATCH_PERSON_TASKS,
   EXAM_SESSIONS,
   ORG_DEPTS,
   ORG_GROUPS,
@@ -105,7 +108,7 @@ export function createSeedData(): TrainingData {
   });
   const paperBootstrap = { banks, papers } as TrainingData;
   papers.forEach((p) => ensurePaperEdit(paperBootstrap, p));
-  const sessions = clone(EXAM_SESSIONS) as ExamSession[];
+  const sessions = clone([...EXAM_SESSIONS, ...DISPATCH_EXAM_SESSIONS]) as ExamSession[];
   sessions.forEach((ex) => {
     const paper = papers.find((p) => p.id === ex.paperId);
     if (paper && !ex.paperTitle) ex.paperTitle = paper.title;
@@ -147,7 +150,8 @@ export function createSeedData(): TrainingData {
     tplTasks: clone(TPL_TASKS),
     planInstances: clone(PLAN_INSTANCES as TrainingData["planInstances"]),
     planTasks: clone(PLAN_TASKS),
-    personTasks: clone(PERSON_TASKS),
+    personTasks: clone([...PERSON_TASKS, ...DISPATCH_PERSON_TASKS]),
+    dispatchJobs: clone(DISPATCH_JOBS),
     retrains: clone(COURSE_RETRAINS),
     evals: clone(EVAL_RESULTS),
     evalOverrides: [],
@@ -255,8 +259,14 @@ function migrateTplTasks(target: TrainingData) {
   target.tplTasks.forEach((t) => {
     if (t.preId && !valid.has(t.preId)) t.preId = "";
   });
+  const dispatchIds = new Set((target.dispatchJobs || []).map((j) => j.id));
   target.personTasks = target.personTasks
-    .filter((pt) => !REMOVED_TPL_TASK_IDS.has(pt.tplTaskId) && valid.has(pt.tplTaskId))
+    .filter(
+      (pt) =>
+        dispatchIds.has(pt.planId) ||
+        pt.planId.startsWith("dj-") ||
+        (!REMOVED_TPL_TASK_IDS.has(pt.tplTaskId) && valid.has(pt.tplTaskId)),
+    )
     .map((pt) => ({ ...pt, type: normalizeTplTaskType(pt.type) }));
 }
 
@@ -861,6 +871,33 @@ function mergeTrainingDemo(target: TrainingData) {
   migratePaperTaskReviewStatus(target);
   migrateSyncPlanPersonStatus(target);
   ensureLearnerTheoryPendingExam(target);
+  migrateDispatchDemo(target);
+}
+
+function migrateDispatchDemo(target: TrainingData) {
+  if (!target.dispatchJobs) target.dispatchJobs = [];
+  (DISPATCH_JOBS as TrainingData["dispatchJobs"]).forEach((row) => mergeSeedRow(target.dispatchJobs!, row));
+  (DISPATCH_PERSON_TASKS as TrainingData["personTasks"]).forEach((row) => mergeSeedRow(target.personTasks, row));
+  (DISPATCH_EXAM_SESSIONS as ExamSession[]).forEach((ex) => {
+    const hit = target.sessions.find((s) => s.id === ex.id);
+    if (!hit) {
+      target.sessions.push(clone(ex));
+      return;
+    }
+    const seedGang = ex.rows.find((r) => r.name === "刚工");
+    const liveGang = hit.rows.find((r) => r.name === "刚工");
+    if (seedGang && liveGang && seedGang.ans && !liveGang.ans) {
+      liveGang.ans = clone(seedGang.ans);
+      if (liveGang.reviewed == null && seedGang.reviewed === false) liveGang.reviewed = false;
+    }
+  });
+}
+
+function mergeDispatchJobs(target: TrainingData) {
+  migrateDispatchDemo(target);
+  target.dispatchJobs?.forEach((j) => {
+    if (!j.peopleNames) j.peopleNames = [];
+  });
 }
 
 function mergePapers(target: TrainingData) {
@@ -886,6 +923,7 @@ function handleLiveMessage(message: LiveMessage) {
     data = live;
     mergeSysParams(data);
     mergeDicts(data);
+    mergeDispatchJobs(data);
     mergePapers(data);
     emit();
   }
@@ -899,6 +937,7 @@ export function ensureTrainingData() {
   if (data) {
     mergeSysParams(data);
     mergeDicts(data);
+    mergeDispatchJobs(data);
     mergePapers(data);
     return data;
   }
@@ -906,6 +945,7 @@ export function ensureTrainingData() {
   data = live && live.people && live.session ? live : createSeedData();
   mergeSysParams(data);
   mergeDicts(data);
+  mergeDispatchJobs(data);
   mergePapers(data);
   if (!live) saveLive(data);
   if (!unsubscribeLive) unsubscribeLive = subscribeLive(handleLiveMessage);

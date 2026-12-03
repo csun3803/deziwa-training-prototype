@@ -219,7 +219,8 @@ export function courseProgress(data: TrainingData, id: string) {
   if (breakdown) {
     if (id === "pxz-annual") {
       const p = data.session.pxzPractice;
-      if (data.session.sim.done.pxz || p?.finished) return 100;
+      const demo = data.session.pxzDemo;
+      if (data.session.sim.done.pxz || p?.finished || demo?.finished) return 100;
     }
     return breakdown.pct;
   }
@@ -241,7 +242,22 @@ export function courseLessonDone(data: TrainingData, courseId: string, globalInd
   if (courseId === "pxz-annual") {
     const p = data.session.pxzPractice;
     if (data.session.sim.done.pxz || p?.finished) return true;
-    return globalIndex < (p?.doneIds.length || 0);
+    const demo = data.session.pxzDemo;
+    const teach = data.teachCourses.find((c) => c.id === "pxz-annual");
+    const pack = teach?.pack;
+    if (pack?.sections?.length && demo) {
+      let g = 0;
+      for (const sec of pack.sections) {
+        for (const les of sec.lessons) {
+          if (g === globalIndex) {
+            const sid = (les.stepId || les.no || "").toUpperCase();
+            return /^S\d+$/.test(sid) ? demo.doneIds.includes(sid) : false;
+          }
+          g += 1;
+        }
+      }
+    }
+    return globalIndex < (demo?.doneIds.length || 0);
   }
   return false;
 }
@@ -786,11 +802,6 @@ export function resetCourseProgress(data: TrainingData, courseId: string) {
   if (courseId === "pxz-annual") {
     data.session.pxzPractice = undefined;
     data.session.sim.done = { ...data.session.sim.done, pxz: false };
-    const next = { ...data.session.quizById };
-    Object.keys(next).forEach((k) => {
-      if (k.startsWith("pxz-annual-p")) delete next[k];
-    });
-    data.session.quizById = next;
   }
   data.session.quiz[courseId] = false;
   data.session.courseDone[courseId] = false;

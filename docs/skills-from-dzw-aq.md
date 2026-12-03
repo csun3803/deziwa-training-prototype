@@ -18,6 +18,12 @@
 | `ui-styling/` | Tailwind / shadcn 样式 |
 | `ui-ux-pro-max/` | 设计系统检索与 UI 决策辅助 |
 
+## 本项目额外 Skill
+
+| 目录 | 用途 |
+|------|------|
+| `sop-course-script/` | 厂内手册（破碎站SOP相关 docx/ppt）→ 完整课程脚本 JSON/课包/md/xlsx（非 dzw-aq 同步） |
+
 ## 与本项目的关系
 
 - **页面风格**：以 dzw-aq 的 Mineral + `app.css` 为准，见 `docs/frontend-style.md` 与 `.cursor/rules/frontend-style-dzw-aq.mdc`。

@@ -40,6 +40,8 @@ import {
   TeachCoursePage,
   TeachCoursesPage,
 } from "@/pages/teach/TeachPages";
+import { DispatchDetailPage } from "@/pages/teach/DispatchDetailPage";
+import { DispatchListPage } from "@/pages/teach/DispatchPages";
 import { PapersPage } from "@/pages/teach/PaperPages";
 import { PaperDetailPage, PaperPreviewPage, PaperSettingsPage } from "@/pages/teach/PaperEditorPages";
 import { QuizEditorPage, QuizPreviewPage, QuizSettingsPage } from "@/pages/teach/QuizEditorPages";
@@ -218,6 +220,12 @@ const teachCourseStepRoute = createRoute({
 });
 const bankRoute = createRoute({ getParentRoute: () => rootRoute, path: "/teach/bank", component: BankPage });
 const bankDetailRoute = createRoute({ getParentRoute: () => rootRoute, path: "/teach/bank/$id", component: BankDetailPage });
+const dispatchRoute = createRoute({ getParentRoute: () => rootRoute, path: "/teach/dispatch", component: DispatchListPage });
+const dispatchDetailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/teach/dispatch/$id",
+  component: DispatchDetailPage,
+});
 const papersRoute = createRoute({ getParentRoute: () => rootRoute, path: "/teach/papers", component: PapersPage });
 const paperDetailRoute = createRoute({ getParentRoute: () => rootRoute, path: "/teach/papers/$id", component: PaperDetailPage });
 const paperSettingsRoute = createRoute({
@@ -274,6 +282,8 @@ const routeTree = rootRoute.addChildren([
   teachCourseStepRoute,
   bankRoute,
   bankDetailRoute,
+  dispatchRoute,
+  dispatchDetailRoute,
   papersRoute,
   paperDetailRoute,
   paperSettingsRoute,

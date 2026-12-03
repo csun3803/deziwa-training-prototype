@@ -20,6 +20,8 @@
 
 `.cursor/skills/` 自 dzw-aq 完整复制，清单见 `docs/skills-from-dzw-aq.md`。
 
+本仓库专有：**`sop-course-script`**（厂内手册 docx/ppt，如 `破碎站SOP相关` → **完整**实体 JSON、课包、人读 md/xlsx），见 `.cursor/skills/sop-course-script/SKILL.md`。
+
 ## 启动
 
 **默认预览 `web/`（Vite + React，端口 5176）：**

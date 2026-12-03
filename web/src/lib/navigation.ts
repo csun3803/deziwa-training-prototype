@@ -22,6 +22,7 @@ export const STAFF_NAV: NavTab[] = [
     pages: [
       { id: "q", name: "题库", to: "/teach/bank" },
       { id: "p", name: "试卷", to: "/teach/papers" },
+      { id: "dispatch", name: "任务派发", to: "/teach/dispatch" },
     ],
   },
   {

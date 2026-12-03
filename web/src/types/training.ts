@@ -61,6 +61,17 @@ export interface PxzPracticeSess {
   belowPassWarned?: boolean;
 }
 
+/** 学员端演示学习进度（目录与课程进度以此为准） */
+export interface PxzDemoSess {
+  stepId: string;
+  doneIds: string[];
+  collected: string[];
+  flags: Record<string, boolean>;
+  quizOk: Record<string, boolean>;
+  finished: boolean;
+  tool: string;
+}
+
 /** 学员已进入过的随堂测内容快照（发布换版后仍按此作答/回看） */
 export type TeachQuizPinned = Pick<TeachQuiz, "title" | "pass" | "minutes" | "questions">;
 
@@ -85,6 +96,7 @@ export interface SessionState {
   archive: ArchiveItem[];
   railFold: boolean;
   pxzPractice?: PxzPracticeSess;
+  pxzDemo?: PxzDemoSess;
   /** 本机累计学习时长（分钟），按课程 id */
   learnMinutes?: Record<string, number>;
 }
@@ -590,6 +602,24 @@ export interface PlanTask {
   closedReason?: string;
 }
 
+/** 一期任务派发（不依赖培训计划/方案） */
+export interface DispatchJob {
+  id: string;
+  title: string;
+  kind: "课程" | "考试";
+  objectId: string;
+  peopleNames: string[];
+  post: string;
+  start: string;
+  end: string;
+  owner: string;
+  status: "草稿" | "进行中" | "已结束";
+  createdAt: string;
+  publishedAt?: string;
+  sessionId?: string;
+  examRule?: PlanExamRule;
+}
+
 export interface PersonTask {
   id: string;
   person: string;
@@ -708,6 +738,7 @@ export interface TrainingData {
   planInstances: PlanInstance[];
   planTasks: PlanTask[];
   personTasks: PersonTask[];
+  dispatchJobs?: DispatchJob[];
   retrains: Retrain[];
   evals: EvalResult[];
   evalOverrides: EvalOverride[];

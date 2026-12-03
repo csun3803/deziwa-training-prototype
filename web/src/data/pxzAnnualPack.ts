@@ -121,7 +121,7 @@ const PXZ_ANNUAL_SECTIONS = [
             }),
             op(2, "设备已停确认", "场景点选题", "在场景中点选已停稳的设备，三台都要点到。", "点选三台已停设备确认", {
               id: "S02.OP2",
-              prompt: "在场景中选择设备",
+              prompt: "在场景中选择需要停机的设备",
               unlockQuizId: "Q16",
               sceneReveal: "stopConfirm",
               completion: "乱序点齐",
@@ -145,6 +145,7 @@ const PXZ_ANNUAL_SECTIONS = [
           operations: [
             op(1, "分闸", "场景点选", "点高压柜分闸，断开主回路。", "点选高压柜分闸把手；把手转至分位；主回路带电指示与合闸位置反馈熄灭", {
               id: "S03.OP1",
+              prompt: "按顺序完成电气隔离",
               cameraId: "JW003",
               bindFlag: "hvOpen",
               targets: [{ label: "高压柜分闸", modelId: "MD004" }],
@@ -289,6 +290,7 @@ const PXZ_ANNUAL_SECTIONS = [
             }),
             op(4, "四角警示牌", "场景点选题", "四角警示牌都要点落到地面，顺序不限。", "答对 Q03 后四角警示牌悬空琥珀闪烁；点选后牌落下，乱序点齐即可；Web 右栏一条「四角警示牌 n/4」；落地后不高亮", {
               id: "S06.OP4",
+              prompt: "落实现场警示标识",
               cameraId: "JW007",
               completion: "乱序点齐",
               demoCheckList: false,
@@ -413,6 +415,7 @@ const PXZ_ANNUAL_SECTIONS = [
             }),
             op(3, "生成清单", "场景点选", "衬板、油样都看完后，点场景中的「生成清单」标牌或按钮；清单自动呈现数秒后进入答题。", "点标牌生成清单；诊断记录浮层自动停留约 5 秒后关闭", {
               id: "S10.OP3",
+              prompt: "办理本步诊断记录",
               bindFlag: "listGen",
               targets: [{ label: "生成清单", modelId: "MD036" }],
               stem: "诊断记录",

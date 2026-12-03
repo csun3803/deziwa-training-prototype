@@ -1,7 +1,9 @@
-import { learnerQuizLiveBody, quizIsVisibleToLearners, resolveLearnerQuiz } from "@/lib/course-editor";
+import { learnerQuizLiveBody, packLessonByStep, quizIsVisibleToLearners, resolveLearnerQuiz } from "@/lib/course-editor";
+import { floatQuizIdsInLesson, pxzQuizFromOp, resolveGateQuiz } from "@/lib/gate-quiz";
 import { toRoute } from "@/lib/clone";
 import { courseLessonDone, teachQuizzes } from "@/lib/domain";
-import type { CourseLesson, CoursePack, TeachCourse, TeachQuiz, TrainingData } from "@/types/training";
+import { PXZ_STEPS, type PxzStep } from "@/data/pxzAnnual";
+import type { CourseLesson, CoursePack, TeachCourse, TeachQuiz, TeachQuizQuestion, TrainingData } from "@/types/training";
 
 export type LearnerProgressUnit = {
   id: string;
@@ -36,9 +38,10 @@ export function learnerChapterFlatUnits(data: TrainingData, courseId: string): L
   if (!teach || !pack?.sections?.length) return null;
 
   const quizList = visibleCourseQuizzes(data, teach);
-  const pxzDoneIds = data.session.pxzPractice?.doneIds || [];
+  const pxzDoneIds = data.session.pxzDemo?.doneIds || [];
   const pxzFin =
-    courseId === "pxz-annual" && (!!data.session.pxzPractice?.finished || !!data.session.sim.done.pxz);
+    courseId === "pxz-annual" &&
+    (!!data.session.pxzDemo?.finished || !!data.session.pxzPractice?.finished || !!data.session.sim.done.pxz);
 
   const flat: LearnerChapterFlatUnit[] = [];
   let g = 0;
@@ -83,6 +86,11 @@ export function learnerChapterFlatUnits(data: TrainingData, courseId: string): L
   }
 
   applySequentialLocks(flat);
+  if (teach.type === "三维实训") {
+    flat.forEach((u) => {
+      if (u.kind === "step") u.locked = false;
+    });
+  }
   return flat;
 }
 
@@ -100,9 +108,8 @@ export function learnerQuizOpenHref(courseId: string, quizId: string, done: bool
 export function learnerLessonOpenHref(courseId: string, lesson: CourseLesson, done: boolean) {
   if (courseId === "pxz-annual" && lesson.stepId) {
     const step = lesson.stepId.toUpperCase();
-    const practiceJump = `/sim/pxz-annual?mode=practice&step=${encodeURIComponent(step)}`;
-    if (done) return toRoute(practiceJump);
-    return toRoute(lesson.href || "/sim/pxz-annual");
+    const demoJump = `/sim/pxz-annual?mode=demo&step=${encodeURIComponent(step)}`;
+    return toRoute(demoJump);
   }
   return toRoute(lesson.href);
 }
@@ -158,6 +165,37 @@ export function phaseQuizOf(course: TeachCourse, phaseId: string): TeachQuiz | n
 }
 
 /** 章节目录：阶段/章节绑定的已发布随堂测 */
+export type PxzPhaseQuizTreeItem = {
+  quiz: TeachQuiz;
+  done: boolean;
+  locked: boolean;
+  lastStepId: string;
+};
+
+/** 演示左树：与课程章节目录一致的阶段随堂测状态 */
+export function pxzPhaseQuizTreeItem(
+  data: TrainingData,
+  teach: TeachCourse,
+  sectionIndex: number,
+  quizzes: TeachQuiz[],
+  chapterFlat: LearnerChapterFlatUnit[] | null,
+): PxzPhaseQuizTreeItem | null {
+  const pack = teach.pack;
+  const section = pack?.sections?.[sectionIndex];
+  if (!section) return null;
+  const bound = sectionBoundQuiz(teach, section, quizzes);
+  if (!bound || bound.kind === "sim") return null;
+  const raw = quizzes.find((q) => q.id === bound.id) || bound;
+  const quiz = resolveLearnerQuiz(data, raw);
+  const done = phaseQuizPassed(data, quiz.id);
+  const unit = chapterFlat?.find((u) => u.kind === "quiz" && u.id === quiz.id);
+  const seqLocked = !done && (unit?.locked ?? false);
+  const locked = learnerSectionQuizLocked(data, "pxz-annual", teach, pack!, sectionIndex, quiz) || seqLocked;
+  const lastLes = section.lessons[section.lessons.length - 1];
+  const lastStepId = ((lastLes?.stepId || lastLes?.no || "S01") as string).toUpperCase();
+  return { quiz, done, locked, lastStepId };
+}
+
 export function sectionBoundQuiz(
   teach: TeachCourse | undefined,
   section: { phaseId?: string; quizId?: string },
@@ -197,8 +235,8 @@ export function learnerSectionQuizLocked(
   if (!section) return true;
   if (quiz.kind === "sim") return false;
   if (courseId === "pxz-annual" && section.phaseId) {
-    const pxzDoneIds = data.session.pxzPractice?.doneIds || [];
-    const pxzFinished = !!data.session.pxzPractice?.finished || !!data.session.sim.done.pxz;
+    const pxzDoneIds = data.session.pxzDemo?.doneIds || [];
+    const pxzFinished = !!data.session.pxzDemo?.finished || !!data.session.pxzPractice?.finished || !!data.session.sim.done.pxz;
     return !pxzFinished && !phaseStepsDone(pxzDoneIds, section.phaseId, teach);
   }
   return !sectionLessonsAllDone(data, courseId, pack, si);
@@ -208,24 +246,59 @@ export function phaseQuizPassed(data: TrainingData, quizId: string) {
   return !!(data.session.quizById && data.session.quizById[quizId]);
 }
 
-/** 练习：未过关的阶段卷拦住进入该阶段之后的步骤。考核 / 演示不拦。 */
+/** 练习 / 考核不再拦阶段卷（随堂测仅在演示出现）。 */
 export function practiceStepBlocked(
-  data: TrainingData | null,
-  course: TeachCourse | undefined,
-  targetStepId: string,
-  mode: "demo" | "practice" | "exam",
+  _data: TrainingData | null,
+  _course: TeachCourse | undefined,
+  _targetStepId: string,
+  _mode: "demo" | "practice" | "exam",
 ) {
-  if (mode !== "practice" || !data || !course) return false;
-  const phases = coursePhases(course);
-  const target = phaseOfStep(targetStepId, course);
-  if (!target) return false;
-  const idx = phases.findIndex((p) => p.id === target.id);
-  for (let i = 0; i < idx; i++) {
-    const prev = phases[i];
-    const quiz = phaseQuizOf(course, prev.id);
-    if (quiz && !phaseQuizPassed(data, quiz.id)) return true;
-  }
   return false;
+}
+
+function floatQuizQuestionsForStep(step: PxzStep, lesson?: CourseLesson): TeachQuizQuestion[] {
+  const out: TeachQuizQuestion[] = [];
+  const seen = new Set<string>();
+  for (const qid of floatQuizIdsInLesson(lesson, step)) {
+    if (seen.has(qid)) continue;
+    const q = resolveGateQuiz(qid, step, lesson);
+    if (!q) continue;
+    seen.add(qid);
+    out.push({
+      id: qid,
+      q: q.q,
+      type: "单选",
+      options: q.options,
+      a: q.a,
+      explain: q.explain,
+    });
+  }
+  return out;
+}
+
+/** 阶段随堂测：抽本阶段步骤已出现过的浮层题，作复习而非新考点。 */
+export function buildPhaseReviewQuiz(course: TeachCourse | undefined, base: TeachQuiz): TeachQuiz {
+  if (!course?.pack || !base.phaseId) return base;
+  const phase = coursePhases(course).find((p) => p.id === base.phaseId);
+  if (!phase?.stepIds.length) return base;
+  const questions: TeachQuizQuestion[] = [];
+  const seen = new Set<string>();
+  for (const sid of phase.stepIds) {
+    const step = PXZ_STEPS.find((s) => s.id === sid);
+    if (!step) continue;
+    const lesson = packLessonByStep(course.pack, sid);
+    for (const item of floatQuizQuestionsForStep(step, lesson)) {
+      if (seen.has(item.id || item.q)) continue;
+      seen.add(item.id || item.q);
+      questions.push(item);
+    }
+  }
+  if (questions.length < 2) return base;
+  return {
+    ...base,
+    title: `${base.title.replace(/随堂测$/, "")}要点复习`,
+    questions: questions.slice(0, Math.min(6, questions.length)),
+  };
 }
 
 export function pendingPhaseQuizAfterStep(
@@ -234,7 +307,7 @@ export function pendingPhaseQuizAfterStep(
   stepId: string,
   mode: "demo" | "practice" | "exam",
 ): TeachQuiz | null {
-  if (mode !== "practice" || !data || !course) return null;
+  if (mode !== "demo" || !data || !course) return null;
   const phase = phaseOfStep(stepId, course);
   if (!phase || lastStepOfPhase(phase.id, course) !== stepId) return null;
   const quiz = phaseQuizOf(course, phase.id);
@@ -256,7 +329,8 @@ export function learnerCourseProgressBreakdown(data: TrainingData, courseId: str
   if (!teach || !pack?.sections?.length || !flat) return null;
 
   const pxzFin =
-    courseId === "pxz-annual" && (!!data.session.pxzPractice?.finished || !!data.session.sim.done.pxz);
+    courseId === "pxz-annual" &&
+    (!!data.session.pxzDemo?.finished || !!data.session.pxzPractice?.finished || !!data.session.sim.done.pxz);
 
   const sections: LearnerCourseProgressBreakdown["sections"] = [];
   for (let si = 0; si < pack.sections.length; si++) {

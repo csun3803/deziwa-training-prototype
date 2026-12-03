@@ -71,6 +71,20 @@ export function emptyPxzPractice(): PxzPracticeSess {
   };
 }
 
+export type PxzDemoSess = import("@/types/training").PxzDemoSess;
+
+export function emptyPxzDemo(): PxzDemoSess {
+  return {
+    stepId: "S01",
+    doneIds: [],
+    collected: [],
+    flags: {},
+    quizOk: {},
+    finished: false,
+    tool: "",
+  };
+}
+
 export const PXZ_QUIZZES: Record<string, PxzQuiz> = {
   Q01: {
     id: "Q01",

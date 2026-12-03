@@ -25,6 +25,7 @@ import {
   examPaperStats,
   examScoreStats,
   paperRosterPhase,
+  rowNeedsReview,
   rowPartScores,
 } from "@/lib/exam-plan";
 import {
@@ -50,9 +51,9 @@ import type { ExamRow, ExamSession, PersonTask, PlanExamRule, PlanInstance, Plan
 import { answerEntryHref, answerHeadStatus, answerNeighbors, PlanAnswerView } from "@/pages/admin/PlanAnswerView";
 import { instOverdueRemindLabel, instRemindLabel } from "@/lib/plan-remind";
 
-const TASK_TABS_COURSE = [{ id: "roster", name: "学习进度" }] as const;
+export const TASK_TABS_COURSE = [{ id: "roster", name: "学习进度" }] as const;
 
-const TASK_TABS_PAPER = [
+export const TASK_TABS_PAPER = [
   { id: "roster", name: "学员与作答" },
   { id: "stats", name: "成绩与统计" },
 ] as const;
@@ -64,7 +65,7 @@ const INST_TABS = [
 
 const WHO_TABS = [{ id: "tasks", name: "任务" }] as const;
 
-function drillHref(home: string, q: { task?: string; who?: string; tab?: string; ans?: string }) {
+export function drillHref(home: string, q: { task?: string; who?: string; tab?: string; ans?: string }) {
   const p = new URLSearchParams();
   if (q.ans && q.task) {
     p.set("task", q.task);
@@ -82,7 +83,7 @@ function drillHref(home: string, q: { task?: string; who?: string; tab?: string;
   return s ? `${home}?${s}` : home;
 }
 
-function pickTab(ids: readonly string[], raw?: string, fallback = "roster") {
+export function pickTab(ids: readonly string[], raw?: string, fallback = "roster") {
   if (raw === "overview") return fallback;
   return ids.includes(raw || "") ? (raw as string) : fallback;
 }
@@ -616,7 +617,7 @@ function paperAttemptStatus(line: PaperRosterLine): string {
   return paperRosterPhase(ex, exRow);
 }
 
-function TaskCheckView({
+export function TaskCheckView({
   data,
   inst,
   tt,
@@ -648,6 +649,18 @@ function TaskCheckView({
   const ps = sess ? examPaperStats(data, sess) : null;
   const ct = sess ? examCounts(sess) : null;
   const preLabel = taskPreLabel(data, tplTaskList(data, instDef(data, inst) || inst), tt.preId);
+  const pendingReviewN = ct?.pending ?? 0;
+  const firstPendingPerson = paper
+    ? rows
+        .map((pt) => {
+          const hit = examPersonPaperRow(data, inst.id, tt.objectId, pt.person, pt.scoreRef);
+          const ex = hit.ex || sess;
+          const er = hit.row;
+          if (ex && er && rowNeedsReview(ex, er)) return pt.person;
+          return "";
+        })
+        .find(Boolean)
+    : "";
 
   return (
   <div className="plan-check-shell">
@@ -690,6 +703,13 @@ function TaskCheckView({
           <Fact k="本班">
             <span className="num">{n || (inst.peopleNames || []).length}</span> 人
           </Fact>
+          {paper && pendingReviewN > 0 && firstPendingPerson ? (
+            <Fact k="批阅">
+              <Link className="btn btn-sm btn-primary" to={drillHref(home, { task: tt.id, ans: firstPendingPerson })}>
+                待批阅 <span className="num">{pendingReviewN}</span> 份
+              </Link>
+            </Fact>
+          ) : null}
         </div>
         <PlanKpis
           items={
@@ -758,6 +778,7 @@ function TaskCheckView({
                         const ph = paperAttemptStatus(line);
                         const exRow = line.exRow;
                         const canAnswer = line.active && exRow && ph !== "未开始" && ph !== "—";
+                        const needsReview = Boolean(line.ex && exRow && rowNeedsReview(line.ex, exRow));
                         const score = line.active ? taskExamScore(data, line.personTask) : null;
                         return (
                           <tr key={line.key}>
@@ -772,7 +793,7 @@ function TaskCheckView({
                             <td className="col-act">
                               {canAnswer ? (
                                 <Link className="btn-link" to={drillHref(home, { task: tt.id, ans: line.person })}>
-                                  作答详情
+                                  {needsReview ? "批阅" : "作答详情"}
                                 </Link>
                               ) : (
                                 "—"

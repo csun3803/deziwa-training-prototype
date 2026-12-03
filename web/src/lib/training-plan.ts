@@ -241,7 +241,13 @@ export function examRulesForInst(data: TrainingData, inst: PlanInstance): PlanEx
 
 export function passLineForPlanPaper(data: TrainingData, planId: string, paperId: string) {
   const inst = data.planInstances.find((p) => p.id === planId);
-  if (!inst) return paperById(data, paperId)?.pass ?? 60;
+  if (!inst) {
+    if (planId.startsWith("dj-")) {
+      const dj = (data.dispatchJobs || []).find((j) => j.id === planId);
+      if (dj?.examRule) return dj.examRule.pass;
+    }
+    return paperById(data, paperId)?.pass ?? 60;
+  }
   const rule = examRulesForInst(data, inst).find((r) => r.paperId === paperId);
   return rule?.pass ?? paperById(data, paperId)?.pass ?? 60;
 }
