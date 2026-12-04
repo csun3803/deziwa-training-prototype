@@ -190,7 +190,7 @@ function parseMode(raw?: string): PxzMode {
   return "practice";
 }
 
-/** 本地 dev 默认可用；GitHub Pages 构建设 `VITE_ENABLE_STEP_JUMP=true` */
+/** 练习/考核顶栏「开发阶段工具·跳步」；本地 dev 默认开，Pages 演示构建设 `VITE_ENABLE_STEP_JUMP=true` */
 const DEV_STEP_JUMP =
   import.meta.env.DEV || String(import.meta.env.VITE_ENABLE_STEP_JUMP || "").toLowerCase() === "true";
 
@@ -1353,16 +1353,26 @@ export function PxzAnnualPage() {
             </button>
           ) : null}
           {DEV_STEP_JUMP && (mode === "practice" || mode === "exam") ? (
-            <label className="sim-dev-jump">
-              <span className="aside-label">跳步</span>
-              <select value={stepId} onChange={(e) => devJumpTo(e.target.value)} aria-label="开发：快速切换步骤">
-                {PXZ_STEPS.filter((s) => Number(s.id.slice(1)) <= 10).map((s) => (
-                  <option key={s.id} value={s.id} disabled={!s.playable}>
-                    {pxzNo(s)} {s.title}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div
+              className="sim-dev-jump"
+              role="group"
+              aria-labelledby="sim-dev-jump-title"
+              title="开发阶段工具：快速切换步骤，便于联调与演示；正式培训不提供"
+            >
+              <span id="sim-dev-jump-title" className="sim-dev-jump-kicker">
+                开发阶段工具
+              </span>
+              <label className="sim-dev-jump-field">
+                <span className="aside-label">跳步</span>
+                <select value={stepId} onChange={(e) => devJumpTo(e.target.value)} aria-label="跳步：选择目标步骤">
+                  {PXZ_STEPS.filter((s) => Number(s.id.slice(1)) <= 10).map((s) => (
+                    <option key={s.id} value={s.id} disabled={!s.playable}>
+                      {pxzNo(s)} {s.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
           ) : null}
           <strong>{courseTitle}</strong>
           <span className="meta">{meta}</span>

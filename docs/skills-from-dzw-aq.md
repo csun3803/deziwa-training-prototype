@@ -22,7 +22,7 @@
 
 | 目录 | 用途 |
 |------|------|
-| `sop-course-script/` | 厂内手册（破碎站SOP相关 docx/ppt）→ 完整课程脚本 JSON/课包/md/xlsx（非 dzw-aq 同步） |
+| `sop-course-script/` | 手册 → 确认方案；**A 年度检修 / B 易损件部件拆分** 两类口径（非 dzw-aq 同步） |
 
 ## 与本项目的关系
 

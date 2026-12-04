@@ -20,17 +20,39 @@ course
         └── operations[]
 ```
 
-## JSON 操作类型 ↔ 课包 how
+## 场景操作 · 五种 how（主口径）
 
-| 课包 how | JSON |
+与管理端新建下拉 `SIM_HOW`（`web/src/lib/course-editor.ts`）一致。**脚本设计以这五类组合工序为主**：
+
+| 课包 how | JSON | 要点 |
+|---|---|---|
+| **场景点选** | `action` + `pick` + `single` | 单次点热点；可挂 `bindFlag`（如 `listGen`）、`diagnosisList` + `diagnosisDwellSec`（诊断清单，仍属场景点选） |
+| **场景多选题** | `question` + `scene_select` + `all_any_order` | 乱序点齐；`targets` / `distractors`；常配步骤 `checkList` |
+| **拿起工具** | `action` + `hold_tool` + `single` | 点场景工具台；右栏「当前持有」只读 |
+| **持工具点选** | `action` + `use_tool` + `single` | `requireToolId` 未满足则拦截 |
+| **浮层单选** | `question` + `choice`（或 `judge`） | 步骤内闸门题；可 `veto` / `quizId` |
+
+**禁止**：`action` + `pick` + `all_any_order`（多点齐一律用 **场景多选题**）。
+
+**存量**：课包 how「浮层确认」仅旧数据；管理端新建**不可用**。新步诊断清单用 **场景点选 + listGen/diagnosisList**（见 `pxz-annual` S10），不新建「浮层确认」步。
+
+实现对照：`web/src/lib/op-how-map.ts`、`docs/sop-course-entity-*.json` → `conventions.howPackMapping`。
+
+### 扩展字段（须先入总体方案、请你确认）
+
+在五种 how 之上组合下列能力时，**须在 0b 方案中列出并等你确认**，不得悄悄新增：
+
+| 字段 / 能力 | 典型用途 |
 |---|---|
-| 场景多选题 | `question` + `scene_select` + `all_any_order` |
-| 浮层单选 | `question` + `choice` |
-| 场景点选 | `action` + `pick` + `single` |
-| 拿起工具 | `action` + `hold_tool` + `single` |
-| 持工具点选 | `action` + `use_tool` + `single` |
+| `unlockQuizId` + `onPass.revealModelIds` | 浮层答对后再显露点选体（如 S02 Q16） |
+| `sceneReveal` / `sceneProps` | 工装托盘、停机确认层等 |
+| `checkList` | 演示 named / 练习·考核 progress |
+| `distractors` | 场景多选题干扰项 |
+| `diagnosisList` / `diagnosisDwellSec` / `bindFlag: listGen` | 生成诊断清单（S10） |
+| `veto` / 课包 `examVeto` | 考核一票否决关联 |
+| `clipId` / `animationId` | UE 动画绑定 |
 
-实现对照：`web/src/lib/op-how-map.ts`。
+**第六种 how** 或上表以外的 **新 JSON 字段 / 新 Web 交互类型**：必须先与你确认，再写入方案与实体。
 
 ## 常用操作字段
 

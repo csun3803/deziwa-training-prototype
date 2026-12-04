@@ -20,7 +20,7 @@
 
 `.cursor/skills/` 自 dzw-aq 完整复制，清单见 `docs/skills-from-dzw-aq.md`。
 
-本仓库专有：**`sop-course-script`**（厂内手册 docx/ppt，如 `破碎站SOP相关` → **完整**实体 JSON、课包、人读 md/xlsx），见 `.cursor/skills/sop-course-script/SKILL.md`。
+本仓库专有：**`sop-course-script`**（手册 → **想法 0a** → **总体方案 0b** → 生成 → 自查；疑问先与你确认），见 `.cursor/skills/sop-course-script/SKILL.md`。
 
 ## 启动
 

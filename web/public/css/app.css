@@ -925,19 +925,37 @@ tbody tr:hover td { background: color-mix(in oklab, var(--accent) 40%, transpare
 .sim-dev-jump {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-shrink: 0;
+  padding: 3px 8px 3px 6px;
+  border: 1px dashed color-mix(in oklch, var(--warning) 50%, var(--border));
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--warning) 7%, var(--background));
+}
+.sim-dev-jump-kicker {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--warning);
+  white-space: nowrap;
+}
+.sim-dev-jump-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
 }
 .sim-dev-jump .aside-label {
   margin: 0;
-  color: var(--warning);
+  color: var(--muted-foreground);
   font-size: 11px;
 }
 .sim-dev-jump select {
   max-width: 180px;
   font-size: 12px;
   padding: 3px 8px;
-  border: 1px dashed color-mix(in oklch, var(--warning) 55%, var(--border));
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--background);
   color: var(--foreground);
