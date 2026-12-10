@@ -1,9 +1,8 @@
-import { learnerQuizLiveBody, packLessonByStep, quizIsVisibleToLearners, resolveLearnerQuiz } from "@/lib/course-editor";
-import { floatQuizIdsInLesson, pxzQuizFromOp, resolveGateQuiz } from "@/lib/gate-quiz";
+import { learnerQuizLiveBody, quizIsVisibleToLearners, resolveLearnerQuiz } from "@/lib/course-editor";
 import { toRoute } from "@/lib/clone";
 import { courseLessonDone, teachQuizzes } from "@/lib/domain";
-import { PXZ_STEPS, type PxzStep } from "@/data/pxzAnnual";
-import type { CourseLesson, CoursePack, TeachCourse, TeachQuiz, TeachQuizQuestion, TrainingData } from "@/types/training";
+import { isSopPackSim, sopDemo, sopSimFinished } from "@/lib/sop-sim-session";
+import type { CourseLesson, CoursePack, TeachCourse, TeachQuiz, TrainingData } from "@/types/training";
 
 export type LearnerProgressUnit = {
   id: string;
@@ -38,10 +37,8 @@ export function learnerChapterFlatUnits(data: TrainingData, courseId: string): L
   if (!teach || !pack?.sections?.length) return null;
 
   const quizList = visibleCourseQuizzes(data, teach);
-  const pxzDoneIds = data.session.pxzDemo?.doneIds || [];
-  const pxzFin =
-    courseId === "pxz-annual" &&
-    (!!data.session.pxzDemo?.finished || !!data.session.pxzPractice?.finished || !!data.session.sim.done.pxz);
+  const pxzDoneIds = sopDemo(data.session, courseId)?.doneIds || [];
+  const pxzFin = isSopPackSim(courseId) && sopSimFinished(data.session, courseId);
 
   const flat: LearnerChapterFlatUnit[] = [];
   let g = 0;
@@ -52,7 +49,7 @@ export function learnerChapterFlatUnits(data: TrainingData, courseId: string): L
       const lesson = section.lessons[li];
       const stepId = (lesson.stepId || lesson.no || "").toUpperCase();
       let done = false;
-      if (courseId === "pxz-annual") {
+      if (isSopPackSim(courseId)) {
         done =
           pxzFin ||
           (stepId ? pxzDoneIds.includes(stepId) : false) ||
@@ -85,19 +82,20 @@ export function learnerChapterFlatUnits(data: TrainingData, courseId: string): L
     }
   }
 
-  applySequentialLocks(flat);
   if (teach.type === "三维实训") {
     flat.forEach((u) => {
-      if (u.kind === "step") u.locked = false;
+      u.locked = false;
     });
+  } else {
+    applySequentialLocks(flat);
   }
   return flat;
 }
 
 /** 已通过随堂测：理论课进课程解析页，三维年度进场景回看 */
 export function learnerQuizOpenHref(courseId: string, quizId: string, done: boolean) {
-  if (done && courseId === "pxz-annual") {
-    return toRoute(`/sim/pxz-annual?reviewQid=${encodeURIComponent(quizId)}`);
+  if (done && isSopPackSim(courseId)) {
+    return toRoute(`/sim/${courseId}?reviewQid=${encodeURIComponent(quizId)}`);
   }
   if (done) {
     return toRoute(`/course/${courseId}?tab=quiz&qid=${encodeURIComponent(quizId)}`);
@@ -106,9 +104,9 @@ export function learnerQuizOpenHref(courseId: string, quizId: string, done: bool
 }
 
 export function learnerLessonOpenHref(courseId: string, lesson: CourseLesson, done: boolean) {
-  if (courseId === "pxz-annual" && lesson.stepId) {
+  if (isSopPackSim(courseId) && lesson.stepId) {
     const step = lesson.stepId.toUpperCase();
-    const demoJump = `/sim/pxz-annual?mode=demo&step=${encodeURIComponent(step)}`;
+    const demoJump = `/sim/${courseId}?mode=demo&step=${encodeURIComponent(step)}`;
     return toRoute(demoJump);
   }
   return toRoute(lesson.href);
@@ -188,9 +186,7 @@ export function pxzPhaseQuizTreeItem(
   const raw = quizzes.find((q) => q.id === bound.id) || bound;
   const quiz = resolveLearnerQuiz(data, raw);
   const done = phaseQuizPassed(data, quiz.id);
-  const unit = chapterFlat?.find((u) => u.kind === "quiz" && u.id === quiz.id);
-  const seqLocked = !done && (unit?.locked ?? false);
-  const locked = learnerSectionQuizLocked(data, "pxz-annual", teach, pack!, sectionIndex, quiz) || seqLocked;
+  const locked = learnerSectionQuizLocked(data, teach.id, teach, pack!, sectionIndex, quiz);
   const lastLes = section.lessons[section.lessons.length - 1];
   const lastStepId = ((lastLes?.stepId || lastLes?.no || "S01") as string).toUpperCase();
   return { quiz, done, locked, lastStepId };
@@ -234,9 +230,9 @@ export function learnerSectionQuizLocked(
   const section = pack.sections[si];
   if (!section) return true;
   if (quiz.kind === "sim") return false;
-  if (courseId === "pxz-annual" && section.phaseId) {
-    const pxzDoneIds = data.session.pxzDemo?.doneIds || [];
-    const pxzFinished = !!data.session.pxzDemo?.finished || !!data.session.pxzPractice?.finished || !!data.session.sim.done.pxz;
+  if (isSopPackSim(courseId) && section.phaseId) {
+    const pxzDoneIds = sopDemo(data.session, courseId)?.doneIds || [];
+    const pxzFinished = sopSimFinished(data.session, courseId);
     return !pxzFinished && !phaseStepsDone(pxzDoneIds, section.phaseId, teach);
   }
   return !sectionLessonsAllDone(data, courseId, pack, si);
@@ -254,51 +250,6 @@ export function practiceStepBlocked(
   _mode: "demo" | "practice" | "exam",
 ) {
   return false;
-}
-
-function floatQuizQuestionsForStep(step: PxzStep, lesson?: CourseLesson): TeachQuizQuestion[] {
-  const out: TeachQuizQuestion[] = [];
-  const seen = new Set<string>();
-  for (const qid of floatQuizIdsInLesson(lesson, step)) {
-    if (seen.has(qid)) continue;
-    const q = resolveGateQuiz(qid, step, lesson);
-    if (!q) continue;
-    seen.add(qid);
-    out.push({
-      id: qid,
-      q: q.q,
-      type: "单选",
-      options: q.options,
-      a: q.a,
-      explain: q.explain,
-    });
-  }
-  return out;
-}
-
-/** 阶段随堂测：抽本阶段步骤已出现过的浮层题，作复习而非新考点。 */
-export function buildPhaseReviewQuiz(course: TeachCourse | undefined, base: TeachQuiz): TeachQuiz {
-  if (!course?.pack || !base.phaseId) return base;
-  const phase = coursePhases(course).find((p) => p.id === base.phaseId);
-  if (!phase?.stepIds.length) return base;
-  const questions: TeachQuizQuestion[] = [];
-  const seen = new Set<string>();
-  for (const sid of phase.stepIds) {
-    const step = PXZ_STEPS.find((s) => s.id === sid);
-    if (!step) continue;
-    const lesson = packLessonByStep(course.pack, sid);
-    for (const item of floatQuizQuestionsForStep(step, lesson)) {
-      if (seen.has(item.id || item.q)) continue;
-      seen.add(item.id || item.q);
-      questions.push(item);
-    }
-  }
-  if (questions.length < 2) return base;
-  return {
-    ...base,
-    title: `${base.title.replace(/随堂测$/, "")}要点复习`,
-    questions: questions.slice(0, Math.min(6, questions.length)),
-  };
 }
 
 export function pendingPhaseQuizAfterStep(
@@ -328,9 +279,7 @@ export function learnerCourseProgressBreakdown(data: TrainingData, courseId: str
   const flat = learnerChapterFlatUnits(data, courseId);
   if (!teach || !pack?.sections?.length || !flat) return null;
 
-  const pxzFin =
-    courseId === "pxz-annual" &&
-    (!!data.session.pxzDemo?.finished || !!data.session.pxzPractice?.finished || !!data.session.sim.done.pxz);
+  const pxzFin = isSopPackSim(courseId) && sopSimFinished(data.session, courseId);
 
   const sections: LearnerCourseProgressBreakdown["sections"] = [];
   for (let si = 0; si < pack.sections.length; si++) {
@@ -354,10 +303,11 @@ export function learnerCourseProgressBreakdown(data: TrainingData, courseId: str
   return { done, total, pct, sections };
 }
 
-export function clearPxzPhaseQuizMarks(data: TrainingData) {
+export function clearPxzPhaseQuizMarks(data: TrainingData, courseId = "pxz-annual") {
   const next = { ...data.session.quizById };
+  const prefix = `${courseId}-p`;
   Object.keys(next).forEach((k) => {
-    if (k.startsWith("pxz-annual-p")) delete next[k];
+    if (k.startsWith(prefix)) delete next[k];
   });
   data.session.quizById = next;
 }

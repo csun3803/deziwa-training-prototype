@@ -1,4 +1,5 @@
 import type { PxzStep } from "@/data/pxzAnnual";
+import { isFloatChoiceOp } from "@/lib/op-how-map";
 import { currentOpIdResolved } from "@/lib/sim-op-engine";
 import type { CourseLesson, CourseSimOp, CourseSimTarget } from "@/types/training";
 import { isSceneMultiSelect, resolveOpId, resolveQuizId } from "@/lib/sim-op-engine";
@@ -41,7 +42,7 @@ export function entryFloatOp(lesson: CourseLesson | undefined, step: PxzStep): C
   const ops = lesson?.operations;
   if (!ops?.length) return null;
   const firstScene = ops.findIndex((o) => isSceneMultiSelect(o));
-  const floatIdx = ops.findIndex((o) => o.how === "浮层单选" || o.kind === "浮层选择题");
+  const floatIdx = ops.findIndex((o) => isFloatChoiceOp(o));
   if (floatIdx < 0) return null;
   if (firstScene >= 0 && floatIdx > firstScene) return null;
   return ops[floatIdx];
@@ -64,7 +65,7 @@ export function floatOpAfterLastSceneMulti(lesson: CourseLesson | undefined): Co
   if (lastScene < 0) return undefined;
   const next = ops[lastScene + 1];
   if (!next) return undefined;
-  if (next.how === "浮层单选" || next.kind === "浮层选择题") return next;
+  if (isFloatChoiceOp(next)) return next;
   return undefined;
 }
 
@@ -85,7 +86,7 @@ export function highlightFromPackOp(
   const op = opByCurrentId(lesson, step, state);
   if (!op) return null;
   if (isSceneMultiSelect(op)) return null;
-  if (op.how === "浮层单选" || op.how === "浮层确认" || op.kind === "浮层选择题") return null;
+  if (isFloatChoiceOp(op)) return null;
   if (op.how === "拿起工具") return op.targets?.[0]?.modelId || null;
   if (op.how === "持工具点选") {
     if (op.requireToolId && state.tool !== op.requireToolId) return op.requireToolId;
@@ -169,7 +170,7 @@ export function practiceSceneSelectPrompt(lesson: CourseLesson | undefined, step
   return cur.op.prompt?.trim() || null;
 }
 
-/** 右坞「操作提示」：当前 OP 的 prompt，否则场景多选题弱提示 */
+/** 右栏「操作提示」：演示/练习/考核展示当前 OP 的 prompt */
 export function dockOpPromptText(lesson: CourseLesson | undefined, step: PxzStep, state: SimRuntimeState): string | null {
   const cur = currentOpIdResolved(lesson, step, state);
   if (cur && lesson?.operations?.length) {

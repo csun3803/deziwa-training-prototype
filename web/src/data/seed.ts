@@ -2,6 +2,7 @@
 /* Demo seed — edit here for React app; optional re-extract from archive/prototype-html/js/app.js via scripts/extract-seed.mjs */
 
 import { PXZ_ANNUAL_PACK } from "./pxzAnnualPack";
+import { PXZ_CONCAVE_PACK } from "./pxzConcavePack";
 
 export const STORE_KEY = "dzw-px-demo-v10";
 
@@ -14,6 +15,7 @@ export const TODOS = [
   { title: "2026-11 机修岗理论考试", sub: "11 月班次 · 16 题四题型 · 窗口内待考", tone: "urgent", href: "#/exam?sid=ex-theory-11" },
   { title: "机修岗理论达标考", sub: "入岗班次 · 可补考", tone: "week", href: "#/exam?sid=ex-safe-open" },
   { title: "旋回破碎机年度主要机械检修", sub: "实训待完成 · S01–S10", tone: "urgent", href: "#/sim/pxz-annual" },
+  { title: "定锥衬板更换", sub: "实训待完成 · S01–S14", tone: "urgent", href: "#/sim/pxz-concave" },
   { title: "半自磨机衬板更换 SOP", sub: "实训待完成", tone: "urgent", href: "#/sim/liner" },
   { title: "球磨机故障排查", sub: "实训未完成，剩余 2 步", tone: "week", href: "#/course/cogn" },
   { title: "月度安全柜坊复训", sub: "年度必修，已逾期 1 天", tone: "urgent", href: "#/course/safe" },
@@ -58,6 +60,7 @@ export const COURSES = [
   { id: "cogn", type: "cogn", title: "半自磨机结构认知", kind: "设备认知", hours: "1.5 h", org: "机电部", points: 4, desc: "认整机、衬板、进料端、传动与高风险作业区。" },
   { id: "liner", type: "sop", title: "半自磨机衬板更换 SOP", kind: "三维实训", hours: "2.0 h", org: "机电部", points: 6, desc: "停电挂牌、泄压、拆螺栓、吊装、检查、复位。练考同一脚本。" },
   { id: "pxz-annual", type: "sop", title: "旋回破碎机年度主要机械检修", kind: "三维实训", hours: "2.0 h", org: "机电部", points: 6, desc: "PXZ50-65 年度部分解体 S01–S10：工具核对、停机隔离、泄压验能、许可清料。练习阶段末随堂测过关后解锁下阶段；考核不出阶段卷。" },
+  { id: "pxz-concave", type: "sop", title: "定锥衬板更换", kind: "三维实训", hours: "2.0 h", org: "机电部", points: 6, desc: "PSZ2000-B 定锥衬板更换 S01–S14：作业准备、拆除、安装背衬。演示阶段末随堂测；练习/考核不出阶段卷。" },
   { id: "safe", type: "web", title: "机修岗位安全知识", kind: "理论", hours: "1.0 h", org: "安环部", points: 4, desc: "机械伤害、触电、介质与吊装作业要点。" }
 ];
 
@@ -65,6 +68,7 @@ export const CHAPTERS = {
   cogn: ["工艺位置与物料走向", "筒体与衬板结构", "传动与润滑点", "检修与吊装区域"],
   liner: ["作业前安全条件", "拆装顺序与工具", "吊装与就位", "复位与试车条件"],
   "pxz-annual": ["技术准备", "隔离验能", "许可清料"],
+  "pxz-concave": ["作业准备", "拆除", "安装背衬"],
   safe: ["机械伤害", "电气隔离", "介质与粉尘", "高处与吊装"]
 };
 
@@ -93,6 +97,7 @@ export const COURSE_PACKS = {
     ]
   },
   "pxz-annual": PXZ_ANNUAL_PACK,
+  "pxz-concave": PXZ_CONCAVE_PACK,
   liner: {
     code: "SOP-SAG-Liner",
     sections: [
@@ -247,6 +252,7 @@ export const TEACH_COURSE_CREATE_TYPES = TEACH_COURSE_TYPES;
 
 export const TEACH_COURSES = [
   { id: "pxz-annual", title: "旋回破碎机年度主要机械检修", type: "三维实训", ver: "v0.2", status: "已发布", posts: "机修", hours: "2.0 h", chapters: ["技术准备", "隔离验能", "许可清料"] },
+  { id: "pxz-concave", title: "定锥衬板更换", type: "三维实训", ver: "v0.1", status: "已发布", posts: "机修", hours: "2.0 h", chapters: ["作业准备", "拆除", "安装背衬"] },
   { id: "crush-cogn", title: "破碎机结构认知", type: "设备认知", ver: "v1.0", status: "已发布", posts: "机修 / 设备操作", hours: "1.5 h", chapters: ["颚板与动颚", "飞轮与防护", "给料口风险"] },
   { id: "cogn", title: "半自磨机结构认知", type: "设备认知", ver: "v1.2", status: "已发布", posts: "机修 / 设备操作", hours: "1.5 h", chapters: ["工艺位置与物料走向", "筒体与衬板结构", "传动与润滑点", "检修与吊装区域"] },
   { id: "liner", title: "半自磨机衬板更换 SOP", type: "三维实训", ver: "v1.2", status: "已发布", posts: "机修", hours: "2.0 h", chapters: ["停电挂牌", "泄压确认", "拆衬板螺栓", "吊装衬板", "检查更换", "复位试车"] },
@@ -336,6 +342,7 @@ export const TPL_TASKS = [
   { id: "tt-mx-3", tplId: "ptpl-mx-onboard", type: "课程", objectId: "liner", itemId: "ci-mx-sop", countEval: true, order: 2, preId: "tt-mx-1" },
   { id: "tt-mx-4", tplId: "ptpl-mx-onboard", type: "试卷", objectId: "paper-liner", itemId: "ci-mx-exam-liner", countEval: true, order: 3, preId: "tt-mx-3", retrainOnFail: true },
   { id: "tt-mx-pxz", tplId: "ptpl-mx-onboard", type: "课程", objectId: "pxz-annual", itemId: "", countEval: false, order: 8, preId: "" },
+  { id: "tt-mx-pxz-concave", tplId: "ptpl-mx-onboard", type: "课程", objectId: "pxz-concave", itemId: "", countEval: false, order: 10, preId: "" },
   { id: "tt-mx-pxz-exam", tplId: "ptpl-mx-onboard", type: "试卷", objectId: "paper-pxz", itemId: "", countEval: false, order: 9, preId: "", retrainOnFail: false },
   { id: "tt-mx-5", tplId: "ptpl-mx-onboard", type: "课程", objectId: "align-sop", itemId: "ci-mx-tool", countEval: true, order: 4, preId: "" },
   { id: "tt-mx-6", tplId: "ptpl-mx-onboard", type: "课程", objectId: "safe", itemId: "ci-mx-safe", countEval: true, order: 5, preId: "" },
@@ -482,6 +489,7 @@ export const PERSON_TASKS = [
   { id: "pt-g1", person: "刚工", planId: "tpl-mx-onboard", tplTaskId: "tt-mx-1", type: "课程", objectId: "cogn", itemId: "ci-mx-cogn", countEval: true, status: "已完成", progress: 100, due: "2026-11-20", doneAt: "2026-10-22", scoreRef: "", waiveReason: "" },
   { id: "pt-g3", person: "刚工", planId: "tpl-mx-onboard", tplTaskId: "tt-mx-3", type: "课程", objectId: "liner", itemId: "ci-mx-sop", countEval: true, status: "进行中", progress: 50, due: "2026-11-20", doneAt: "", lastLearnAt: "2026-11-20 14:30", scoreRef: "", waiveReason: "" },
   { id: "pt-g-pxz", person: "刚工", planId: "tpl-mx-onboard", tplTaskId: "tt-mx-pxz", type: "课程", objectId: "pxz-annual", itemId: "", countEval: false, status: "未开始", progress: 0, due: "2026-11-20", doneAt: "", scoreRef: "", waiveReason: "" },
+  { id: "pt-g-pxz-concave", person: "刚工", planId: "tpl-mx-onboard", tplTaskId: "tt-mx-pxz-concave", type: "课程", objectId: "pxz-concave", itemId: "", countEval: false, status: "未开始", progress: 0, due: "2026-12-20", doneAt: "", scoreRef: "", waiveReason: "" },
   { id: "pt-g-pxz-exam", person: "刚工", planId: "tpl-mx-onboard", tplTaskId: "tt-mx-pxz-exam", type: "试卷", objectId: "paper-pxz", itemId: "", countEval: false, status: "未开始", progress: 0, due: "2026-11-20", doneAt: "", scoreRef: "ex-pxz-open", waiveReason: "" },
   { id: "pt-g4", person: "刚工", planId: "tpl-mx-onboard", tplTaskId: "tt-mx-4", type: "试卷", objectId: "paper-liner", itemId: "ci-mx-exam-liner", countEval: true, status: "未开始", progress: 0, due: "2026-11-20", doneAt: "", scoreRef: "ex-liner-open", waiveReason: "" },
   { id: "pt-g5", person: "刚工", planId: "tpl-mx-onboard", tplTaskId: "tt-mx-5", type: "课程", objectId: "align-sop", itemId: "ci-mx-tool", countEval: true, status: "未开始", progress: 0, due: "2026-11-20", doneAt: "", scoreRef: "", waiveReason: "" },
@@ -548,11 +556,41 @@ export const DISPATCH_JOBS = [
     sessionId: "ex-dispatch-dj-demo-mx-exam",
     examRule: {
       paperId: "paper-mx",
-      windowMode: "open",
-      start: "",
-      end: "",
+      windowMode: "window",
+      start: "2026-12-01",
+      end: "2026-12-15",
       pass: 60,
       minutes: 45,
+      attempts: 1,
+      makeup: true,
+      makeupN: 1,
+      retrain: false,
+      shuffleQ: false,
+      switchLimit: 3,
+      allowEarly: true,
+    },
+  },
+  {
+    id: "dj-demo-future-exam",
+    title: "年末岗位理论考",
+    kind: "考试",
+    objectId: "paper-liner",
+    peopleNames: ["若泽"],
+    post: "机修",
+    start: "2026-12-20",
+    end: "2026-12-31",
+    owner: "刘管理员",
+    status: "未开始",
+    createdAt: "2026-12-09 10:00",
+    publishedAt: "2026-12-09 10:05",
+    sessionId: "ex-dispatch-dj-demo-future-exam",
+    examRule: {
+      paperId: "paper-liner",
+      windowMode: "window",
+      start: "2026-12-20",
+      end: "2026-12-31",
+      pass: 60,
+      minutes: 30,
       attempts: 1,
       makeup: true,
       makeupN: 1,
@@ -576,19 +614,6 @@ export const DISPATCH_JOBS = [
     createdAt: "2026-09-28 11:00",
     publishedAt: "2026-09-28 11:30",
   },
-  {
-    id: "dj-demo-liner-draft",
-    title: "衬板更换 SOP · 待发布",
-    kind: "课程",
-    objectId: "liner",
-    peopleNames: ["刚工", "穆萨"],
-    post: "机修",
-    start: "2026-12-10",
-    end: "2026-12-25",
-    owner: "刘管理员",
-    status: "草稿",
-    createdAt: "2026-12-02 16:40",
-  },
 ];
 
 export const DISPATCH_PERSON_TASKS = [
@@ -600,6 +625,7 @@ export const DISPATCH_PERSON_TASKS = [
   { id: "pt-dj-mx-f", person: "法蒂玛", planId: "dj-demo-mx-exam", tplTaskId: "dt-dj-demo-mx-exam", type: "试卷", objectId: "paper-mx", itemId: "", countEval: false, status: "未开始", progress: 0, due: "2026-12-15", doneAt: "", scoreRef: "ex-dispatch-dj-demo-mx-exam", waiveReason: "" },
   { id: "pt-dj-safe-m", person: "穆萨", planId: "dj-demo-safe-done", tplTaskId: "dt-dj-demo-safe-done", type: "课程", objectId: "safe", itemId: "", countEval: false, status: "已完成", progress: 100, due: "2026-10-31", doneAt: "2026-10-22", scoreRef: "", waiveReason: "" },
   { id: "pt-dj-safe-f", person: "法蒂玛", planId: "dj-demo-safe-done", tplTaskId: "dt-dj-demo-safe-done", type: "课程", objectId: "safe", itemId: "", countEval: false, status: "已完成", progress: 100, due: "2026-10-31", doneAt: "2026-10-25", scoreRef: "", waiveReason: "" },
+  { id: "pt-dj-future-j", person: "若泽", planId: "dj-demo-future-exam", tplTaskId: "dt-dj-demo-future-exam", type: "试卷", objectId: "paper-liner", itemId: "", countEval: false, status: "未开始", progress: 0, due: "2026-12-31", doneAt: "", scoreRef: "ex-dispatch-dj-demo-future-exam", waiveReason: "" },
 ];
 
 export const COURSE_RETRAINS = [
@@ -1550,10 +1576,10 @@ export const DISPATCH_EXAM_SESSIONS = [
     paperId: "paper-mx",
     paperTitle: "机修岗理论试卷",
     assemble: "固定试卷",
-    start: "",
-    end: "",
-    when: "",
-    windowMode: "open",
+    start: "2026-12-01",
+    end: "2026-12-15",
+    when: "2026-12-01",
+    windowMode: "window",
     retrain: false,
     posts: "机修",
     tplId: "dj-demo-mx-exam",
@@ -1592,5 +1618,36 @@ export const DISPATCH_EXAM_SESSIONS = [
       { name: "穆萨", post: "机修", score: 88, status: "已交卷", submittedAt: "2026-12-02 09:40", durationMin: 22, cheatSwitch: 0, reviewed: true, attemptsUsed: 1 },
       { name: "法蒂玛", post: "安全", score: null, status: "未考" },
     ],
+  },
+  {
+    id: "ex-dispatch-dj-demo-future-exam",
+    title: "年末岗位理论考 · 任务考",
+    kind: "实训",
+    course: "半自磨机衬板更换 SOP",
+    courseId: "liner",
+    paperId: "paper-liner",
+    paperTitle: "衬板 SOP 实训卷",
+    assemble: "固定试卷",
+    start: "2026-12-20",
+    end: "2026-12-31",
+    when: "2026-12-20",
+    windowMode: "window",
+    retrain: false,
+    posts: "机修",
+    tplId: "dj-demo-future-exam",
+    period: 1,
+    n: 1,
+    attempts: 1,
+    makeup: true,
+    makeupN: 1,
+    ue: false,
+    switchLimit: 3,
+    shuffleQ: false,
+    allowEarly: true,
+    status: "未开考",
+    pass: 60,
+    minutes: 30,
+    snapshot: null,
+    rows: [{ name: "若泽", post: "机修", score: null, status: "未开考" }],
   },
 ];

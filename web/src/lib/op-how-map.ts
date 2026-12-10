@@ -1,4 +1,5 @@
 import { HOW_SCENE_MULTI, HOW_SCENE_MULTI_LEGACY, normalizePackHow } from "@/lib/sim-pack-how";
+import type { CourseSimOp } from "@/types/training";
 
 /** 课包 how ↔ 实体 JSON 操作字段（与 docs conventions.howPackMapping 一致） */
 
@@ -6,8 +7,26 @@ export type EntityOpFields = {
   kind?: string;
   questionType?: string;
   actionType?: string;
-  completion?: string;
 };
+
+export function effectivePackHow(op: CourseSimOp & EntityOpFields): string {
+  const raw = op.how?.trim();
+  if (raw) return normalizePackHow(raw) || raw;
+  const derived = packHowFromEntity(op);
+  return derived || "";
+}
+
+/** 浮层闸门单选（含实体 kind=question 且未写 how 的课包） */
+export function isFloatChoiceOp(op: CourseSimOp & EntityOpFields): boolean {
+  const how = effectivePackHow(op);
+  if (how === "浮层单选") return true;
+  if (op.kind === "浮层选择题" || op.kind === "浮层题" || op.kind === "题目") return true;
+  if (op.kind === "question" && (op.questionType === "choice" || op.questionType === "judge")) return true;
+  if (op.quizId && op.stem?.trim() && (op.options?.filter(Boolean).length ?? 0) >= 2 && op.answer !== undefined) {
+    return true;
+  }
+  return false;
+}
 
 export const PACK_SIM_HOW = [
   "场景点选",
@@ -16,7 +35,6 @@ export const PACK_SIM_HOW = [
   HOW_SCENE_MULTI,
   HOW_SCENE_MULTI_LEGACY,
   "浮层单选",
-  "浮层确认",
 ] as const;
 
 export type PackSimHow = (typeof PACK_SIM_HOW)[number];
@@ -25,17 +43,13 @@ export type PackSimHow = (typeof PACK_SIM_HOW)[number];
 export function packHowFromEntity(op: EntityOpFields): PackSimHow | "" {
   if (op.kind === "question") {
     if (op.questionType === "scene_select") return HOW_SCENE_MULTI;
-    if (op.questionType === "confirm") return "浮层确认";
     if (op.questionType === "choice" || op.questionType === "judge") return "浮层单选";
     return "";
   }
   if (op.kind === "action") {
     if (op.actionType === "hold_tool") return "拿起工具";
     if (op.actionType === "use_tool") return "持工具点选";
-    if (op.actionType === "pick") {
-      if (op.completion === "all_any_order") return HOW_SCENE_MULTI;
-      return "场景点选";
-    }
+    if (op.actionType === "pick") return "场景点选";
   }
   return "";
 }
@@ -44,17 +58,15 @@ export function packHowFromEntity(op: EntityOpFields): PackSimHow | "" {
 export function entityFieldsFromPackHow(how: string): EntityOpFields {
   switch (normalizePackHow(how)) {
     case HOW_SCENE_MULTI:
-      return { kind: "question", questionType: "scene_select", completion: "all_any_order" };
+      return { kind: "question", questionType: "scene_select" };
     case "浮层单选":
       return { kind: "question", questionType: "choice" };
-    case "浮层确认":
-      return { kind: "question", questionType: "confirm" };
     case "场景点选":
-      return { kind: "action", actionType: "pick", completion: "single" };
+      return { kind: "action", actionType: "pick" };
     case "拿起工具":
-      return { kind: "action", actionType: "hold_tool", completion: "single" };
+      return { kind: "action", actionType: "hold_tool" };
     case "持工具点选":
-      return { kind: "action", actionType: "use_tool", completion: "single" };
+      return { kind: "action", actionType: "use_tool" };
     default:
       return {};
   }

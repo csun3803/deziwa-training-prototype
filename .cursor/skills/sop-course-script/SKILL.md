@@ -1,24 +1,27 @@
 ---
 name: sop-course-script
 description: >-
-  Handbook docx/ppt to course scripts via 想法→总体方案→md/excel; user must confirm
-  each gate. A=年度检修, B=易损件/部件拆分 (default interaction C hybrid). Strict
-  handbook sourcing only—NOT 三大机零件确认表. Use for 手册, 破碎站SOP, 课程脚本,
-  定锥衬板, SOP-PXZ-CONCAVE, 总体方案, entity JSON, 易损件.
+  Handbook→0a/0b→stage A generates md/xlsx from intake via entity/Pack; stages
+  B/C doc↔3D reconcile; stage D see sop-course-web-publish. A/B course types.
+  NOT 三大机零件确认表. Use for 手册, 课程脚本, entity JSON, 三维对照, 脚本文稿.
 ---
 
-# SOP 课程脚本：手册 → 确认方案 → 完整脚本
+# SOP 课程脚本：手册 → 方案 → 脚本 → 三维对照
+
+总工作流 **A→B→C→D**：[workflow-pipeline.md](workflow-pipeline.md)。**阶段 A 的 md/xlsx 由输入资料（手册等）经 entity/Pack 自动生成**，不是手写空表。阶段 **D（学员/管理端挂课）** 用 [sop-course-web-publish](../sop-course-web-publish/SKILL.md)。
 
 ## 铁律
 
+0. **开始前首先确认资料范围**：列清输入目录、采用/不采用的文件、手册章线与 **明确不含** → 用户确认后再做 0a/0b（见 [intake-scope.md](intake-scope.md)）。
 1. **先对话、后写盘**：未完成 **总体方案** 且用户**未确认**前，不生成脚本实体文件（JSON/课包/课程脚本目录）。
-2. **三轮确认 + 交付**：默认对话节奏为 **① 阶段 0a「想法」→ 你确认 → ② 阶段 0b「总体方案」全文 → 你确认 → ③ 写 md/xlsx/JSON/Pack**。跳过某轮须你明示。
-3. **有疑问必问你**：凡 **不确定、缺资料、手册歧义、方案分叉、与现仓库不一致** 之处，一律列出并等你确认；**不得默认假设、不得悄悄选一种做法**。
-4. **严格基于输入**：步骤、风险、点选对象、考题选项须可追溯到已读 **手册**（及方案批准的 ppt 辅助）；无依据不得定稿，只能标「待确认」。
-5. **不用零件确认表建模**：`场景4-…/三大机零件确认表.xlsx` **不是**脚本真源，不用于步骤范围、MD 拆分或「后置建模」决策；模型细度只跟 **手册章节 + 已确认总体方案** 走。
-6. **场景操作以五种 how 为主**：场景点选 / 场景多选题 / 拿起工具 / 持工具点选 / 浮层单选（见 [reference.md](reference.md)）。**第六种 how** 或在五种之上 **新增 JSON/Web 交互字段能力**，须先在总体方案写明并**等你确认**，不得擅自发明。
-7. **三模式**：演示 / 练习 / 考核共用同一实体，差别见 [training-modes.md](training-modes.md)；写入或改 Skill 中模式表前须与你确认口径。
-8. **生成后自查**：跑 `validate_all` + `build_sop_docs`，并在对话输出 [self-check.md](self-check.md) 式自查报告。
+2. **方案闸门 + 阶段 A**：**0a 想法 → 0b 总体方案 → 你确认** 后，读 **输入资料** 写 JSON/Pack，再 `build_sop_docs` 产出 **md/xlsx**。跳过某轮须你明示。
+3. **阶段门禁**：未确认「进三维」不擅自扩大 **B**；未确认「脚本冻结/可挂课」不启动 **D**（teachCourses/seed/考试壳）。
+4. **有疑问必问你**：凡 **不确定、缺资料、手册歧义、方案分叉、与现仓库不一致** 之处，一律列出并等你确认；**不得默认假设、不得悄悄选一种做法**。
+5. **严格基于输入**：步骤、风险、点选对象、考题选项须可追溯到已读 **手册**（及方案批准的 ppt 辅助）；无依据不得定稿，只能标「待确认」。
+6. **不用零件确认表建模**：`场景4-…/三大机零件确认表.xlsx` **不是**脚本真源，不用于步骤范围、MD 拆分或「后置建模」决策；模型细度只跟 **手册章节 + 已确认总体方案** 走。
+7. **场景操作以五种 how 为主**：场景点选 / 场景多选题 / 拿起工具 / 持工具点选 / 浮层单选（见 [reference.md](reference.md)）。人读 md/xlsx **只写「操作类型」**（与原型下拉一致），**禁止「类型+做法」双列**。**第六种 how** 或在五种之上 **新增 JSON/Web 交互字段能力**，须先在总体方案写明并**等你确认**，不得擅自发明。交互设计禁忌（假确认点、clipNote 概括句、同一物体连点两次）见 [op-design.md](op-design.md)。
+8. **三模式**：演示 / 练习 / 考核共用同一实体，差别见 [training-modes.md](training-modes.md)；写入或改 Skill 中模式表前须与你确认口径。**阶段随堂测**仅演示、复习本阶段已出现内容，出题口径见该文「阶段随堂测」。**演示播放**：播完回到该步第一操作，**不算该步完成**。
+9. **生成后自查**：跑 `validate_all` + `build_sop_docs`，并在对话输出 [self-check.md](self-check.md) 式自查报告。
 
 ## 输入目录（破碎站默认）
 
@@ -28,15 +31,19 @@ description: >-
 
 **不是输入**：`docs/sop-psz2000-annual-overhaul.md`、从既有 S01–S33 拆段、`三大机零件确认表.xlsx`。
 
-## 阶段 0～3 流程
+## 阶段 0 与 A～C（本 Skill）
 
 ```
-阶段 0a  读输入 → 对话输出「想法」（轻量）→ 用户确认
-阶段 0b  对话输出「总体方案」全文（plan-template）→ 用户确认
-阶段 1   写 docs/intake/<课程>/00-手册摘录.md（可含映射表）
-阶段 2   写 entity JSON、Pack、PipelineIds（与方案一致）
-阶段 3   validate + build_sop_docs + 对话「自查报告」
+阶段 0    资料范围（输入文件 + 手册章线 + 不含）→ 用户确认 → [intake-scope.md](intake-scope.md)
+阶段 0a  读已确认资料 → 对话「想法」→ 用户确认
+阶段 0b  对话「总体方案」全文 → 用户确认
+阶段 A   输入资料 → intake 摘录（可选）→ entity JSON、Pack、PipelineIds
+         → validate_all → build_sop_docs → md + xlsx（生成，非空表起稿）
+阶段 B   Web 三维可玩，对照 xlsx 04/05/08（见 reconcile-3d.md）
+阶段 C   对照迭代回写 JSON/Pack → 再 validate + build_sop_docs → 你确认冻结
 ```
+
+**阶段 D**（学员端/管理端课程）→ [sop-course-web-publish](../sop-course-web-publish/SKILL.md)
 
 ### 阶段 0a：想法（必做，轻量）
 
@@ -79,11 +86,11 @@ description: >-
 | 交付 | 一步交付还是分批 S 段；是否同步改 Web 种子 |
 | 机位/动画 | JSON 是否预填 cameraId/clipId 还是表留空给 UE |
 
-### 阶段 1～3：文件生成与自查
+### 阶段 A～C：生成与对照
 
-- 仅用户确认方案后执行；生成内容不得超出方案「包含」、不得违背「细度」。
-- 每条步骤建议带 `manualRef`（手册章节/表号）。
-- 命令见下；自查清单见 [self-check.md](self-check.md)。
+- **A**：仅 0b 确认后执行；内容不得超出方案「包含」；每条步骤建议 `manualRef`。
+- **B/C**：文档与场景不一致时 **先改 JSON/Pack**，再 `build_sop_docs`；禁止长期双真源。
+- 命令见下；A/C 自查 [self-check.md](self-check.md)；B/C 对照 [reconcile-3d.md](reconcile-3d.md)。
 
 ## 完整脚本交付物
 
@@ -91,9 +98,11 @@ description: >-
 |---|---|
 | `docs/sop-course-entity-*.json` | 真源 |
 | `web/src/data/*Pack.ts` | how/条数对齐 |
-| `web/src/data/*PipelineIds.ts` | JW/MD/GF/TG |
-| `docs/<课程>-课程脚本/*.md` + `.xlsx` | 人读交付 |
-| `docs/intake/<课程>/00-手册摘录.md` | 输入溯源 |
+| `web/src/data/*PipelineIds.ts` | JW/MD/GF/TG（命名见 [model-id-naming.md](model-id-naming.md)；台账 `docs/pipeline-id-registry.md`） |
+| `docs/<课程名>/…-课程脚本/*.md` + `.xlsx` | 人读交付（课内子目录；**A4：`build_sop_docs`**；结构见 [deliverable-format.md](deliverable-format.md)、**05 约定 [model-catalog.md](model-catalog.md)**、`docs/_template-course/`） |
+| `docs/<课程名>/intake/00-手册摘录.md` | 输入溯源（与课程文件夹同目录） |
+
+**阶段 D（可选）**：[sop-course-web-publish](../sop-course-web-publish/SKILL.md) → `teachCourses`、seed 绑定、考试壳等。
 
 操作类型与字段：[reference.md](reference.md)。
 
@@ -143,9 +152,14 @@ python docs\build_sop_docs.py
 
 - [course-archetypes.md](course-archetypes.md) — 两类课程口径
 - [reference.md](reference.md) — 五种 how 与扩展字段确认规则
+- [op-design.md](op-design.md) — 操作类型单列、clipNote、禁止完工确认点选
 - [training-modes.md](training-modes.md) — 演示 / 练习 / 考核
 - [interaction-patterns.md](interaction-patterns.md) — A/B/C 工序策略（≠五种 how）
 - [plan-template.md](plan-template.md) — 总体方案正文模板
 - [self-check.md](self-check.md) — 生成后自查
 - [decision-checklist.md](decision-checklist.md) — 补充决策清单
+- [workflow-pipeline.md](workflow-pipeline.md) — A→B→C→D 总线
+- [reconcile-3d.md](reconcile-3d.md) — 文档 ↔ 三维对照
+- [intake-scope.md](intake-scope.md) — 开始前资料范围闸门
 - [intake-handbook.md](intake-handbook.md) — 读 docx/ppt
+- [sop-course-web-publish](../sop-course-web-publish/SKILL.md) — 阶段 D 挂课

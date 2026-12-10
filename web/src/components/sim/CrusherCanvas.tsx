@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { createCrusherModel, CRUSHER_VIEWS, type CrusherBuilt } from "@/components/sim/CrusherModel";
+import {
+  createCrusherModel,
+  CRUSHER_VIEWS,
+  CONCAVE_REVEAL_ON_COLLECT,
+  concaveCueGone,
+  concaveRevealPlaced,
+  concaveStepNo,
+  type CrusherBuilt,
+} from "@/components/sim/CrusherModel";
 
 const ACCENT = 0x67e8f9;
 const OK = 0x16a56f;
@@ -21,11 +29,21 @@ export type CrusherVisual = {
   showHopperClear?: boolean;
   showDischarge?: boolean;
   showDiagnose?: boolean;
+  /** 定锥课：显示腔内点选层 */
+  showConcaveLayer?: boolean;
+  /** 定锥课：Q00 通过后横梁/主轴吊离 */
+  cavityOpen?: boolean;
+  /** 当前操作可点的 modelId（用于一块一块显现） */
+  sceneTargets?: string[];
+  /** 当前步骤，用于跳步后藏已拆除件 */
+  stepId?: string;
   flags: Record<string, boolean>;
   /** S06：答对 Q03 后四角警示牌悬空琥珀闪烁，乱序点击落下；落地后不高亮 */
   barrierHoist?: { active: boolean; placed: string[]; next: string | null };
   /** 三维常驻铭牌；演示 true，练习/考核 false */
   showNameplates?: boolean;
+  /** 预留：默认 true；三模式均允许环视，机位仍随步骤 locateKey 切换 */
+  allowOrbit?: boolean;
 };
 
 type Handle = {
@@ -310,10 +328,67 @@ function build(
       model.hopperClearLayer.visible = !!visual.showHopperClear;
       model.dischargeLayer.visible = !!visual.showDischarge;
       model.diagnoseLayer.visible = !!visual.showDiagnose;
+      const concaveOn = !!visual.showConcaveLayer;
+      model.concaveLayer.visible = concaveOn;
+      scene.fog = concaveOn ? new THREE.FogExp2(0x0c1624, 0.002) : new THREE.FogExp2(0x0c1624, 0.016);
+      camera.fov = concaveOn ? 50 : 43;
+      camera.updateProjectionMatrix();
+      model.root.traverse((obj) => {
+        if (obj.userData.fullBowl || obj.userData.hideInConcave) obj.visible = !concaveOn;
+        if (obj.userData.cutawayBowl) obj.visible = concaveOn;
+      });
+      model.root.traverse((obj) => {
+        if (
+          obj.userData.cavityPart ||
+          obj.name === "CRU_SPD_001_Spider_Pivot" ||
+          obj.name === "CRU_MSH_001_Mainshaft_Lift_Pivot" ||
+          obj.name === "CRU_TOOL_010_MainshaftLiftingTool"
+        ) {
+          obj.visible = !concaveOn;
+        }
+      });
+      const collectedSet = new Set(visual.collected);
+      model.concaveLayer.traverse((obj) => {
+        const cue = obj.userData.concaveCue as string | undefined;
+        if (!cue) return;
+        if (cue === "MDPXZ02044" || cue === "MDPXZ02044") {
+          obj.visible = collectedSet.has(cue);
+          return;
+        }
+        if (
+          cue === "MDPXZ02045" &&
+          (collectedSet.has("MDPXZ02044") ||
+            collectedSet.has("MDPXZ02034") ||
+            collectedSet.has("MDPXZ02035") ||
+            concaveStepNo(visual.stepId) > 13)
+        ) {
+          obj.visible = false;
+          return;
+        }
+        if (CONCAVE_REVEAL_ON_COLLECT.has(cue)) {
+          const placed = concaveRevealPlaced(cue, visual.stepId, collectedSet);
+          const next = (visual.sceneTargets || []).find((id) => !collectedSet.has(id) && !concaveRevealPlaced(id, visual.stepId, collectedSet));
+          obj.visible = placed || cue === next;
+          obj.traverse((child) => {
+            const mesh = child as THREE.Mesh;
+            const mat = asStd(mesh.material);
+            if (!mat) return;
+            mat.transparent = !placed;
+            mat.opacity = placed ? 1 : 0.92;
+            mat.depthWrite = true;
+          });
+          return;
+        }
+        obj.visible = !concaveCueGone(cue, visual.stepId, collectedSet);
+      });
       const showNames = !!visual.showNameplates;
       model.nameplates.forEach((plate) => {
-        plate.visible = showNames;
+        plate.visible = showNames && isPickVisible(plate.parent ?? plate);
       });
+      const orbit = visual.allowOrbit !== false;
+      controls.enableRotate = orbit;
+      controls.enablePan = orbit;
+      controls.enableZoom = orbit;
       if (visual.flash) {
         flashId = visual.flash;
         flashUntil = performance.now() + 650;

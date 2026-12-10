@@ -417,7 +417,7 @@ export function ReviewExamPage() {
               if (r.score == null) {
                 r.inProgress = false;
                 r.online = false;
-                r.status = "缺考";
+                r.status = "逾期";
               }
             });
             sess.end = "2026-11-16 08:00";
@@ -425,7 +425,7 @@ export function ReviewExamPage() {
           });
           return true;
         }}>
-          <p>未交卷学员将记为缺考并结束本场，不可撤销。</p>
+          <p>未交卷学员将记为逾期并结束本场，不可撤销。</p>
         </Modal>
       ) : null}
       {(modal === "export" || modal === "exportStat") ? (
@@ -486,7 +486,7 @@ function TabOverview({
   const todos: { href: string; t: string; n: number }[] = [];
   const rtN = openRetrainCount(retrainsForExam(data, ex));
   if (ct.pending) todos.push({ href: tabLink(id, "roster", { review: "1" }), t: "主观题待批阅", n: ct.pending });
-  if (ct.missN) todos.push({ href: tabLink(id, "roster", { st: phase === "已结束" ? "缺考" : "未开始", ab: "超时" }), t: "超时未交", n: ct.missN });
+  if (ct.missN) todos.push({ href: tabLink(id, "roster", { st: phase === "已结束" ? "逾期" : "未开始", ab: "超时" }), t: "超时未交", n: ct.missN });
   if (rtN) todos.push({ href: tabLink(id, "retrain"), t: "补学补考", n: rtN });
 
   return (
@@ -614,7 +614,7 @@ function TabRoster({
         <FilterSelect
           label="状态"
           value={filterDraft.status}
-          options={["未开始", "进行中", "待批阅", "已批阅", "缺考"]}
+          options={["未开始", "进行中", "待批阅", "已批阅", "逾期"]}
           onChange={(v) => setFilterDraft({ ...filterDraft, status: v })}
         />
         <FilterSelect label="班级" value={filterDraft.klass} options={classes} onChange={(v) => setFilterDraft({ ...filterDraft, klass: v })} />
@@ -647,7 +647,7 @@ function TabRoster({
                   const s = rowPartScores(ex, r).total;
                   const wait = ph === "待批阅" ? " is-wait" : "";
                   const abnormal: string[] = [];
-                  if (r.overtime || ph === "缺考") abnormal.push("超时");
+                  if (r.overtime || ph === "逾期") abnormal.push("超时");
                   const rtMark = examRowRetrainMark(data, ex, r);
                   return (
                     <tr key={r.name} className={wait} onClick={() => onOpen(r.name)} style={{ cursor: "pointer" }}>

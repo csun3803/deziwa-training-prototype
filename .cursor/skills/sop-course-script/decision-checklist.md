@@ -25,15 +25,17 @@
 ## 课程结构
 
 - [ ] 公共前置步（隔离、验能、清料）是否与本课打包还是多课复用同一脚本 ID
-- [ ] 阶段边界与解锁：练习不及格是否卡阶段（`phaseQuiz`）
-- [ ] 步骤内闸门题 Q vs 阶段随堂测：不混进同一条 operation 链
-- [ ] 操作链仅用五种 how（见 [reference.md](reference.md)）；诊断清单 = **场景点选** + `listGen` / `diagnosisList`，不用「浮层确认」新建
+- [ ] 阶段边界与解锁：演示阶段卷不及格是否卡阶段（练习/考核不出阶段卷）
+- [ ] 步骤内闸门题 Q vs 阶段随堂测：不混进同一条 operation 链；阶段卷出题口径见 [training-modes.md](training-modes.md)
+- [ ] 操作链仅用五种 how（见 [reference.md](reference.md)）；人读 **操作类型** 与原型下拉一致；诊断清单 = **场景点选** + `listGen` / `diagnosisList`，不用「浮层确认」新建
+- [ ] 无完工确认类场景点选；`clipNote` 可分镜（[op-design.md](op-design.md)）
 - [ ] 方案已列出拟用的扩展字段（unlock、checkList、veto…），且你已确认；无第六种 how / 未确认字段
 - [ ] 三模式差异（阶段卷、否决、checkList）与 [training-modes.md](training-modes.md) 一致
 
 ## 三维与模型
 
 - [ ] **细度**：一次点选代表的对象粒度（工位 / 设备 / 子部件）
+- [ ] **05 清单**：全部 modelId 进 05；模型师只做出模行；热区 `ueAsset:false` + sceneNote（[model-catalog.md](model-catalog.md)）
 - [ ] 手册有但三维未建的对象：文案步、浮层题、或标「UE 待建模」
 - [ ] 干扰项是否仅来自手册明确误操作（避免发明危险行为）
 - [ ] `sceneReveal` / `onPass`：是否在方案中批准使用
@@ -65,7 +67,8 @@
 - [ ] 电气：培训中为「学员点选确认」还是省略
 - [ ] 策划/安全：否决表与风险文案谁签字（流程上，非 JSON 字段）
 
-## 分批交付
+## 分批交付（与「一步全课」二选一，0b 写明）
 
-- [ ] 若只做 S01–Sn：后续步是否在 JSON 占位还是文件不包含
-- [ ] 每批仍须完整 validate + 手册映射表更新
+- [ ] 本批范围：全 S 段一步交付，还是 S01–Sn 可玩 + 后续 catalog/占位
+- [ ] 若分批：后续步在 entity 占位还是暂不写入；Web 是否 `demoThroughStep` 等由 plan 定，不默认禁止或强制 catalog
+- [ ] 每批仍须 `validate_all` + 手册映射表更新；entity `notes` / 课 README 写清「当前可玩到哪一步」

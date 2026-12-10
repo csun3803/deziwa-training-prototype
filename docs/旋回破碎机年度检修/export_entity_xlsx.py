@@ -22,23 +22,27 @@ S01_S10_DIR = HERE / "旋回年度检修-S01-S10-课程脚本"
 XLSX_PATH = S01_S10_DIR / "旋回年度检修-S01-S10-课程脚本表.xlsx"
 MD_PATH = S01_S10_DIR / "旋回年度检修-S01-S10-课程脚本文稿.md"
 
-# 人读 md/xlsx 不写出具体机位（由 UE 填）；JSON 仍保留 cameraId 供 Web
+# 导出 xlsx 时跳过的工作表名（如定锥课去掉 07-三种模式对比）
+XLSX_OMIT_SHEETS: set[str] = set()
+
+# 05-模型清单是否补「仅出现在操作链、未写入 course.models」的 modelId（少见）。
+INCLUDE_USAGE_EXTRAS = True
+
+DEFAULT_UE_BIND_PURPOSE = (
+    "点选/通信编号；模型师不单建该网格。"
+    "UE 在已有壳体或场景几何上绑碰撞、高亮或空碰撞体，Web 点选回传同一 modelId。"
+)
+
+# 人读 md/xlsx 不写出具体机位名称；JSON 仍保留 cameraId 供 Web 切镜
 DOCS_CAMERA_BLANK = True
-DOC_CAMERA_PLACEHOLDER = ""  # xlsx 留空；md 表格无法真空白时用下方文案
-DOC_CAMERA_PLACEHOLDER_MD = "（UE 填写）"
+DOC_CAMERA_PLACEHOLDER = "UE填写"
+DOC_CAMERA_PLACEHOLDER_MD = "UE填写"
 
 HEAD = Font(bold=True)
 HEAD_FILL = PatternFill("solid", fgColor="D6E3F0")
 WRAP = Alignment(wrap_text=True, vertical="top")
 
 # —— 中文展示；JSON / 代码仍用左侧英文 ——
-KIND_ZH = {"action": "具体操作", "question": "题目"}  # 弃用展示；见 kind_zh
-QUESTION_KIND_ZH = {
-    "scene_select": "三维选择题",
-    "choice": "浮层选择题",
-    "confirm": "浮层确认",
-    "judge": "浮层选择题",
-}
 ACTION_ZH = {
     "pick": "场景点选",
     "hold_tool": "拿起工具",
@@ -46,14 +50,8 @@ ACTION_ZH = {
 }
 QUESTION_ZH = {
     "choice": "浮层单选",
-    "confirm": "浮层确认",
     "judge": "判断题",
     "scene_select": "场景点选",
-}
-COMPLETION_ZH = {
-    "single": "点一次即可",
-    "all_any_order": "乱序点齐",
-    "all_in_order": "按顺序点齐",
 }
 CAMERA_ZH = {
     "cam.tools": "工装区",
@@ -105,23 +103,25 @@ FIELD_MAP: list[tuple[str, str, str, str]] = [
     ("风险提示", "risk", "每步一条", "步骤"),
     ("点选清单", "checkList", "右栏：标题固定点选清单；demo/practice（named/progress/off）；条目来自操作 targets", "步骤"),
     ("演示动画", "animationId", "演示模式整步成片/时间轴", "步骤"),
-    ("默认机位", "cameraId", "进入本步三维视角；人读 md/xlsx 留空，由 UE 填写", "步骤"),
+    ("默认机位", "cameraId", "进入本步三维视角；人读 md/xlsx 写 UE填写", "步骤"),
     ("场景布置", "sceneProps", "本步场景显隐（工装托盘等）", "步骤"),
-    ("类型", "kind", "具体操作 / 三维选择题 / 浮层选择题 / 浮层确认（JSON 仍为 action|question + questionType）", "操作"),
-    ("做法", "actionType / questionType", "点选、拿工具、持工具点选、浮层单选、场景点选", "操作"),
-    ("完成方式", "completion", "点一次 / 乱序点齐 / 按顺序点齐", "操作"),
+    (
+        "操作类型",
+        "how（课包）",
+        "场景点选 / 场景多选题 / 拿起工具 / 持工具点选 / 浮层单选（与 Web 管理端一致；JSON 仍为 kind + actionType/questionType）",
+        "操作",
+    ),
     ("操作名称", "doneLabel", "本条操作的名称；右栏「已完成」亦用此文案", "操作"),
-    ("操作指引", "guide", "演示模式三维左下角；每条操作一条", "操作"),
-    ("提示", "prompt", "场景点选题的现场提示；练习可弱提示", "操作"),
+    ("提示", "prompt", "学员短提示；演示/练习/考核右栏展示", "操作"),
     ("题干", "stem", "浮层单选题的题目文字", "题目"),
-    ("诊断清单", "diagnosisList", "confirm 浮层只读条目", "题目"),
-    ("确认按钮", "confirmLabel", "confirm 浮层主按钮文案", "题目"),
+    ("诊断清单", "diagnosisList", "场景点选 listGen 后只读浮层条目", "操作"),
+    ("确认按钮", "confirmLabel", "诊断浮层主按钮文案（场景点选）", "操作"),
     ("UI 归属", "uiOwner", "如 ue：该步浮层由 UE 实现", "操作"),
     ("题目编号", "quizId", "如 Q01，可与操作编号不同", "题目"),
     ("选项", "options", "A/B/C/D 文案", "题目"),
     ("正确答案", "answer", "程序里从 0 计，0 = A", "题目"),
     ("解析", "explain", "答错时练习模式展示", "题目"),
-    ("考核否决", "veto", "考核答错即终止", "题目"),
+    ("是否否决", "veto", "浮层单选：布尔，true=否决题", "题目"),
     ("正选", "targets", "必须点到的对象", "操作"),
     ("干扰项", "distractors", "点错扣分、不计入完成", "操作"),
     ("名称（对象）", "label", "悬停与编辑用中文名", "目标"),
@@ -132,20 +132,11 @@ FIELD_MAP: list[tuple[str, str, str, str]] = [
 ]
 
 ENUM_MAP: list[tuple[str, str, str]] = [
-    ("具体操作", "action", "类型（JSON kind）"),
-    ("三维选择题", "question+scene_select", "类型（展示）"),
-    ("浮层选择题", "question+choice|judge", "类型（展示）"),
-    ("浮层确认", "question+confirm", "类型（展示）"),
-    ("场景点选", "pick", "做法（具体操作）"),
-    ("拿起工具", "hold_tool", "做法（具体操作）"),
-    ("持工具点选", "use_tool", "做法（具体操作）"),
-    ("浮层单选", "choice", "做法（题目）"),
-    ("浮层确认", "confirm", "做法（题目）"),
-    ("判断题", "judge", "做法（题目）"),
-    ("场景点选", "scene_select", "做法（题目）"),
-    ("点一次即可", "single", "完成方式"),
-    ("乱序点齐", "all_any_order", "完成方式"),
-    ("按顺序点齐", "all_in_order", "完成方式"),
+    ("场景点选", "action+pick", "操作类型（课包 how）"),
+    ("场景多选题", "question+scene_select", "操作类型（课包 how）"),
+    ("拿起工具", "action+hold_tool", "操作类型（课包 how）"),
+    ("持工具点选", "action+use_tool", "操作类型（课包 how）"),
+    ("浮层单选", "question+choice|judge", "操作类型（课包 how）"),
     ("工装区", "cam.tools", "机位"),
     ("控制室侧", "cam.safety", "机位"),
     ("高压柜", "cam.electrical", "机位"),
@@ -177,33 +168,19 @@ def zh(mapping: dict[str, str], key: str | None, empty: str = "—") -> str:
 
 
 def pack_how_from_op(op: dict) -> str:
-    """与 web SIM_HOW / 课包 how 一致"""
+    """与 web SIM_HOW / 课包 how 一致（五种主口径）"""
     if op.get("kind") == "question":
         qt = op.get("questionType")
         if qt == "scene_select":
-            return "场景点选题"
-        if qt == "confirm":
-            return "浮层确认"
+            return "场景多选题"
         if qt in ("choice", "judge"):
             return "浮层单选"
         return zh(QUESTION_ZH, qt)
-    at = op.get("actionType")
-    if at == "pick" and op.get("completion") == "all_any_order":
-        return "场景点选题"
-    return zh(ACTION_ZH, at)
+    return zh(ACTION_ZH, op.get("actionType"))
 
 
-def how_zh(op: dict) -> str:
+def op_type_zh(op: dict) -> str:
     return pack_how_from_op(op)
-
-
-def kind_zh(op: dict) -> str:
-    if op.get("kind") == "question":
-        qt = op.get("questionType")
-        if qt in QUESTION_KIND_ZH:
-            return QUESTION_KIND_ZH[qt]
-        return "浮层选择题" if qt else "题目"
-    return zh(KIND_ZH, op.get("kind"), "—")
 
 
 def camera_zh(key: str | None) -> str:
@@ -305,12 +282,14 @@ def join_labels(items: list | None) -> str:
     return "、".join(t.get("label") or t.get("modelId") or "" for t in items)
 
 
-def style_header(ws: Worksheet, n: int) -> None:
+def style_header(ws: Worksheet, n: int, last_row: int) -> None:
     for c in range(1, n + 1):
         ws.cell(1, c).font = HEAD
         ws.cell(1, c).fill = HEAD_FILL
     ws.freeze_panes = "A2"
     ws.row_dimensions[1].height = 22
+    if last_row >= 2 and n >= 1:
+        ws.auto_filter.ref = f"A1:{get_column_letter(n)}{last_row}"
 
 
 def autosize(ws: Worksheet, max_w: int = 48) -> None:
@@ -335,8 +314,72 @@ def write_sheet(wb: Workbook, name: str, headers: list[str], rows: list[list]) -
     for r, row in enumerate(rows, 2):
         for c, v in enumerate(row, 1):
             ws.cell(r, c, v if v not in (None, "") else "—")
-    style_header(ws, len(headers))
+    last_row = max(1, 1 + len(rows))
+    style_header(ws, len(headers), last_row)
     autosize(ws)
+
+
+SECTION_FONT = Font(bold=True, size=11)
+SECTION_FILL = PatternFill("solid", fgColor="E8EEF4")
+
+
+def _style_info_header_row(ws: Worksheet, row: int, ncol: int) -> None:
+    for c in range(1, ncol + 1):
+        ws.cell(row, c).font = HEAD
+        ws.cell(row, c).fill = HEAD_FILL
+    ws.row_dimensions[row].height = 22
+
+
+def write_sheet00_guide(wb: Workbook, course: dict) -> None:
+    """00-说明：使用说明 + 五种操作类型 + 三种模式对比（与 07 表一致）。"""
+    ws = wb.create_sheet("00-说明")
+    row = 1
+
+    ws.cell(row, 1, "项")
+    ws.cell(row, 2, "说明")
+    _style_info_header_row(ws, row, 2)
+    row += 1
+    for item in build_workbook_info_rows(course):
+        ws.cell(row, 1, item[0])
+        ws.cell(row, 2, item[1] if len(item) > 1 else "")
+        row += 1
+
+    row += 1
+    ws.cell(row, 1, "【操作类型】与 Web 管理端、课包 how 一致（五种）")
+    ws.cell(row, 1).font = SECTION_FONT
+    ws.cell(row, 1).fill = SECTION_FILL
+    row += 1
+    op_headers = ["操作类型", "说明"]
+    for c, hdr in enumerate(op_headers, 1):
+        ws.cell(row, c, hdr)
+    _style_info_header_row(ws, row, len(op_headers))
+    row += 1
+    for guide in build_op_type_guide_rows():
+        for c, val in enumerate(guide, 1):
+            ws.cell(row, c, val)
+        row += 1
+
+    row += 1
+    ws.cell(
+        row,
+        1,
+        "【三种模式】演示学习 / 自主练习 / 考核；步骤与操作链共用同一份实体，差别在呈现与评分",
+    )
+    ws.cell(row, 1).font = SECTION_FONT
+    ws.cell(row, 1).fill = SECTION_FILL
+    row += 1
+    mode_headers = ["维度", "演示学习", "自主练习", "考核"]
+    for c, hdr in enumerate(mode_headers, 1):
+        ws.cell(row, c, hdr)
+    _style_info_header_row(ws, row, len(mode_headers))
+    row += 1
+    for mode_row in build_three_modes_rows():
+        for c, val in enumerate(mode_row, 1):
+            ws.cell(row, c, val)
+        row += 1
+
+    ws.freeze_panes = "A2"
+    autosize(ws, max_w=72)
 
 
 def md_table(headers: list[str], rows: list[list]) -> str:
@@ -391,6 +434,102 @@ def index_labels(phases: list, course: dict | None = None) -> dict[str, str]:
     return labels
 
 
+def collect_model_scene_usage(phases: list) -> dict[str, str]:
+    """按 modelId 汇总出现于哪些步骤（给人读 05-模型清单「场景说明」）。"""
+    buckets: dict[str, list[str]] = {}
+
+    def add(mid: str | None, note: str) -> None:
+        if not mid or not note:
+            return
+        if note not in buckets.setdefault(mid, []):
+            buckets[mid].append(note)
+
+    for phase in phases:
+        for step in phase.get("steps") or []:
+            sid = step.get("id") or ""
+            stitle = step.get("title") or ""
+            base = f"{sid} {stitle}".strip()
+            for op in step.get("operations") or []:
+                for t in op.get("targets") or []:
+                    add(t.get("modelId"), f"{base}（点选）")
+                for t in op.get("distractors") or []:
+                    add(t.get("modelId"), f"{base}（干扰）")
+                req = op.get("requireToolId")
+                if req:
+                    add(req, f"{base}（须持工具）")
+                for mid in (op.get("onPass") or {}).get("revealModelIds") or []:
+                    add(mid, f"{base}（答对后出现）")
+    return {mid: "；".join(v) for mid, v in buckets.items()}
+
+
+def model_purpose_text(model: dict | None) -> str:
+    """JSON sceneNote / sceneDesc：该模型的作用或三维须呈现的效果。"""
+    if not model:
+        return "—"
+    sn = (model.get("sceneNote") or model.get("sceneDesc") or "").strip()
+    return sn or "—"
+
+
+def model_delivery_role(model: dict | None, in_usage: bool) -> str:
+    """05 表「出模/场景绑定」：模型师网格交付 vs UE 在场景内绑定热区/逻辑体。"""
+    if model is not None and model.get("ueAsset") is False:
+        return "UE场景绑定（不单建网格）"
+    if model is not None:
+        return "模型师出模"
+    if in_usage:
+        return "UE场景绑定（不单建网格）"
+    return "—"
+
+
+def build_model_catalog_rows(
+    phases: list, course: dict, labels: dict[str, str]
+) -> list[list]:
+    """05：课内全部 modelId（出模件 + 点选热区/工况逻辑体）；Web/UE 通信统一用 modelId。"""
+    usage = collect_model_scene_usage(phases)
+    by_id: dict[str, dict] = {}
+    for m in course.get("models") or []:
+        mid = m.get("modelId")
+        if mid and mid not in by_id:
+            by_id[mid] = m
+
+    def row_for(mid: str, model: dict | None, name: str) -> list:
+        in_usage = mid in usage
+        role = model_delivery_role(model, in_usage)
+        purpose = model_purpose_text(model)
+        if purpose == "—" and role.startswith("UE"):
+            purpose = DEFAULT_UE_BIND_PURPOSE
+        return [
+            mid,
+            name,
+            purpose,
+            usage.get(mid) or "—",
+            role,
+        ]
+
+    rows: list[list] = []
+    seen: set[str] = set()
+    for m in course.get("models") or []:
+        mid = m.get("modelId")
+        if not mid or mid in seen:
+            continue
+        seen.add(mid)
+        name = (m.get("label") or labels.get(mid) or mid).strip()
+        rows.append(row_for(mid, m, name))
+
+    if INCLUDE_USAGE_EXTRAS:
+        extras = sorted(set(usage.keys()) - seen)
+        for mid in extras:
+            if mid in seen:
+                continue
+            m = by_id.get(mid)
+            seen.add(mid)
+            name = (m.get("label") if m else None) or labels.get(mid, mid)
+            rows.append(row_for(mid, m, name))
+
+    rows.sort(key=lambda r: r[0])
+    return rows
+
+
 def names_of(ids: list | None, labels: dict[str, str]) -> str:
     if not ids:
         return "—"
@@ -401,6 +540,13 @@ def bind_zh(op: dict) -> str:
     if op.get("quizId"):
         return op["quizId"]
     return join_labels(op.get("targets"))
+
+
+def veto_zh(op: dict) -> str:
+    v = op.get("veto")
+    if v is True or (isinstance(v, str) and v.strip()):
+        return "是"
+    return "无"
 
 
 def prompt_zh(op: dict) -> str:
@@ -423,7 +569,7 @@ def extra_zh(op: dict, step: dict, labels: dict[str, str]) -> str:
     if req:
         bits.append(f"须先拿起 {labels.get(req, req)}")
     if op.get("veto"):
-        bits.append(f"否决 {op['veto']}")
+        bits.append("否决题")
     on_pass = op.get("onPass") or {}
     if not DOCS_CAMERA_BLANK:
         if op.get("cameraId") and op.get("cameraId") != step.get("cameraId"):
@@ -531,7 +677,6 @@ def collect_rows(data: dict, phase_seeds: dict | None = None) -> dict:
     step_rows = []
     op_rows = []
     ue_anim_rows = []
-    target_rows = []
     quiz_rows = []
 
     for phase in phases:
@@ -567,18 +712,12 @@ def collect_rows(data: dict, phase_seeds: dict | None = None) -> dict:
                     step.get("risk", ""),
                     step_anim,
                     anim_zh(step),
-                    "" if DOCS_CAMERA_BLANK else camera_zh(step.get("cameraId")),
                     props_zh(step.get("sceneProps")),
                     len(step.get("operations") or []),
                 ]
             )
             for op in step.get("operations") or []:
                 req = op.get("requireToolId")
-                op_cam = op.get("cameraId")
-                if DOCS_CAMERA_BLANK:
-                    cam_show = ""
-                else:
-                    cam_show = camera_zh(op_cam) if op_cam else "同步骤"
                 extra = extra_zh(op, step, labels)
                 op_rows.append(
                     [
@@ -587,9 +726,7 @@ def collect_rows(data: dict, phase_seeds: dict | None = None) -> dict:
                         op.get("id"),
                         op.get("doneLabel") or "—",
                         op.get("order"),
-                        kind_zh(op),
-                        how_zh(op),
-                        zh(COMPLETION_ZH, op.get("completion") or "single"),
+                        op_type_zh(op),
                         op.get("guide") or "—",
                         prompt_zh(op),
                         stem_zh(op),
@@ -599,8 +736,7 @@ def collect_rows(data: dict, phase_seeds: dict | None = None) -> dict:
                         labels.get(req, req) if req else "—",
                         op.get("clipId") or clip_id_for_op(op.get("id", "")),
                         clip_note_for(op),
-                        cam_show,
-                        op.get("veto") or "无",
+                        veto_zh(op),
                         extra,
                     ]
                 )
@@ -615,28 +751,6 @@ def collect_rows(data: dict, phase_seeds: dict | None = None) -> dict:
                         clip_note_for(op),
                     ]
                 )
-                for i, t in enumerate(op.get("targets") or [], 1):
-                    target_rows.append(
-                        [
-                            op.get("id"),
-                            op.get("doneLabel") or "",
-                            "正选",
-                            i,
-                            target_display_label(t, catalog),
-                            t.get("modelId"),
-                        ]
-                    )
-                for i, t in enumerate(op.get("distractors") or [], 1):
-                    target_rows.append(
-                        [
-                            op.get("id"),
-                            op.get("doneLabel") or "",
-                            "干扰项",
-                            i,
-                            target_display_label(t, catalog),
-                            t.get("modelId"),
-                        ]
-                    )
                 if op.get("questionType") == "choice":
                     opts = op.get("options") or []
                     ans = op.get("answer", 0)
@@ -653,11 +767,12 @@ def collect_rows(data: dict, phase_seeds: dict | None = None) -> dict:
                             opts[3] if len(opts) > 3 else "",
                             chr(65 + int(ans)) if isinstance(ans, int) else ans,
                             op.get("explain", ""),
-                            op.get("veto") or "无",
+                            veto_zh(op),
                         ]
                     )
 
     phase_quiz_rows = build_phase_quiz_rows(phase_seeds or {})
+    target_rows = build_model_catalog_rows(phases, course, labels)
 
     return {
         "course": course,
@@ -675,39 +790,97 @@ def collect_rows(data: dict, phase_seeds: dict | None = None) -> dict:
     }
 
 
+def build_workbook_info_rows(course: dict) -> list[list[str]]:
+    omit07 = "07-三种模式对比" in XLSX_OMIT_SHEETS
+    if omit07:
+        sheet_line = (
+            "00说明→01课程→02阶段→03步骤→04操作→05模型清单→06选择题→"
+            "08阶段随堂测（有卷时）→09UE动画"
+        )
+        modes_hint = "本页下文「三种模式」表（不单独建 07 工作表）"
+    else:
+        sheet_line = (
+            "00说明→01课程→02阶段→03步骤→04操作→05模型清单→06选择题→07三种模式→"
+            "08阶段随堂测（有卷时）→09UE动画"
+        )
+        modes_hint = "本页下文「三种模式」表；亦可筛 07-三种模式对比（内容相同）"
+    return [
+        ["给谁看", "教研 / 脚本编辑 / UE。程序与 Web 读 JSON、课包，不读本表。"],
+        ["层级", "课程 → 阶段 → 步骤 → 操作"],
+        ["同源 JSON", JSON_PATH.name],
+        [
+            "机位",
+            "本工作簿不设机位列。三维默认机位与过场由 UE 填写；程序读 JSON 字段 cameraId，Web 按步切镜。人读文稿 md 步骤表「默认机位」亦仅标注 UE填写。",
+        ],
+        ["操作类型", "04-操作 单列五种 how，不再分「类型」「做法」；与 Web 管理端下拉一致"],
+        [
+            "模型清单",
+            "见 05-模型清单：课内 Web/UE 通信用到的全部 modelId（含点选正选、干扰、持工具、答对后显露）。"
+            "列：作用或呈现效果；场景说明；出模/场景绑定（模型师出模 vs UE 在场景中绑热区/逻辑体，不单建网格）。"
+            "04-操作与 JSON targets 仍以 modelId 为准。",
+        ],
+        ["UE 动画", "见 09-UE动画（animationId、clipId 为英文资源名）"],
+        ["三种模式", modes_hint],
+        ["阶段随堂测", "仅演示；见 08-阶段随堂测与 02-阶段「阶段随堂测」列"],
+        ["筛选", "数据表首行已冻结并启用自动筛选，可按步骤/操作编号筛选"],
+        ["工作表顺序", sheet_line],
+        ["课程", f"{course.get('id', '')} · {course.get('title', '')}"],
+    ]
+
+
+def build_op_type_guide_rows() -> list[list[str]]:
+    """与 reference.md 五种 how、web SIM_HOW 一致。"""
+    return [
+        [
+            "场景点选",
+            "三维中点选单个热点或对象一次；可绑 clip、切镜、onPass 显露等。",
+        ],
+        [
+            "场景多选题",
+            "乱序点齐全部正选；干扰项闪红不计入；常配步骤右栏「点选清单」（演示逐项名、练习/考核仅进度）。",
+        ],
+        [
+            "拿起工具",
+            "点场景工具台；右栏「当前持有」只读展示。",
+        ],
+        [
+            "持工具点选",
+            "须先拿起 requireToolId 指定工具，再点场景对象。",
+        ],
+        [
+            "浮层单选",
+            "步骤内闸门题（A/B/C/D）；可挂考核否决、unlockQuizId 答对后再显露点选体。",
+        ],
+    ]
+
+
+def build_three_modes_rows() -> list[list]:
+    """与 .cursor/skills/sop-course-script/training-modes.md 总览一致；人读表不替代程序配置。"""
+    return [
+        ["推进", "正确热点高亮；可播放本步或下一步；播完回到该步第一操、不算该步完成；左树可回看", "按操作链完成本步才可下一步；顶栏可重新开始", "交互链同练习；左树不可跳未做步"],
+        ["机位", "UE 填写机位；Web 读 JSON 切镜", "同演示", "同练习"],
+        ["环视", "可拖拽环视", "拖拽环视与演示一致", "同练习"],
+        ["点错反馈", "高亮纠正，不扣分", "闪红，按 scoring 扣分", "同练习"],
+        ["顶栏", "返回、标题、进度/用时；不显示得分", "返回、重新开始、进度、当前得分、错误次数", "进度、用时；过程不显示得分；交卷后看分"],
+        ["左树", "全部步骤可回看；阶段末可挂阶段卷节点", "仅已完成可回看；未到步锁定", "可收起；仅当前步与已完成可点"],
+        ["中景", "悬停显示可点名称；可环视", "无高亮/悬停名称", "同练习"],
+        ["右栏", "待办 + 播放/停止", "当前步骤 + 风险 + 已完成 + 下一步", "当前步骤 + 已完成 + 下一步（无风险）"],
+        ["点选清单", "checkList.demo 多为逐项名称", "checkList.practice 多为仅进度", "同练习"],
+        ["步骤浮层题", "必答不计档案；标正确答案；否决项仅标识", "须过关；否决题答错按规则生效", "计入成绩；无解析；否决答错立即交卷"],
+        ["阶段随堂测", "仅演示：阶段步完成后阶段末弹出或左树节点；不及格可重考", "不出现", "不出现"],
+        ["阶段卷与进度", "阶段卷视为独立一步；未及格不计阶段/课完成", "—", "—"],
+        ["练习及格线", "—", "pack.scoring.practicePassLine", "—"],
+        ["考核及格", "—", "—", "考试场次及格线（可与练习不同）"],
+        ["实体", "步骤、操作链、题目 ID、场景对象三模式共用同一份 JSON/课包", "同左", "同左"],
+    ]
+
+
 def write_xlsx(pack: dict) -> None:
     course = pack["course"]
     wb = Workbook()
     wb.remove(wb.active)
 
-    write_sheet(
-        wb,
-        "00-读法",
-        ["项", "说明"],
-        [
-            ["给谁看", "教研 / 脚本编辑。程序不要读本表，读同目录 JSON。"],
-            ["层级", "课程 → 阶段 → 步骤 → 操作"],
-            [
-                "类型",
-                "具体操作；三维选择题（scene_select，场景点选/点齐）；浮层选择题（choice/judge，四选一）；浮层确认（confirm）。JSON 仍为 kind+questionType。",
-            ],
-            ["完成方式", "点一次即可 / 乱序点齐 / 按顺序点齐"],
-            ["三种模式", "演示、练习、考核共用同一份脚本，只改呈现与评分"],
-            ["点选清单", "步骤 checkList 管右栏怎么显示；标题全课「点选清单」；条目来自操作 targets"],
-            ["操作指引", "演示模式显示在三维画布左下角，随当前操作切换"],
-            ["提示", "场景点选题的现场提示，不是选择题题干"],
-            ["题干", "浮层单选题的题目文字"],
-            [
-                "阶段随堂测",
-                "挂在阶段结束（phases[].quizzes）；练习：不及格卡阶段末、可重考、及格解锁下阶段；考核：不出阶段卷",
-            ],
-            ["模型编号", "仅用于对接三维，学员界面看「名称」"],
-            ["默认机位 / 机位", "本表与文稿留空，由 UE 侧填写；程序读 JSON cameraId（Web 切镜）"],
-            ["中英对照", "见最后一张表；改程序字段请改 JSON"],
-            ["同源", JSON_PATH.name],
-            ["UE 动画", "见 08-UE动画；clipId / animationId 为 UE 资源名（英文）"],
-        ],
-    )
+    write_sheet00_guide(wb, course)
     write_sheet(
         wb,
         "01-课程",
@@ -733,7 +906,6 @@ def write_xlsx(pack: dict) -> None:
             "风险提示",
             "步骤演示 animationId",
             "演示说明",
-            "默认机位",
             "场景布置",
             "操作条数",
         ],
@@ -748,9 +920,7 @@ def write_xlsx(pack: dict) -> None:
             "操作编号",
             "操作名称",
             "顺序",
-            "类型",
-            "做法",
-            "完成方式",
+            "操作类型",
             "操作指引",
             "提示",
             "题干",
@@ -760,7 +930,6 @@ def write_xlsx(pack: dict) -> None:
             "须持工具",
             "操作动画 clipId",
             "动画说明",
-            "机位",
             "考核否决",
             "补充",
         ],
@@ -768,8 +937,8 @@ def write_xlsx(pack: dict) -> None:
     )
     write_sheet(
         wb,
-        "05-点选目标",
-        ["操作编号", "操作名称", "角色", "顺序", "名称", "模型编号"],
+        "05-模型清单",
+        ["模型编号", "模型名称", "作用或呈现效果", "场景说明", "出模/场景绑定"],
         pack["target_rows"],
     )
     write_sheet(
@@ -791,10 +960,17 @@ def write_xlsx(pack: dict) -> None:
         ],
         pack["quiz_rows"],
     )
+    if "07-三种模式对比" not in XLSX_OMIT_SHEETS:
+        write_sheet(
+            wb,
+            "07-三种模式对比",
+            ["维度", "演示学习", "自主练习", "考核"],
+            build_three_modes_rows(),
+        )
     if pack.get("phase_quiz_rows"):
         write_sheet(
             wb,
-            "09-阶段随堂测",
+            "08-阶段随堂测",
             [
                 "卷编号",
                 "阶段",
@@ -811,15 +987,9 @@ def write_xlsx(pack: dict) -> None:
             pack["phase_quiz_rows"],
         )
 
-    map_rows = [[cn, en, desc, scope] for cn, en, desc, scope in FIELD_MAP]
-    map_rows.append(["", "", "", ""])
-    map_rows.append(["【取值对照】", "", "", ""])
-    for cn, en, scope in ENUM_MAP:
-        map_rows.append([cn, en, "脚本中文 ↔ JSON 英文", scope])
-    write_sheet(wb, "07-中英对照", ["中文（本表）", "英文（JSON/代码）", "说明", "用在"], map_rows)
     write_sheet(
         wb,
-        "08-UE动画",
+        "09-UE动画",
         [
             "步骤编号",
             "步骤演示 animationId",
@@ -833,20 +1003,6 @@ def write_xlsx(pack: dict) -> None:
     )
 
     wb.save(XLSX_PATH)
-
-
-def write_confirm_md(op: dict) -> list[str]:
-    lines = [f"**{op.get('id')}　{op.get('doneLabel', '')}**", ""]
-    if op.get("guide"):
-        lines.append(f"操作指引：{op.get('guide')}")
-    lines.append(f"标题：{op.get('stem') or '诊断记录'}")
-    for row in op.get("diagnosisList") or []:
-        lines.append(f"- {row.get('label', '')}")
-    lines.append(f"- 按钮：{op.get('confirmLabel') or '确认'}")
-    if op.get("uiOwner") == "ue":
-        lines.append("- 实现：UE 浮层")
-    lines.append(f"- 动画说明：{clip_note_for(op)}")
-    return lines
 
 
 def write_choice_md(op: dict) -> list[str]:
@@ -868,7 +1024,7 @@ def write_choice_md(op: dict) -> list[str]:
         lines.append(f"- {chr(65 + i)} {text}{mark}")
     if op.get("explain"):
         lines.append(f"- 解析：{op.get('explain')}")
-    lines.append(f"- 考核否决：{op.get('veto') or '无'}")
+    lines.append(f"- 是否否决：{veto_zh(op)}")
     return lines
 
 
@@ -888,12 +1044,12 @@ def phase_span(phases: list) -> str:
 
 def phase_quiz_policy_line(pack: dict) -> str:
     configured = sum(len(ph.get("quizzes") or []) for ph in pack.get("phases") or [])
-    base = (
-        "练习：阶段末小结卷，不及格卡阶段、可重考，及格解锁下阶段；考核：不出阶段卷"
-    )
     if not configured:
-        return f"尚未挂卷（闸门题在步骤操作上）；{base}"
-    return f"已配置 {configured} 套；{base}"
+        return "尚未挂阶段卷（闸门题在步骤操作上）；练习/考核不出阶段卷"
+    return (
+        f"已配置 {configured} 套；仅演示出现阶段末小结卷，不及格可重考、不挡后续步；"
+        "练习/考核不出阶段卷"
+    )
 
 
 def write_md(pack: dict) -> None:
@@ -919,6 +1075,13 @@ def write_md(pack: dict) -> None:
                 ["阶段随堂测", phase_quiz_policy_line(pack)],
                 ["备注", course.get("notes", "")],
             ],
+        ),
+        "",
+        "## 模型清单",
+        "",
+        md_table(
+            ["模型编号", "模型名称", "作用或呈现效果", "场景说明", "出模/场景绑定"],
+            pack.get("target_rows") or [],
         ),
         "",
     ]
@@ -962,9 +1125,7 @@ def write_md(pack: dict) -> None:
                         op.get("id"),
                         op.get("doneLabel") or "—",
                         clip_note_for(op),
-                        kind_zh(op),
-                        how_zh(op),
-                        zh(COMPLETION_ZH, op.get("completion") or "single"),
+                        op_type_zh(op),
                         op.get("guide") or "—",
                         extra_zh(op, step, labels),
                     ]
@@ -976,9 +1137,7 @@ def write_md(pack: dict) -> None:
                         "操作编号",
                         "操作名称",
                         "动画说明",
-                        "类型",
-                        "做法",
-                        "完成方式",
+                        "操作类型",
                         "操作指引",
                         "补充",
                     ],
@@ -988,10 +1147,7 @@ def write_md(pack: dict) -> None:
             ]
 
             for op in step.get("operations") or []:
-                if op.get("questionType") == "confirm":
-                    lines += write_confirm_md(op)
-                    lines += ["", ""]
-                elif op.get("questionType") == "choice":
+                if op.get("questionType") == "choice":
                     lines += write_choice_md(op)
                     on_pass = op.get("onPass") or {}
                     if on_pass.get("revealModelIds"):
@@ -1005,7 +1161,6 @@ def write_md(pack: dict) -> None:
                     lines += ["", ""]
                 elif op.get("targets") and (
                     op.get("questionType") == "scene_select"
-                    or (op.get("actionType") == "pick" and op.get("completion") != "single")
                     or op.get("distractors")
                     or len(op.get("targets") or []) > 1
                 ):

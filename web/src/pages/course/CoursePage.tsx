@@ -43,6 +43,7 @@ import {
   phaseStepsDone,
   sectionBoundQuiz,
 } from "@/lib/phase-quiz";
+import { isSopPackSim, sopDemo, sopPractice, sopSimFinished } from "@/lib/sop-sim-session";
 import {
   courseLastLearnAt,
   courseLearnedMinutes,
@@ -139,7 +140,7 @@ export function CoursePage() {
         { onlyOpen: pct < 100 },
       );
     });
-  }, [commit, data, id, user, data.session.quizById, data.session.quizRecById, data.session.pxzPractice, data.session.sim]);
+  }, [commit, id, user, data.session.quizById, data.session.quizRecById, data.session.pxzPractice, data.session.sim]);
 
   if (!data) return null;
   const store = data;
@@ -174,11 +175,12 @@ export function CoursePage() {
   const simPracticeStarted =
     progressDone > 0 ||
     progressPct > 0 ||
-    (id === "pxz-annual" &&
-      (!!(store.session.pxzPractice?.doneIds?.length || store.session.pxzPractice?.finished) || !!store.session.sim.done.pxz)) ||
+    (isSopPackSim(id) &&
+      (!!(sopPractice(store.session, id)?.doneIds?.length || sopPractice(store.session, id)?.finished) ||
+        sopSimFinished(store.session, id))) ||
     (id === "liner" && (store.session.sim.step > 1 || !!store.session.sim.done.liner));
-  const simDemoHref = id === "pxz-annual" ? "/sim/pxz-annual?mode=demo" : `/sim/${id}`;
-  const simPracticeHref = id === "pxz-annual" ? "/sim/pxz-annual" : `/sim/${id}`;
+  const simDemoHref = isSopPackSim(id) ? `/sim/${id}?mode=demo` : `/sim/${id}`;
+  const simPracticeHref = `/sim/${id}`;
   const quizList = learnerQuizzes(store, c);
   const chapterFlat = learnerChapterFlatUnits(store, id);
   const quizFocus = search.qid ? quizList.find((x) => x.id === search.qid) : null;
@@ -186,7 +188,7 @@ export function CoursePage() {
   const chapterSequenceClear = chapterFlat ? chapterFlat.every((u) => u.done) : true;
   const practiceScoring = teachCourse ? normalizeCourseScoring(teachCourse.pack) : null;
   const practicePassLine = practiceScoring ? effectivePracticePassLine(practiceScoring) : null;
-  const pxzPractice = id === "pxz-annual" ? store.session.pxzPractice : undefined;
+  const pxzPractice = isSopPackSim(id) ? sopPractice(store.session, id) : undefined;
   const practiceInProgress =
     !!pxzPractice &&
     ((pxzPractice.doneIds?.length || 0) > 0 ||
@@ -260,9 +262,9 @@ export function CoursePage() {
       );
     }
     const pxzPhaseDemoHref =
-      id === "pxz-annual" && qz.phaseId
+      isSopPackSim(id) && qz.phaseId
         ? toRoute(
-            `/sim/pxz-annual?mode=demo&step=${encodeURIComponent(
+            `/sim/${id}?mode=demo&step=${encodeURIComponent(
               coursePack.sections[si]?.lessons[coursePack.sections[si]!.lessons.length - 1]?.stepId || "S01",
             )}`,
           )
@@ -508,9 +510,8 @@ export function CoursePage() {
       </>
     );
   } else if (view === "quiz") {
-    const pxzDoneIds = data.session.pxzDemo?.doneIds || [];
-    const pxzFinished =
-      !!data.session.pxzDemo?.finished || !!data.session.pxzPractice?.finished || !!data.session.sim.done.pxz;
+    const pxzDoneIds = sopDemo(data.session, id)?.doneIds || [];
+    const pxzFinished = sopSimFinished(data.session, id);
     const quizSi =
       quizFocus != null
         ? coursePack.sections.findIndex((s) => sectionBoundQuiz(teachCourse, s, quizList)?.id === quizFocus.id)
@@ -522,7 +523,7 @@ export function CoursePage() {
           (quizSi >= 0
             ? learnerSectionQuizLocked(store, id, teachCourse, coursePack, quizSi, quizFocus)
             : !chapterSequenceClear) ||
-          (id === "pxz-annual" &&
+          (isSopPackSim(id) &&
             quizFocus.kind !== "sim" &&
             !!quizFocus.phaseId &&
             !pxzFinished &&
@@ -533,7 +534,7 @@ export function CoursePage() {
         <>
           <p className="page-lead">该随堂测在演示学习中、对应阶段全部步骤完成后出现（阶段要点复习）。</p>
           <p>
-            <Link className="btn btn-primary" to="/sim/pxz-annual?mode=demo">
+            <Link className="btn btn-primary" to={simDemoHref}>
               继续演示学习
             </Link>
           </p>

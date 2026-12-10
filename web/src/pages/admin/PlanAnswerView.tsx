@@ -32,7 +32,7 @@ function canOpenAnswer(sess: ExamSession | undefined, name: string) {
 export function answerHeadStatus(ex: ExamSession, row: ExamRow | undefined, score: number | null) {
   if (!row || score == null) {
     const ph = row ? rowPhase(ex, row) : "未开始";
-    if (ph === "缺考") return "缺考";
+    if (ph === "逾期") return "逾期";
     return "未交卷";
   }
   if (rowNeedsReview(ex, row)) return "待批阅";
@@ -91,12 +91,18 @@ function scrollToAns(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function useAnsNavSpy(ids: string[]) {
-  const [activeId, setActiveId] = useState(ids[0] || "");
+function useAnsNavSpy(ids: string[], focusId?: string) {
+  const pickInitial = () => (focusId && ids.includes(focusId) ? focusId : ids[0] || "");
+  const [activeId, setActiveId] = useState(pickInitial);
 
   useEffect(() => {
-    setActiveId(ids[0] || "");
-  }, [ids.join("|")]);
+    const next = pickInitial();
+    setActiveId(next);
+    if (focusId && ids.includes(focusId)) {
+      const t = window.setTimeout(() => scrollToAns(focusId), 0);
+      return () => window.clearTimeout(t);
+    }
+  }, [ids.join("|"), focusId]);
 
   useEffect(() => {
     if (!ids.length) return;
@@ -350,7 +356,11 @@ function TheorySheet({
     return { id: `ans-q-${item.id}`, n: i + 1, state, label: navLabel(state, isSubjectiveQ(item)) };
   });
   const pendingN = navItems.filter((x) => x.state === "pending").length;
-  const activeId = useAnsNavSpy(navItems.map((x) => x.id));
+  const firstPendingId = navItems.find((x) => x.state === "pending")?.id;
+  const activeId = useAnsNavSpy(
+    navItems.map((x) => x.id),
+    firstPendingId,
+  );
   if (!qs.length) return <div className="exam-ov-empty">试卷题目未就绪。</div>;
   return (
     <AnsDetailLayout nav={<AnswerQNav items={navItems} activeId={activeId} pendingN={pendingN} />}>

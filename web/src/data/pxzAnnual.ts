@@ -1,4 +1,5 @@
 import { PXZ_MODEL_MASTER } from "@/data/pxzPipelineIds";
+import { PXZ_CONCAVE_MODEL_MASTER } from "@/data/pxzConcavePipelineIds";
 import { PXZ_QUIZ_BANK } from "@/data/pxzQuizBank";
 
 export type PxzMode = "demo" | "practice" | "exam";
@@ -9,7 +10,8 @@ export type PxzQuiz = {
   options: string[];
   a: number;
   explain: string;
-  veto?: string;
+  /** 是否否决题（无编码） */
+  veto?: boolean;
 };
 
 export type PxzTool = { id: string; name: string; ok?: boolean };
@@ -106,7 +108,7 @@ export const PXZ_QUIZZES: Record<string, PxzQuiz> = {
     options: [...PXZ_QUIZ_BANK.Q02.options],
     a: PXZ_QUIZ_BANK.Q02.a,
     explain: "蓄能器与泵站独立储压，泵站回零后蓄能器仍可能有压。带压拆管会喷射。",
-    veto: "V02",
+    veto: true,
   },
   Q03: {
     id: "Q03",
@@ -114,7 +116,7 @@ export const PXZ_QUIZZES: Record<string, PxzQuiz> = {
     options: [...PXZ_QUIZ_BANK.Q03.options],
     a: PXZ_QUIZ_BANK.Q03.a,
     explain: "只挂牌未试启动不能证明远程闭锁有效。应切到就地后试启动，主机必须完全不动。",
-    veto: "V01",
+    veto: true,
   },
   Q17: {
     id: "Q17",
@@ -311,15 +313,19 @@ export const PXZ_STEPS: PxzStep[] = [
 export const PXZ_PLAYABLE = PXZ_STEPS.filter((s) => s.playable);
 
 export function pxzNo(step: PxzStep) {
+  const m = /^S(\d+)$/i.exec(step.id);
+  if (m) return m[1].padStart(2, "0");
   const i = PXZ_STEPS.findIndex((s) => s.id === step.id);
-  return String(i + 1).padStart(2, "0");
+  return String(Math.max(i, 0) + 1).padStart(2, "0");
 }
 
 export function pxzToolName(id: string) {
   return PXZ_TOOL_ITEMS.find((t) => t.id === id)?.name || id;
 }
 
-const REGISTRY_PICK_LABELS = Object.fromEntries(PXZ_MODEL_MASTER.map((m) => [m.modelId, m.label]));
+const REGISTRY_PICK_LABELS = Object.fromEntries(
+  [...PXZ_MODEL_MASTER, ...PXZ_CONCAVE_MODEL_MASTER].map((m) => [m.modelId, m.label]),
+);
 
 export function pxzPickLabel(id: string) {
   if (REGISTRY_PICK_LABELS[id]) return REGISTRY_PICK_LABELS[id];
@@ -336,7 +342,7 @@ export function pxzModeLabel(mode: PxzMode) {
   return "练习";
 }
 
-/** 演示模式三维左下角：与 JSON `operations[].guide` 同源 */
+/** 演示模式三维左下角操作指引：与课包 `operations[].guide` 同源；练习/考核不展示 */
 export const PXZ_OP_GUIDES: Record<string, string> = {
   "S01.OP1": "在工装区点选本课必到的七件工装，不要点电焊机、管道扳手、手电钻。",
   "S01.OP2": "对照已核对工装，完成本步现场题。",

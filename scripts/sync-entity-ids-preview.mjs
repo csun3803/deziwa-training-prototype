@@ -82,7 +82,7 @@ const modelsMeta = parseEntries(modelBlock, "modelId");
 const camById = new Map(camerasMeta.map((c) => [c.cameraId, c]));
 const modById = new Map(modelsMeta.map((m) => [m.modelId, m]));
 
-const jsonPath = path.join(import.meta.dirname, "..", "docs", "sop-course-entity-s01-s10.json");
+const jsonPath = path.join(import.meta.dirname, "..", "docs", "旋回破碎机年度检修", "sop-course-entity-s01-s10.json");
 let text = fs.readFileSync(jsonPath, "utf8");
 for (const from of keys) {
   text = text.split(from).join(map[from]);
@@ -123,7 +123,7 @@ data.conventions.idScheme = {
 
 const outPath = process.argv.includes("--write")
   ? jsonPath
-  : path.join(import.meta.dirname, "..", "docs", "sop-course-entity-s01-s10.json.pending");
+  : path.join(import.meta.dirname, "..", "docs", "旋回破碎机年度检修", "sop-course-entity-s01-s10.json.pending");
 fs.writeFileSync(outPath, JSON.stringify(data, null, 2) + "\n", "utf8");
 console.log(outPath.includes(".pending") ? "Wrote preview:" : "Updated:", outPath);
 console.log("cameras", data.course.cameras.length, "models", data.course.models.length);

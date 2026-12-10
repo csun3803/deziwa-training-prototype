@@ -1,0 +1,312 @@
+{
+  "course": "SOP-PXZ-CONCAVE",
+  "cc": "02",
+  "mapping": [
+    {
+      "old": "JWPXZ02001",
+      "new": "JWPXZ02001",
+      "family": "JW",
+      "label": "破碎腔俯视"
+    },
+    {
+      "old": "JWPXZ02002",
+      "new": "JWPXZ02002",
+      "family": "JW",
+      "label": "一层衬板作业"
+    },
+    {
+      "old": "JWPXZ02003",
+      "new": "JWPXZ02003",
+      "family": "JW",
+      "label": "浇注侧视"
+    },
+    {
+      "old": "JWPXZ02004",
+      "new": "JWPXZ02004",
+      "family": "JW",
+      "label": "层间间隙"
+    },
+    {
+      "old": "MDPXZ02001",
+      "new": "MDPXZ02001",
+      "family": "MD",
+      "label": "横梁吊离空位"
+    },
+    {
+      "old": "MDPXZ02002",
+      "new": "MDPXZ02002",
+      "family": "MD",
+      "label": "主轴已吊出位置"
+    },
+    {
+      "old": "MDPXZ02003",
+      "new": "MDPXZ02003",
+      "family": "MD",
+      "label": "腔内脚手架搭设位"
+    },
+    {
+      "old": "MDPXZ02004",
+      "new": "MDPXZ02004",
+      "family": "MD",
+      "label": "偏心套覆盖物"
+    },
+    {
+      "old": "MDPXZ02005",
+      "new": "MDPXZ02005",
+      "family": "MD",
+      "label": "偏心套外露区域"
+    },
+    {
+      "old": "MDPXZ02006",
+      "new": "MDPXZ02006",
+      "family": "MD",
+      "label": "腔顶积料"
+    },
+    {
+      "old": "MDPXZ02007",
+      "new": "MDPXZ02007",
+      "family": "MD",
+      "label": "一层旧衬板积料"
+    },
+    {
+      "old": "MDPXZ02008",
+      "new": "MDPXZ02008",
+      "family": "MD",
+      "label": "一层残留背衬块"
+    },
+    {
+      "old": "TGPXZ02001",
+      "new": "TGPXZ02009",
+      "family": "TG",
+      "label": "热喷枪（氧乙炔）"
+    },
+    {
+      "old": "TGPXZ02002",
+      "new": "TGPXZ02010",
+      "family": "TG",
+      "label": ""
+    },
+    {
+      "old": "MDPXZ02009",
+      "new": "MDPXZ02011",
+      "family": "MD",
+      "label": "1#旧定锥衬板（代表）"
+    },
+    {
+      "old": "TGPXZ02003",
+      "new": "TGPXZ02012",
+      "family": "TG",
+      "label": "楔子/撬杆"
+    },
+    {
+      "old": "TGPXZ02004",
+      "new": "TGPXZ02013",
+      "family": "TG",
+      "label": ""
+    },
+    {
+      "old": "MDPXZ02010",
+      "new": "MDPXZ02014",
+      "family": "MD",
+      "label": "焊接吊耳"
+    },
+    {
+      "old": "MDPXZ02011",
+      "new": "MDPXZ02015",
+      "family": "MD",
+      "label": "1#旧衬板（第2块）"
+    },
+    {
+      "old": "MDPXZ02012",
+      "new": "MDPXZ02016",
+      "family": "MD",
+      "label": "1#旧衬板（第3块）"
+    },
+    {
+      "old": "MDPXZ02013",
+      "new": "MDPXZ02017",
+      "family": "MD",
+      "label": "1#旧衬板（第4块）"
+    },
+    {
+      "old": "MDPXZ02014",
+      "new": "MDPXZ02018",
+      "family": "MD",
+      "label": "1#旧衬板（第5块）"
+    },
+    {
+      "old": "MDPXZ02015",
+      "new": "MDPXZ02019",
+      "family": "MD",
+      "label": "2#旧衬板层"
+    },
+    {
+      "old": "MDPXZ02016",
+      "new": "MDPXZ02020",
+      "family": "MD",
+      "label": "3#旧衬板层"
+    },
+    {
+      "old": "MDPXZ02017",
+      "new": "MDPXZ02021",
+      "family": "MD",
+      "label": "4#旧衬板层"
+    },
+    {
+      "old": "MDPXZ02018",
+      "new": "MDPXZ02022",
+      "family": "MD",
+      "label": "壳体内壁残留背衬"
+    },
+    {
+      "old": "MDPXZ02019",
+      "new": "MDPXZ02023",
+      "family": "MD",
+      "label": "中架体内腔"
+    },
+    {
+      "old": "MDPXZ02020",
+      "new": "MDPXZ02024",
+      "family": "MD",
+      "label": "下架体垫板（有损伤示意）"
+    },
+    {
+      "old": "MDPXZ02021",
+      "new": "MDPXZ02025",
+      "family": "MD",
+      "label": "垫板上填料排"
+    },
+    {
+      "old": "MDPXZ02022",
+      "new": "MDPXZ02026",
+      "family": "MD",
+      "label": "1#新衬板（第1块）"
+    },
+    {
+      "old": "MDPXZ02023",
+      "new": "MDPXZ02027",
+      "family": "MD",
+      "label": "1#新衬板（第2块）"
+    },
+    {
+      "old": "MDPXZ02024",
+      "new": "MDPXZ02028",
+      "family": "MD",
+      "label": "1#新衬板（第3块）"
+    },
+    {
+      "old": "MDPXZ02025",
+      "new": "MDPXZ02029",
+      "family": "MD",
+      "label": "1#新衬板（第4块）"
+    },
+    {
+      "old": "MDPXZ02026",
+      "new": "MDPXZ02030",
+      "family": "MD",
+      "label": "1#新衬板（第5块）"
+    },
+    {
+      "old": "MDPXZ02027",
+      "new": "MDPXZ02031",
+      "family": "MD",
+      "label": "封缝/接缝区"
+    },
+    {
+      "old": "MDPXZ02028",
+      "new": "MDPXZ02032",
+      "family": "MD",
+      "label": "背衬浇注观察口"
+    },
+    {
+      "old": "MDPXZ02029",
+      "new": "MDPXZ02033",
+      "family": "MD",
+      "label": "层间试堆衬板列"
+    },
+    {
+      "old": "MDPXZ02030",
+      "new": "MDPXZ02034",
+      "family": "MD",
+      "label": "环衬板下口"
+    },
+    {
+      "old": "MDPXZ02031",
+      "new": "MDPXZ02035",
+      "family": "MD",
+      "label": "2#新衬板层"
+    },
+    {
+      "old": "MDPXZ02032",
+      "new": "MDPXZ02036",
+      "family": "MD",
+      "label": "3#新衬板层"
+    },
+    {
+      "old": "MDPXZ02033",
+      "new": "MDPXZ02037",
+      "family": "MD",
+      "label": "4#新衬板层"
+    },
+    {
+      "old": "GFPXZ02001",
+      "new": "GFPXZ02038",
+      "family": "GF",
+      "label": "脚手架"
+    },
+    {
+      "old": "GFPXZ02002",
+      "new": "GFPXZ02039",
+      "family": "GF",
+      "label": "电焊机"
+    },
+    {
+      "old": "GFPXZ02003",
+      "new": "GFPXZ02040",
+      "family": "GF",
+      "label": "起重机吊索"
+    },
+    {
+      "old": "TGPXZ02005",
+      "new": "TGPXZ02041",
+      "family": "TG",
+      "label": "填料/腻子"
+    },
+    {
+      "old": "MDPXZ02034",
+      "new": "MDPXZ02042",
+      "family": "MD",
+      "label": "环衬板下口"
+    },
+    {
+      "old": "MDPXZ02035",
+      "new": "MDPXZ02043",
+      "family": "MD",
+      "label": "2#新衬板层"
+    },
+    {
+      "old": "MDPXZ02036",
+      "new": "MDPXZ02044",
+      "family": "MD",
+      "label": "3#新衬板层"
+    },
+    {
+      "old": "MDPXZ02037",
+      "new": "MDPXZ02045",
+      "family": "MD",
+      "label": "4#新衬板层"
+    },
+    {
+      "old": "TGPXZ02006",
+      "new": "TGPXZ02046",
+      "family": "TG",
+      "label": ""
+    },
+    {
+      "old": "TGPXZ02034",
+      "new": "TGPXZ02047",
+      "family": "TG",
+      "label": ""
+    }
+  ]
+}

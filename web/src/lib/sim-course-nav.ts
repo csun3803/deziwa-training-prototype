@@ -1,6 +1,6 @@
 import { PXZ_PLAYABLE, PXZ_STEPS, type PxzMode, type PxzStep } from "@/data/pxzAnnual";
-import { coursePhases } from "@/lib/phase-quiz";
-import type { CoursePack, TeachCourse } from "@/types/training";
+import { lessonCameraToView } from "@/lib/sim-camera-view";
+import type { CourseLesson, CoursePack, TeachCourse } from "@/types/training";
 
 export function lessonStepIds(pack?: CoursePack): string[] {
   if (!pack?.sections?.length) return PXZ_PLAYABLE.map((s) => s.id);
@@ -9,31 +9,62 @@ export function lessonStepIds(pack?: CoursePack): string[] {
   );
 }
 
+export function stepFromPackLesson(les: CourseLesson, phase: string): PxzStep {
+  const id = (les.stepId || les.no || "").toUpperCase();
+  const firstOp = les.operations?.[0];
+  return {
+    id,
+    title: les.title || id,
+    phase,
+    hint: firstOp?.prompt || firstOp?.guide || les.title || "",
+    risk: les.risk || "",
+    view: lessonCameraToView(les) || "overview",
+    playable: true,
+  };
+}
+
 export function overlayStepFromPack(base: PxzStep, course: TeachCourse | undefined, stepId: string): PxzStep {
   const pack = course?.pack;
   if (!pack) return base;
   let lessonTitle = "";
   let risk = base.risk;
   let phase = base.phase;
+  let view = base.view;
   for (const sec of pack.sections) {
     const les = sec.lessons.find((l) => (l.stepId || l.no) === stepId);
     if (les) {
       lessonTitle = les.title || lessonTitle;
       if (les.risk) risk = les.risk;
       phase = sec.title || phase;
+      view = lessonCameraToView(les) || view;
       break;
     }
   }
   return {
     ...base,
+    id: stepId || base.id,
     title: lessonTitle || base.title,
     risk,
     phase,
+    view,
   };
 }
 
 export function playableSteps(course?: TeachCourse): PxzStep[] {
-  const ids = new Set(lessonStepIds(course?.pack));
+  const pack = course?.pack;
+  if (pack?.sections?.length) {
+    return pack.sections.flatMap((sec) =>
+      sec.lessons.map((les) => {
+        const id = (les.stepId || les.no || "").toUpperCase();
+        const packDrives = (les.operations?.length ?? 0) > 0;
+        if (packDrives) return overlayStepFromPack(stepFromPackLesson(les, sec.title), course, id);
+        const base = PXZ_STEPS.find((s) => s.id === id);
+        if (base?.playable) return overlayStepFromPack(base, course, id);
+        return stepFromPackLesson(les, sec.title);
+      }),
+    );
+  }
+  const ids = new Set(lessonStepIds(pack));
   return PXZ_STEPS.filter((s) => s.playable && (ids.size === 0 || ids.has(s.id)));
 }
 
@@ -50,14 +81,14 @@ export function groupStepsForCourse(course?: TeachCourse): { phase: string; step
   }
   return pack.sections.map((sec) => ({
     phase: sec.title,
-    steps: sec.lessons
-      .map((les) => {
-        const id = (les.stepId || les.no || "").toUpperCase();
-        const base = PXZ_STEPS.find((s) => s.id === id);
-        if (!base || !base.playable) return null;
-        return overlayStepFromPack(base, course, id);
-      })
-      .filter((s): s is PxzStep => !!s),
+    steps: sec.lessons.map((les) => {
+      const id = (les.stepId || les.no || "").toUpperCase();
+      const packDrives = (les.operations?.length ?? 0) > 0;
+      if (packDrives) return overlayStepFromPack(stepFromPackLesson(les, sec.title), course, id);
+      const base = PXZ_STEPS.find((s) => s.id === id);
+      if (base?.playable) return overlayStepFromPack(base, course, id);
+      return stepFromPackLesson(les, sec.title);
+    }),
   }));
 }
 

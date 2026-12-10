@@ -317,6 +317,52 @@ function migratePxzSessionIds(target: TrainingData) {
   }
 }
 
+function migratePxzConcaveCourse(target: TrainingData) {
+  const row = target.teachCourses.find((c) => c.id === "pxz-concave");
+  if (!row) {
+    target.teachCourses.push({
+      id: "pxz-concave",
+      title: "定锥衬板更换",
+      type: "三维实训",
+      ver: "v0.1",
+      status: "已发布",
+      posts: "机修",
+      hours: "2.0 h",
+      chapters: ["作业准备", "拆除", "安装背衬"],
+    });
+  }
+  if (!target.tplTasks.some((t) => t.id === "tt-mx-pxz-concave")) {
+    target.tplTasks.push({
+      id: "tt-mx-pxz-concave",
+      tplId: "ptpl-mx-onboard",
+      type: "课程",
+      objectId: "pxz-concave",
+      itemId: "",
+      countEval: false,
+      order: 10,
+      preId: "",
+    });
+  }
+  if (!target.personTasks.some((t) => t.id === "pt-g-pxz-concave")) {
+    target.personTasks.push({
+      id: "pt-g-pxz-concave",
+      person: "刚工",
+      planId: "tpl-mx-onboard",
+      tplTaskId: "tt-mx-pxz-concave",
+      type: "课程",
+      objectId: "pxz-concave",
+      itemId: "",
+      countEval: false,
+      status: "未开始",
+      progress: 0,
+      due: "2026-12-20",
+      doneAt: "",
+      scoreRef: "",
+      waiveReason: "",
+    });
+  }
+}
+
 function migratePxzCourse(target: TrainingData) {
   migratePxzSessionIds(target);
   const pxz = target.teachCourses.find((c) => c.id === "pxz-annual");
@@ -331,8 +377,6 @@ function migratePxzCourse(target: TrainingData) {
       hours: "2.0 h",
       chapters: ["技术准备", "隔离验能", "许可清料"],
     });
-  } else if (pxz.status !== "已发布") {
-    pxz.status = "已发布";
   }
   if (!target.tplTasks.some((t) => t.id === "tt-mx-pxz")) {
     target.tplTasks.push({
@@ -847,6 +891,7 @@ function mergeTrainingDemo(target: TrainingData) {
   migratePaperKinds(target);
   migratePaperCourseFields(target);
   migratePxzCourse(target);
+  migratePxzConcaveCourse(target);
   migrateEvidenceAndMakeup(target);
   migrateEvalOverrides(target);
   migrateCourseContent(target);

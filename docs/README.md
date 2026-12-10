@@ -1,0 +1,36 @@
+# docs 目录说明
+
+仓库级约定与工具在 **`docs/` 根**；**每门 SOP 课一个子文件夹**，课内收纳实体、intake、导出脚本与人读 md/xlsx。
+
+## 课程文件夹（真源 + 交付）
+
+| 文件夹 | 说明 |
+|---|---|
+| [`旋回破碎机年度检修/`](旋回破碎机年度检修/) | 年度课 `SOP-PXZ-ANNUAL` / Web `pxz-annual` |
+| [`定锥衬板更换/`](定锥衬板更换/) | 定锥课 `SOP-PXZ-CONCAVE` / Web `pxz-concave` |
+| [`_template-course/`](_template-course/) | **新建课**复制用的目录结构与检查清单 |
+
+每门课典型结构：`README.md`、`entity-sync.md`、`intake/`、`sop-course-entity-*.json`、`*-phase-quiz-seeds.json`、`ue_*_clips.py`、`export_*_docs.py`、`<批次>-课程脚本/*.md|xlsx`。
+
+## 根目录工具（多课共用）
+
+| 文件 | 说明 |
+|---|---|
+| `validate_all.py` | 跑 how + 课包对齐 |
+| `validate_op_how.py` / `validate_pack_entity.py` | 分课校验（在 `COURSES` 注册新课） |
+| `build_sop_docs.py` | 导出各课人读 md/xlsx |
+| `frontend-style.md`、`prototype-交互约定.md` | 全仓库前端与交互约定 |
+| `runtime-config-gap.md` | Web 运行时硬编码缺口 |
+| [`产品设计_仿真培训/`](产品设计_仿真培训/) | 平台 PRD / 逻辑模型 / 验收（现行产品设计流） |
+
+## 常用命令
+
+```powershell
+cd d:\My\dsy\dzw-px
+python docs\validate_all.py
+python docs\build_sop_docs.py
+```
+
+课字段同步：年度 [`旋回破碎机年度检修/entity-sync.md`](旋回破碎机年度检修/entity-sync.md)；定锥 [`定锥衬板更换/entity-sync.md`](定锥衬板更换/entity-sync.md)（含 v2 编号重排）。
+
+**新建课**：先读 [`_template-course/README.md`](_template-course/README.md) 与 Skill [intake-scope.md](../.cursor/skills/sop-course-script/intake-scope.md)。

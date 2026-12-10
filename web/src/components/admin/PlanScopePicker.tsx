@@ -4,8 +4,12 @@ import { hitAll, hitKw, uniq } from "@/lib/clone";
 import { allPlantPeopleNames, peopleOnPost, peopleOnPosts } from "@/lib/training-plan";
 import type { TrainingData } from "@/types/training";
 
-function toggleName(list: string[], name: string) {
-  return list.indexOf(name) >= 0 ? list.filter((x) => x !== name) : list.concat(name);
+function toggleName(list: string[], name: string, locked?: Set<string> | null) {
+  if (list.indexOf(name) >= 0) {
+    if (locked?.has(name)) return list;
+    return list.filter((x) => x !== name);
+  }
+  return list.concat(name);
 }
 
 function sortNames(list: string[]) {
@@ -20,6 +24,7 @@ export function PlanScopePicker({
   onNamesChange,
   compact,
   scoped,
+  lockedNames,
 }: {
   data: TrainingData;
   post?: string;
@@ -29,7 +34,10 @@ export function PlanScopePicker({
   compact?: boolean;
   /** 为 true 时仅展示 posts 内人员，且不展示「全厂员工」 */
   scoped?: boolean;
+  /** 已派发学员：不可取消勾选（仅可追加） */
+  lockedNames?: string[];
 }) {
+  const locked = lockedNames?.length ? new Set(lockedNames) : null;
   const postList = posts?.length ? posts : post ? [post] : [];
   const people = postList.length ? peopleOnPosts(data, postList) : scoped ? [] : peopleOnPost(data, post || "");
   const [draft, setDraft] = useState({ dept: "全部", group: "全部", kw: "" });
@@ -57,7 +65,7 @@ export function PlanScopePicker({
       onNamesChange(sortNames([...next]));
       return;
     }
-    onNamesChange(names.filter((n) => filteredNames.indexOf(n) < 0));
+    onNamesChange(names.filter((n) => filteredNames.indexOf(n) < 0 && !locked?.has(n)));
   }
 
   return (
@@ -75,9 +83,11 @@ export function PlanScopePicker({
           <button type="button" className="btn-link" onClick={() => onNamesChange(sortNames(people.map((p) => p.name)))}>
             全选
           </button>
-          <button type="button" className="btn-link" onClick={() => onNamesChange([])}>
-            清空
-          </button>
+          {!locked?.size ? (
+            <button type="button" className="btn-link" onClick={() => onNamesChange([])}>
+              清空
+            </button>
+          ) : null}
         </div>
       </div>
       <div className="plan-scope-toolbar">
@@ -130,7 +140,8 @@ export function PlanScopePicker({
                       <input
                         type="checkbox"
                         checked={names.indexOf(p.name) >= 0}
-                        onChange={() => onNamesChange(toggleName(names, p.name))}
+                        onChange={() => onNamesChange(toggleName(names, p.name, locked))}
+                        disabled={locked?.has(p.name) && names.indexOf(p.name) >= 0}
                       />
                     </td>
                     <td>{p.name}</td>

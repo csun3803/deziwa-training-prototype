@@ -1,5 +1,7 @@
 # 手册类输入 · 抽取要点
 
+**先于本文**：任何读手册、写摘录或 0a 之前，须完成 [intake-scope.md](intake-scope.md) **资料范围**对话确认。
+
 **输入目录（破碎站，默认）**
 
 `D:\My\袋鼠云\迪兹瓦\迪兹瓦数字孪生工厂系列\场景4-孪生三维仿真培训平台\破碎站SOP相关`
@@ -20,14 +22,14 @@
 | 文件 | 原因 |
 |---|---|
 | `场景4-…/三大机零件确认表.xlsx` | CAD 建模协同表；与培训工序真源无关。模型细度由 **手册 + 已确认方案** 定，不得引用表中「年度SOP影响」「后置建模」列 |
-| `docs/sop-psz2000-annual-overhaul.md` | 年度策划长稿，非手册替代品；B 课从手册 5.x 重抽 |
+| `docs/旋回破碎机年度检修/sop-psz2000-annual-overhaul.md` | 年度策划长稿，非手册替代品；B 课从手册 5.x 重抽 |
 | 从既有 S01–S33 **拆段充数** | 步序与范围须手册本章自洽 |
 
 B 课拆解粒度对照：手册 **表 2-1**（部件更换检修）、**表 8-1**（判废）、**5.x 节** 拆卸/安装条文；年度课仅作 **入口/引流** 参照（如 S10→定锥专课）。
 
 ## Agent 读二进制文档
 
-1. 优先让用户提供已导出的 `.md` / `.txt` 放在输入目录或 `docs/intake/<课程>/`（可选，便于 diff）。
+1. 优先让用户提供已导出的 `.md` / `.txt` 放在输入目录或 `docs/<课程中文名>/intake/`（可选，便于 diff）。
 2. 否则在 Shell 抽取正文（示例，需本机有 `python-docx` / `python-pptx`）：
 
 ```powershell
@@ -40,17 +42,18 @@ for para in Document(p).paragraphs[:80]:
 "
 ```
 
-3. 读完足够篇幅后，先在**对话**输出 [plan-template.md](plan-template.md) 总体方案，**用户确认后再**写 `docs/intake/<课程>/00-手册摘录.md` 与实体文件。
+3. 读完足够篇幅后：**0a 想法 → 0b [plan-template.md](plan-template.md) 总体方案**，用户确认后再进入 **阶段 A**（摘录 → entity/Pack → `build_sop_docs` 生成 md/xlsx）。流程见 [workflow-pipeline.md](workflow-pipeline.md)。
 
 ## 从手册段落到「完整脚本」交付物
 
 | 交付 | 路径（破碎站年度示例） |
 |---|---|
-| 实体 JSON | `docs/sop-course-entity-s01-s10.json`（新课改文件名与 steps 范围） |
+| 课程文件夹 | `docs/旋回破碎机年度检修/`（新课见 `docs/_template-course/README.md`） |
+| 实体 JSON | `…/sop-course-entity-s01-s10.json` |
 | Web 课包 | `web/src/data/pxzAnnualPack.ts` |
-| 机位/模型主数据 | `web/src/data/pxzPipelineIds.ts` |
-| 人读稿 + 表 | `docs/旋回年度检修-S01-S10-课程脚本/*.md`、`.xlsx` |
-| 可选策划长稿 | `docs/sop-psz2000-annual-overhaul.md`（全课说明，**后写或同步摘要**） |
+| intake | `…/intake/`（定锥课范例） |
+| 人读稿 + 表 | `…/旋回年度检修-S01-S10-课程脚本/*.md`、`.xlsx` |
+| 可选策划长稿 | `…/sop-psz2000-annual-overhaul.md` |
 
 「完整脚本」= 上述 JSON + 课包 + **子目录 md/xlsx** 一次齐，且 `validate_all.py` 通过。
 
@@ -60,7 +63,7 @@ for para in Document(p).paragraphs[:80]:
 2. **划阶段 Pxx**：按手册大块（准备 / 隔离清料 / 解体 / 检查 / 回装试车）映射，不必与手册章号 1:1。
 3. **划步骤 Sxx**：一步 = 学员在三维里的一次「工序节拍」；手册连续小步可合并，但**安全闸门**（隔离、验能、清料、试车）须独立成步。
 4. **每步 operations**：能点选/拿工具的 → 操作链；必须口答的 → 浮层单选 + `quizId`；多点核对 → 场景多选题。
-5. **题库**：手册复习题、规程必答点 → 步骤内闸门 Q + 阶段随堂测（阶段末，不入操作链）。
+5. **题库**：规程必答点 → 步骤内闸门 Q；阶段随堂测在阶段末另写复习题（不入操作链，口径见 [training-modes.md](training-modes.md)）。
 6. **否决与安全**：手册红字/强制顺序 → `veto`、步骤 `risk`、课程总览否决表（策划长稿或 conventions 备注）。
 
 ## 完整度自检（生成结束时）

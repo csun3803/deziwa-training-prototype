@@ -6,6 +6,14 @@ import { isSubjectiveQ } from "@/lib/paper-editor";
 import { fillTheoryQuestionScores } from "@/lib/paper-editor";
 import { isSopOnlyKind } from "@/lib/paper-kind";
 import { learnerCourseProgressBreakdown } from "@/lib/phase-quiz";
+import {
+  clearSopPhaseQuizMarks,
+  clearSopSimProgress,
+  isSopPackSim,
+  sopDemo,
+  sopPractice,
+  sopSimFinished,
+} from "@/lib/sop-sim-session";
 import type {
   CompItem,
   CoursePack,
@@ -217,11 +225,7 @@ export function learnerCourses(data: TrainingData) {
 export function courseProgress(data: TrainingData, id: string) {
   const breakdown = learnerCourseProgressBreakdown(data, id);
   if (breakdown) {
-    if (id === "pxz-annual") {
-      const p = data.session.pxzPractice;
-      const demo = data.session.pxzDemo;
-      if (data.session.sim.done.pxz || p?.finished || demo?.finished) return 100;
-    }
+    if (isSopPackSim(id) && sopSimFinished(data.session, id)) return 100;
     return breakdown.pct;
   }
   const s = data.session;
@@ -239,11 +243,17 @@ export function courseLessonDone(data: TrainingData, courseId: string, globalInd
   if (courseId === "liner") return globalIndex < Math.max(0, data.session.sim.step - 1) || !!data.session.sim.done.liner;
   if (courseId === "cogn") return !!data.session.sim.done.cogn;
   if (courseId === "safe") return !!data.session.quiz.safe;
-  if (courseId === "pxz-annual") {
-    const p = data.session.pxzPractice;
-    if (data.session.sim.done.pxz || p?.finished) return true;
-    const demo = data.session.pxzDemo;
-    const teach = data.teachCourses.find((c) => c.id === "pxz-annual");
+  if (isSopPackSim(courseId)) {
+    if (
+      sopPractice(data.session, courseId)?.finished ||
+      sopDemo(data.session, courseId)?.finished ||
+      data.session.courseDone[courseId] ||
+      (courseId === "pxz-annual" && data.session.sim.done.pxz)
+    ) {
+      return true;
+    }
+    const demo = sopDemo(data.session, courseId);
+    const teach = data.teachCourses.find((c) => c.id === courseId);
     const pack = teach?.pack;
     if (pack?.sections?.length && demo) {
       let g = 0;
@@ -266,7 +276,7 @@ export function courseQuizDone(data: TrainingData, courseId: string) {
   if (courseId === "safe") return !!data.session.quiz.safe;
   if (courseId === "cogn") return !!data.session.quiz.cogn;
   if (courseId === "liner") return !!data.session.sim.done.liner;
-  if (courseId === "pxz-annual") return !!data.session.sim.done.pxz || !!data.session.pxzPractice?.finished;
+  if (isSopPackSim(courseId)) return sopSimFinished(data.session, courseId);
   return false;
 }
 
@@ -361,7 +371,7 @@ export function refreshSessionStatus(data: TrainingData, ex: ExamSession) {
       return;
     }
     if (st === "已结束") {
-      r.status = r.score == null ? "缺考" : "已交卷";
+      r.status = r.score == null ? "逾期" : "已交卷";
       return;
     }
     if (r.score != null) r.status = "已交卷";
@@ -452,6 +462,9 @@ export function examPassLine(ex: ExamSession) {
   return (ex.snapshot && ex.snapshot.pass) || ex.pass || 60;
 }
 
+/** 学员考试中心本期不做补考/补学；管理员卷面「补考次数」不在学员侧生效 */
+export const LEARNER_EXAM_MAKEUP_ENABLED = false;
+
 export function makeupLeft(ex: ExamSession, row?: ExamRow | null) {
   if (!examAllowsMakeup(ex)) return 0;
   const used = (row && row.attemptsUsed) || 0;
@@ -465,6 +478,7 @@ export function examRowCanMakeup(
   passLine: number,
   data?: TrainingData,
 ) {
+  if (!LEARNER_EXAM_MAKEUP_ENABLED) return false;
   if (score == null || score >= passLine) return false;
   if (!makeupLeft(ex, row)) return false;
   if (examRetrainOn(ex, data)) return !!(row && row.retrainStatus === "复训完成");
@@ -491,6 +505,18 @@ export function sessionHref(ex: ExamSession) {
   const simId = examSimCourseId(ex);
   if (isSopOnlyKind(ex.kind)) return `/sim/${simId || "liner"}?mode=exam&sid=${encodeURIComponent(ex.id)}`;
   return `/exam?sid=${encodeURIComponent(ex.id)}`;
+}
+
+/** 学员考试中心：首次进入作答前是否弹出确认（回看、待开考、逾期等直接点链） */
+export function learnerExamNeedsEnterConfirm(
+  sessionSt: string,
+  done: boolean,
+  block: ReturnType<typeof examEnterBlock>,
+) {
+  if (done) return false;
+  if (block?.type === "prereq" || block?.type === "nomakeup") return false;
+  if (sessionSt === "待开考" || sessionSt === "已结束" || sessionSt === "已取消") return false;
+  return true;
 }
 
 export function sessionById(data: TrainingData, id?: string) {
@@ -573,6 +599,15 @@ export function examTaskDone(data: TrainingData, id: string) {
   const rec = data.session.examBySession[id];
   if (rec && rec.score != null) return true;
   return false;
+}
+
+export function examAttemptPassed(
+  row: { score: number | null; passed?: boolean } | undefined,
+  passLine: number,
+) {
+  if (!row || row.score == null) return false;
+  if (row.passed === false) return false;
+  return row.score >= passLine;
 }
 
 export function examTaskScore(data: TrainingData, id: string) {
@@ -705,8 +740,10 @@ export function examEnterBlock(data: TrainingData, ex: ExamSession, name: string
   }
   if (!row || row.score == null) return null;
   if (row.score >= examPassLine(ex)) return null;
-  if (makeupLeft(ex, row)) return null;
-  if (examAllowsMakeup(ex)) return { type: "nomakeup" as const, text: makeupBlockText(ex) };
+  if (LEARNER_EXAM_MAKEUP_ENABLED) {
+    if (makeupLeft(ex, row)) return null;
+    if (examAllowsMakeup(ex)) return { type: "nomakeup" as const, text: makeupBlockText(ex) };
+  }
   return null;
 }
 
@@ -782,13 +819,14 @@ export function learnerExamFilterKey(data: TrainingData, ex: ExamSession, name: 
   const score = examTaskScore(data, ex.id);
   const done = examTaskDone(data, ex.id);
   const passLine = examPassLine(ex);
-  const pass = score != null && score >= passLine;
-  const block = examEnterBlock(data, ex, name);
   const row = ex.rows.find((r) => r.name === name);
+  const pass = examAttemptPassed(row, passLine);
+  const block = examEnterBlock(data, ex, name);
   const canMakeup = examRowCanMakeup(ex, row, score, passLine, data);
   if (st === "待开考") return "wait";
   if (block?.type === "prereq") return "prereq";
   if (canMakeup) return "makeup";
+  if (row?.status === "不及格" || row?.passed === false) return "fail";
   if (done && pass) return "pass";
   if (st === "已结束" && !done) return "miss";
   if (done && score != null && !pass) return "fail";
@@ -799,9 +837,9 @@ export function learnerExamFilterKey(data: TrainingData, ex: ExamSession, name: 
 export function resetCourseProgress(data: TrainingData, courseId: string) {
   if (courseId === "liner") data.session.sim = { step: 1, tool: "wrench", score: 100, done: {}, deduct: [], slim: data.session.sim.slim, log: [] };
   if (courseId === "cogn") data.session.sim.done = { ...data.session.sim.done, cogn: false };
-  if (courseId === "pxz-annual") {
-    data.session.pxzPractice = undefined;
-    data.session.sim.done = { ...data.session.sim.done, pxz: false };
+  if (isSopPackSim(courseId)) {
+    clearSopSimProgress(data.session, courseId);
+    clearSopPhaseQuizMarks(data.session, courseId);
   }
   data.session.quiz[courseId] = false;
   data.session.courseDone[courseId] = false;
@@ -846,7 +884,7 @@ export function syncLearnerScores(data: TrainingData) {
         g.score = score;
         if (!g.submittedAt) g.submittedAt = nowStamp();
         if (!g.ans || !Object.keys(g.ans).length) g.ans = { ...(rec?.ans || {}) };
-        if (g.status === "未考" || g.status === "未开考" || g.status === "缺考" || g.status === "待考") g.status = "已交卷";
+        if (g.status === "未考" || g.status === "未开考" || g.status === "逾期" || g.status === "待考") g.status = "已交卷";
         g.inProgress = false;
         g.online = false;
       }
@@ -855,14 +893,14 @@ export function syncLearnerScores(data: TrainingData) {
       g.score = data.session.sopExam.score;
       g.deduct = (data.session.sopExam.deduct || []).slice();
       g.log = (data.session.sopExam.log || []).slice();
-      if (g.status === "未考" || g.status === "未开考" || g.status === "缺考" || g.status === "待考") g.status = "已交卷";
+      if (g.status === "未考" || g.status === "未开考" || g.status === "逾期" || g.status === "待考") g.status = "已交卷";
     }
-    if ((ex.kind === "实训" || ex.kind === "实操") && ex.ueCourseId === "pxz-annual" && data.session.pxzPractice?.finished) {
-      const pxz = data.session.pxzPractice;
+    if ((ex.kind === "实训" || ex.kind === "实操") && ex.ueCourseId && sopPractice(data.session, ex.ueCourseId)?.finished) {
+      const pxz = sopPractice(data.session, ex.ueCourseId)!;
       g.score = pxz.score;
       g.deduct = (pxz.deduct || []).slice();
       if (pxz.errorLog?.length) g.errorLog = pxz.errorLog.slice();
-      if (g.status === "未考" || g.status === "未开考" || g.status === "缺考" || g.status === "待考") g.status = "已交卷";
+      if (g.status === "未考" || g.status === "未开考" || g.status === "逾期" || g.status === "待考") g.status = "已交卷";
     }
   });
 }

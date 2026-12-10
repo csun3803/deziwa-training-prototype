@@ -22,7 +22,8 @@
 
 | 目录 | 用途 |
 |------|------|
-| `sop-course-script/` | 手册 → 确认方案；**A 年度检修 / B 易损件部件拆分** 两类口径（非 dzw-aq 同步） |
+| `sop-course-script/` | 手册 → 0a/0b → **A** 输入资料生成 md/xlsx/entity → **B/C** 三维对照（非 dzw-aq 同步） |
+| `sop-course-web-publish/` | **D** 脚本冻结后在现有 `web/` 上挂课；新课对照 `pxz-annual`，见 skill 内 `add-course-playbook.md` |
 
 ## 与本项目的关系
 

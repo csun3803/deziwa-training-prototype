@@ -1,5 +1,5 @@
 import { useParams, useSearch } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AppLink as Link } from "@/components/common/AppLink";
 import { AppChrome } from "@/components/chrome/AppChrome";
 import { Modal } from "@/components/common/Modal";
@@ -11,10 +11,11 @@ import {
   dispatchJobToTplTask,
   dispatchPaperSession,
   dispatchTplTaskId,
-  publishDispatchJob,
-  validateDispatchJob,
+  effectiveDispatchJobStatus,
+  syncDispatchJobStatus,
 } from "@/lib/dispatch-jobs";
-import { pushAudit, taskObjectTitle } from "@/lib/domain";
+import { paperById, pushAudit, taskObjectTitle } from "@/lib/domain";
+import { buildDispatchExamRule } from "@/lib/dispatch-jobs";
 import { answerHeadStatus, answerNeighbors, PlanAnswerView } from "@/pages/admin/PlanAnswerView";
 import {
   drillHref,
@@ -30,7 +31,17 @@ export function DispatchDetailPage() {
   const { data, commit } = useTrainingData();
   const search = useSearch({ strict: false }) as { task?: string; tab?: string; ans?: string };
   const [endOpen, setEndOpen] = useState(false);
-  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!data || !id) return;
+    const row = dispatchJobById(data, id);
+    if (!row || row.status === "已结束") return;
+    if (effectiveDispatchJobStatus(row) === row.status) return;
+    commit((d) => {
+      const live = dispatchJobById(d, id);
+      if (live) syncDispatchJobStatus(live);
+    });
+  }, [data, id, commit]);
 
   if (!data) return null;
   const job = dispatchJobById(data, id);
@@ -38,39 +49,29 @@ export function DispatchDetailPage() {
 
   const inst = dispatchJobToInst(job);
   const tt = dispatchJobToTplTask(job);
-  const draft = job.status === "草稿";
   const home = `/teach/dispatch/${job.id}`;
   const ttId = dispatchTplTaskId(job.id);
   const taskId = search.task || "";
   const ans = search.ans || "";
-  const published = !draft;
+  const published = true;
   const focusTask = (ans || taskId === ttId || published) ? tt : undefined;
   const taskPeople = data.personTasks.filter((row) => row.planId === job.id && row.tplTaskId === tt.id);
   const paper = job.kind === "考试";
   const tabIds = focusTask ? (paper ? TASK_TABS_PAPER : TASK_TABS_COURSE).map((t) => t.id) : ["tasks"];
   const tab = pickTab(tabIds, search.tab, focusTask ? "roster" : "tasks");
-  const rule = job.examRule;
+  const paperRow = paper ? paperById(data, job.objectId) : undefined;
+  const rule =
+    job.kind === "考试" && paperRow
+      ? job.examRule?.paperId === job.objectId
+        ? job.examRule
+        : job.examRule || buildDispatchExamRule(job, paperRow, data)
+      : job.examRule;
   const sess = paper ? dispatchPaperSession(data, job) : undefined;
-
-  function doPublish() {
-    const err = validateDispatchJob(job, data!);
-    if (err) {
-      setError(err);
-      return;
-    }
-    let pubErr = "";
-    commit((d) => {
-      const row = dispatchJobById(d, job.id);
-      if (!row) return;
-      pubErr = publishDispatchJob(d, row);
-      if (!pubErr) pushAudit(d, "试卷管理", "发布任务", row.title);
-    });
-    setError(pubErr);
-  }
 
   const drill = !!(focusTask || ans);
   const ansView = !!(ans && focusTask && paper);
-  const chromeTitle = ans || (focusTask ? taskObjectTitle(data, tt.type, tt.objectId) : job.title);
+  const objTitle = taskObjectTitle(data, tt.type, tt.objectId);
+  const chromeTitle = ans || job.title;
 
   let chromeBack: string | undefined = "/teach/dispatch";
   let chromeBadge: ReactNode = <StatusTag label={job.status} />;
@@ -96,12 +97,6 @@ export function DispatchDetailPage() {
         ) : null}
       </>
     );
-  } else if (draft) {
-    chromeActions = (
-      <button type="button" className="btn btn-primary" onClick={doPublish}>
-        发布
-      </button>
-    );
   } else if (job.status === "进行中") {
     chromeActions = (
       <button type="button" className="btn" onClick={() => setEndOpen(true)}>
@@ -123,47 +118,18 @@ export function DispatchDetailPage() {
         tt={tt}
         tab={tab}
         home={home}
-        draft={draft}
+        draft={false}
         rows={taskPeople}
         rule={rule}
         sess={sess}
+        dispatchSummary={{
+          kind: job.kind,
+          objectTitle: objTitle,
+          owner: job.owner,
+          start: job.start,
+          end: job.end,
+        }}
       />
-    );
-  } else {
-    const objTitle = taskObjectTitle(data, tt.type, tt.objectId);
-    body = (
-      <div className="plan-inst-page">
-        {error ? <p className="modal-err">{error}</p> : null}
-        <div className="plan-id">
-          <div className="plan-facts">
-            <div className="plan-fact">
-              <span className="k">对象</span>
-              <div className="v">{objTitle}</div>
-            </div>
-            <div className="plan-fact">
-              <span className="k">类型</span>
-              <div className="v">{job.kind}</div>
-            </div>
-            <div className="plan-fact">
-              <span className="k">负责人</span>
-              <div className="v">{job.owner || "—"}</div>
-            </div>
-            <div className="plan-fact">
-              <span className="k">学员</span>
-              <div className="v">
-                <span className="num">{(job.peopleNames || []).length}</span> 人
-              </div>
-            </div>
-            <div className="plan-fact">
-              <span className="k">截止</span>
-              <div className="v">
-                <span className="num">{job.end || "—"}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <p className="muted">发布后可在列表点「完成情况」查看学员进度。</p>
-      </div>
     );
   }
 
@@ -187,7 +153,8 @@ export function DispatchDetailPage() {
           onConfirm={() => {
             commit((d) => {
               const row = dispatchJobById(d, job.id);
-              if (row) row.status = "已结束";
+              if (!row || row.status !== "进行中") return;
+              row.status = "已结束";
               pushAudit(d, "试卷管理", "结束任务", job.title);
             });
           }}

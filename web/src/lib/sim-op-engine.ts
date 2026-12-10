@@ -1,5 +1,6 @@
 import type { PxzMode, PxzStep } from "@/data/pxzAnnual";
 import { currentOpId, pxzPickLabel } from "@/data/pxzAnnual";
+import { isFloatChoiceOp } from "@/lib/op-how-map";
 import { isSceneMultiHow } from "@/lib/sim-pack-how";
 import type { CourseLesson, CourseSimOp, CourseSimTarget } from "@/types/training";
 
@@ -84,7 +85,7 @@ export function resolveQuizId(op: CourseSimOp, step: PxzStep): string {
 }
 
 export function isSceneMultiSelect(op: CourseSimOp) {
-  return isSceneMultiHow(op.how) || (op.how === "场景点选" && (op.completion || "").includes("点齐"));
+  return isSceneMultiHow(op.how);
 }
 
 export function resolveTargets(stepId: string, op: CourseSimOp, index: number, step: PxzStep): CourseSimTarget[] {
@@ -115,12 +116,9 @@ export function isOpComplete(
   step: PxzStep,
   state: SimRuntimeState,
 ): boolean {
-  if (op.how === "浮层单选" || op.kind === "浮层选择题") {
+  if (isFloatChoiceOp(op)) {
     const qid = resolveQuizId(op, step);
     return qid ? !!state.quizOk[qid] : false;
-  }
-  if (op.how === "浮层确认" || op.kind === "浮层确认") {
-    return !!state.flags.listConfirm;
   }
   const targets = resolveTargets(stepId, op, opIndex, step);
   if (isSceneMultiSelect(op) && targets.length) {
@@ -129,18 +127,23 @@ export function isOpComplete(
   }
   const opId = resolveOpId(stepId, op, opIndex);
   if (stepId === "S03" && (op.how === "拿起工具" || op.how === "持工具点选")) {
-    return s03ToolOpComplete(opId, state);
+    if (s03ToolOpComplete(opId, state)) return true;
   }
   if (opId === "S04.OP4") {
     return !!state.flags.accAsked || !!state.quizOk.Q02;
   }
+  if (state.flags[opId]) return true;
+  if (op.bindFlag === "listGen") return !!state.flags.listGen && !!state.flags.listConfirm;
+  if (op.bindFlag) return !!state.flags[op.bindFlag];
   const flagKey = SINGLE_OP_FLAG[opId];
   if (flagKey === "listGen") return !!state.flags.listGen && !!state.flags.listConfirm;
-  if (flagKey) return !!state.flags[flagKey];
+  /** 年度课无 targets 的回落；有 targets 的新课（定锥）用 flags[opId]，避免 S03–S10 与年度 flag 撞车 */
+  if (flagKey && !op.targets?.length) return !!state.flags[flagKey];
   const collectId = SINGLE_OP_COLLECT[opId];
   if (collectId) return state.collected.includes(collectId);
-  if (op.how === "场景点选" || op.how === "持工具点选" || op.how === "拿起工具") {
-    return false;
+  if (op.how === "拿起工具") {
+    const want = op.targets?.[0]?.modelId;
+    return !!want && state.tool === want;
   }
   return false;
 }

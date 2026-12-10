@@ -1,0 +1,52 @@
+/** 定锥 v2：JW 单独流水；MD/GF/TG 共用连续 001…（按步骤首次出现） */
+
+import type { CourseCameraEntry, CourseModelEntry } from "@/types/training";
+
+export const PXZ_CONCAVE_CAMERA_MASTER: CourseCameraEntry[] = [
+  { cameraId: "JWPXZ02001", label: "破碎腔俯视", viewKey: "concave-over" },
+  { cameraId: "JWPXZ02005", label: "一层衬板作业", viewKey: "concave-layer" },
+  { cameraId: "JWPXZ02034", label: "浇注侧视", viewKey: "concave-pour" },
+  { cameraId: "JWPXZ02036", label: "层间间隙", viewKey: "concave-gap" },
+];
+
+export const PXZ_CONCAVE_MODEL_MASTER: CourseModelEntry[] = [
+  { modelId: "GFPXZ02042", label: "脚手架" },
+  { modelId: "GFPXZ02043", label: "电焊机" },
+  { modelId: "GFPXZ02044", label: "起重机吊索" },
+  { modelId: "MDPXZ02002", label: "横梁吊离空位" },
+  { modelId: "MDPXZ02003", label: "主轴已吊出位置" },
+  { modelId: "MDPXZ02004", label: "腔内脚手架搭设位" },
+  { modelId: "MDPXZ02006", label: "偏心套覆盖物" },
+  { modelId: "MDPXZ02007", label: "偏心套外露区域" },
+  { modelId: "MDPXZ02008", label: "腔顶积料" },
+  { modelId: "MDPXZ02011", label: "一层旧衬板积料" },
+  { modelId: "MDPXZ02014", label: "一层残留背衬块" },
+  { modelId: "MDPXZ02017", label: "1#旧定锥衬板（代表）" },
+  { modelId: "MDPXZ02020", label: "焊接吊耳" },
+  { modelId: "MDPXZ02021", label: "1#旧衬板（第2块）" },
+  { modelId: "MDPXZ02022", label: "1#旧衬板（第3块）" },
+  { modelId: "MDPXZ02023", label: "1#旧衬板（第4块）" },
+  { modelId: "MDPXZ02024", label: "1#旧衬板（第5块）" },
+  { modelId: "MDPXZ02025", label: "2#旧衬板层" },
+  { modelId: "MDPXZ02026", label: "3#旧衬板层" },
+  { modelId: "MDPXZ02027", label: "4#旧衬板层" },
+  { modelId: "MDPXZ02028", label: "壳体内壁残留背衬" },
+  { modelId: "MDPXZ02029", label: "中架体内腔" },
+  { modelId: "MDPXZ02030", label: "下架体垫板（有损伤示意）" },
+  { modelId: "MDPXZ02031", label: "垫板上填料排" },
+  { modelId: "MDPXZ02032", label: "1#新衬板（第1块）" },
+  { modelId: "MDPXZ02033", label: "1#新衬板（第2块）" },
+  { modelId: "MDPXZ02034", label: "1#新衬板（第3块）" },
+  { modelId: "MDPXZ02035", label: "1#新衬板（第4块）" },
+  { modelId: "MDPXZ02036", label: "1#新衬板（第5块）" },
+  { modelId: "MDPXZ02037", label: "封缝/接缝区" },
+  { modelId: "MDPXZ02043", label: "背衬浇注观察口" },
+  { modelId: "MDPXZ02045", label: "层间试堆衬板列" },
+  { modelId: "MDPXZ02038", label: "环衬板下口" },
+  { modelId: "MDPXZ02039", label: "2#新衬板层" },
+  { modelId: "MDPXZ02040", label: "3#新衬板层" },
+  { modelId: "MDPXZ02041", label: "4#新衬板层" },
+  { modelId: "TGPXZ02011", label: "热喷枪（氧乙炔）" },
+  { modelId: "TGPXZ02014", label: "楔子/撬杆" },
+  { modelId: "TGPXZ02045", label: "填料/腻子" },
+];

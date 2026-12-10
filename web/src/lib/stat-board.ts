@@ -2,6 +2,7 @@ import { hitAll } from "@/lib/clone";
 import { computePersonEval } from "@/lib/competency";
 import { isPaperTplTask, itemDisplayName, planMatchesBatch, taskObjectTitle } from "@/lib/domain";
 import { instIsRetrain } from "@/lib/training-plan";
+import { countExamScoreBands, EXAM_EXCELLENT_MIN } from "@/lib/exam-score-bands";
 import type { PersonTask, PlanInstance, TrainingData } from "@/types/training";
 
 export type StatBoardFilter = {
@@ -103,14 +104,6 @@ function paperStatsHref(id: string, list: PersonTask[]) {
   if (hit) return `/admin/plan/${hit.planId}?task=${encodeURIComponent(hit.tplTaskId)}&tab=stats`;
   return `/teach/papers/${id}`;
 }
-
-const SCORE_BANDS = [
-  { lab: "0–59", lo: 0, hi: 60 },
-  { lab: "60–69", lo: 60, hi: 70 },
-  { lab: "70–79", lo: 70, hi: 80 },
-  { lab: "80–89", lo: 80, hi: 90 },
-  { lab: "90–100", lo: 90, hi: 101 },
-];
 
 function personHasCourseDone(courses: PersonTask[], name: string) {
   const rows = courses.filter((t) => t.person === name);
@@ -231,11 +224,8 @@ export function statBoard(data: TrainingData, vals: StatBoardFilter) {
   const scoreN = scores.length;
   const scoreSum = scores.reduce((s, x) => s + x.score, 0);
   const scoreAvg = scoreN ? Math.round(scoreSum / scoreN) : null;
-  const scoreGood = scores.filter((x) => x.score >= 90).length;
-  const scoreBands = SCORE_BANDS.map((b) => ({
-    lab: b.lab,
-    n: scores.filter((x) => x.score >= b.lo && x.score < b.hi).length,
-  }));
+  const scoreGood = scores.filter((x) => x.score >= EXAM_EXCELLENT_MIN).length;
+  const scoreBands = countExamScoreBands(scores.map((x) => x.score));
 
   const startedN = people.filter((p) => personTasks.some((t) => t.person === p.name && t.status !== "未开始")).length;
   const coursePeopleDone = people.filter((p) => personHasCourseDone(courses, p.name)).length;

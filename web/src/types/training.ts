@@ -97,6 +97,8 @@ export interface SessionState {
   railFold: boolean;
   pxzPractice?: PxzPracticeSess;
   pxzDemo?: PxzDemoSess;
+  /** 旋回同款课包仿真进度（年度课仍写 pxzPractice / pxzDemo 兼容旧存档） */
+  simSop?: Record<string, { practice?: PxzPracticeSess; demo?: PxzDemoSess }>;
   /** 本机累计学习时长（分钟），按课程 id */
   learnMinutes?: Record<string, number>;
 }
@@ -214,8 +216,12 @@ export interface CourseSimOp {
   order: number;
   doneLabel: string;
   kind: string;
+  /** 与实体 JSON questionType 对齐（choice/judge/scene_select） */
+  questionType?: string;
+  /** 与实体 JSON actionType 对齐 */
+  actionType?: string;
   how: string;
-  completion: string;
+  /** 演示模式三维左下角文案 */
   guide: string;
   /** UE 操作动画资源名，对应实体 clipId */
   clipId?: string;
@@ -230,13 +236,13 @@ export interface CourseSimOp {
   explain?: string;
   /** 浮层选择题对应闸门题 Q 编号 */
   quizId?: string;
-  /** 正选对象；乱序/按序点齐时同时作为右栏「逐项名称」清单 */
+  /** 正选对象；场景多选乱序点齐时同时作为右栏「逐项名称」清单来源 */
   targets?: CourseSimTarget[];
   /** 场景点选题干扰项；点中闪红、不计入完成、可扣分 */
   distractors?: CourseSimTarget[];
   /** 须先答对的闸门题（通常为上一条浮层题），通过后才显示/可点 targets */
   unlockQuizId?: string;
-  /** 练习模式弱提示（对应实体 prompt） */
+  /** 演示/练习/考核右栏「操作提示」（对应实体 prompt） */
   prompt?: string;
   /** 解锁后触发的三维层：toolsPallet | stopConfirm（与 CrusherCanvas 一致） */
   sceneReveal?: "toolsPallet" | "stopConfirm";
@@ -248,7 +254,7 @@ export interface CourseSimOp {
   diagnosisList?: { id: string; label: string }[];
   /** 诊断浮层自动关闭秒数；默认 5 */
   diagnosisDwellSec?: number;
-  /** 浮层确认主按钮文案（已废弃交互，课包可留存） */
+  /** 诊断只读浮层主按钮文案（场景点选 listGen） */
   confirmLabel?: string;
   /** 浮层题答对后三维反馈（如警示牌悬空） */
   onPass?: {
@@ -256,12 +262,10 @@ export interface CourseSimOp {
     revealModelIds?: string[];
     revealState?: string;
   };
-  /** 场景点选题：演示时是否显示右栏点选清单（逐项名称）；练习/考核由课包 checkList.practice 控制 */
-  demoCheckList?: boolean;
-  /** 考核答错即否决（终止交卷） */
+  /** 点选清单：仅「场景多选」；条目取自本操作 targets。省略则演示逐项名称、练习/考核点选后逐项出现 */
+  checkList?: CourseCheckList;
+  /** 浮层单选：是否否决题（考核答错立即交卷） */
   examVeto?: boolean;
-  /** 否决码，如 V01（档案/复训） */
-  vetoCode?: string;
 }
 
 export interface CourseLessonSceneProps {
@@ -275,20 +279,21 @@ export interface CourseLessonSceneProps {
 }
 
 export interface CourseLesson {
-  /** 列表步骤编号（三维实训为 阶段.步骤，如 1.1；理论课同为章节.课时） */
+  /** 列表排序（阶段.步骤，如 1.1） */
   no: string;
   title: string;
   href: string;
   /** 步骤实体编号，如 S01 */
   stepId?: string;
+  /** 手册章节溯源 */
+  manualRef?: string;
   risk?: string;
-  camera?: string;
-  /** 进入本步默认机位（课包 cameras[].cameraId） */
-  cameraId?: string;
-  /** 本步右栏核对清单如何展示；条目来自操作 targets，不另维护一份名单 */
-  checkList?: CourseCheckList;
   /** 步骤级场景布置（如工装区托盘常显） */
   sceneProps?: CourseLessonSceneProps;
+  /** 步骤默认机位（课包 cameras[].cameraId） */
+  cameraId?: string;
+  /** 机位中文名（与 cameraId 对应，编辑器用） */
+  camera?: string;
   operations?: CourseSimOp[];
 }
 
@@ -309,6 +314,8 @@ export interface CourseCameraEntry {
 
 export interface CoursePack {
   code: string;
+  /** 如 demoThroughStep：演示可推进到的最后一步 */
+  meta?: { demoThroughStep?: string; practiceThroughStep?: string; examThroughStep?: string };
   sections: { title: string; lessons: CourseLesson[]; phaseId?: string; quizId?: string }[];
   files: { name: string; size: string; by: string; date: string; kind: string }[];
   /** 本课用到的场景 Actor、工具等待绑定编号 */
@@ -419,6 +426,8 @@ export interface ExamRow {
   post: string;
   className?: string;
   score: number | null;
+  /** 实训未完成交卷时为 false，不以过程分判定合格 */
+  passed?: boolean;
   status: string;
   inProgress?: boolean;
   online?: boolean;
@@ -613,7 +622,7 @@ export interface DispatchJob {
   start: string;
   end: string;
   owner: string;
-  status: "草稿" | "进行中" | "已结束";
+  status: "未开始" | "进行中" | "已结束";
   createdAt: string;
   publishedAt?: string;
   sessionId?: string;

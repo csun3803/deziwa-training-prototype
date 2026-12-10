@@ -57,8 +57,17 @@
 
 | 项 | 位置 | 说明 |
 |---|---|---|
-| 练习存档字段 | `session.pxzPractice` | 与课 id 绑定 |
-| 课 id `pxz-annual` | 多文件写死 | 换课需改路由与 runtime |
+| 练习存档字段 | `session.pxzPractice` / `session.simSop[courseId]` | 年度课兼容旧字段；定锥等新课走 `simSop` |
+| 课 id `pxz-annual` / `pxz-concave` | `SimPage` → `PxzAnnualPage(courseId)` | 进度 helper：`sop-sim-session.ts` |
+
+## 定锥衬板更换（`pxz-concave`）
+
+| 项 | 位置 |
+|---|---|
+| 仿真页 | `PxzAnnualPage`（`courseId=pxz-concave`） |
+| 课包 / 迁移 | `pxzConcavePack.ts`、`migratePxzConcavePack` / `migratePxzConcaveQuizzes` |
+| 阶段卷 | `pxzConcavePhaseQuizzes.ts`（P01、P03） |
+| session | `session.simSop["pxz-concave"]` |
 
 ## 课程与种子
 

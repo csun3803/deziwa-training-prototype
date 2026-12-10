@@ -108,8 +108,8 @@ function CreatePaperModal({
             posts,
             audiencePosts: Object.keys(postPick).filter((k) => postPick[k]),
             status: "草稿",
-            pass: defs.pass,
-            minutes: defs.minutes,
+            pass: 0,
+            minutes: 0,
             attempts: 1,
             shuffleQ: false,
             shuffleOpt: false,
@@ -271,8 +271,6 @@ export function PapersPage() {
               <th>理论课程</th>
               <th>实训课程</th>
               <th>题量</th>
-              <th>及格</th>
-              <th>时长</th>
               <th>状态</th>
               <th>引用</th>
               <th className="col-act">操作</th>
@@ -302,8 +300,6 @@ export function PapersPage() {
                           ? "—"
                           : paperTheoryQuestions(p).length || (p.questions && p.questions.length) || (p.qids && p.qids.length) || 0}
                       </td>
-                      <td className="num">{p.pass}</td>
-                      <td className="num">{p.minutes}</td>
                       <td>
                         <StatusTag label={p.status} />
                       </td>
@@ -327,7 +323,7 @@ export function PapersPage() {
                     </tr>
                   );
                 })
-              : emptyRow(10)}
+              : emptyRow(8)}
           </tbody>
         </table>
       </div>

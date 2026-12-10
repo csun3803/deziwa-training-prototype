@@ -3,7 +3,7 @@
 培训脚本（课程设计稿）。依据中信重工随机资料整理的《PSZ2000-B 破碎站检修流程与检修零件手册》，不替代说明书与厂家书面确认。
 
 关键表另见同目录 [`sop-psz2000-annual-overhaul.xlsx`](sop-psz2000-annual-overhaul.xlsx)。其中 **02-步骤脚本** 与 `dzw-px/web` 场景对齐（**S01–S06 已接入**）；全课 **16 题**（Q01–Q04、Q06–Q15、Q16、Q17）。步骤编号 **S01–S33** 与 web 一致（开课 **S01 核对工具备件**）。**S01–S10** 操作链与 UE 字段以 [`sop-course-entity-s01-s10.json`](sop-course-entity-s01-s10.json) / [`旋回年度检修-S01-S10-课程脚本/旋回年度检修-S01-S10-课程脚本文稿.md`](旋回年度检修-S01-S10-课程脚本/旋回年度检修-S01-S10-课程脚本文稿.md) 为准。  
-与场景同步：在本目录执行 `python sync_sop_xlsx_playable.py`（会更新 xlsx；若文件被 Excel 占用则写出 `sop-psz2000-annual-overhaul.synced.xlsx`）。
+与场景同步：在本目录执行 `python sync_sop_xlsx_playable.py`（会更新本目录 xlsx；若文件被 Excel 占用则写出 `sop-psz2000-annual-overhaul.synced.xlsx`）。
 
 三维实训页沿用平台约定：**顶栏 + 左步骤树 + 中三维 + 右步骤坞**（步骤 / 持有 / 风险或过程记录 / 下一步）。本课三种模式共用同一套步骤、场景、工具和题目 ID。
 

@@ -11,6 +11,7 @@ import {
   planTplById,
   sessionStatus,
 } from "@/lib/domain";
+import { countExamScoreBands, EXAM_EXCELLENT_MIN } from "@/lib/exam-score-bands";
 import { isSopScoreItem } from "@/lib/paper-kind";
 import type { ExamRow, ExamSession, Question, TrainingData } from "@/types/training";
 
@@ -100,20 +101,20 @@ export function rowPhase(ex: ExamSession, r: ExamRow) {
     return "已批阅";
   }
   if (r.inProgress) return "进行中";
-  if (phase === "已结束") return "缺考";
+  if (phase === "已结束") return "逾期";
   if (phase === "进行中") return "待考";
   return "未开始";
 }
 
 export function examCounts(ex: ExamSession) {
-  const c: Record<string, number> = { 未开始: 0, 待考: 0, 进行中: 0, 待批阅: 0, 已批阅: 0, 缺考: 0 };
+  const c: Record<string, number> = { 未开始: 0, 待考: 0, 进行中: 0, 待批阅: 0, 已批阅: 0, 逾期: 0 };
   ex.rows.forEach((r) => {
     const ph = rowPhase(ex, r);
     c[ph] = (c[ph] || 0) + 1;
   });
   const pending = ex.rows.filter((r) => rowNeedsReview(ex, r));
   const online = ex.rows.filter((r) => r.inProgress && r.online).length;
-  const missN = ex.rows.filter((r) => rowPhase(ex, r) === "缺考" || r.overtime).length;
+  const missN = ex.rows.filter((r) => rowPhase(ex, r) === "逾期" || r.overtime).length;
   return {
     c,
     n: ex.rows.length,
@@ -124,8 +125,45 @@ export function examCounts(ex: ExamSession) {
   };
 }
 
+/** 已出最终分（不含简答待批阅）— 见通用规则_考试场次成绩统计 §2 */
+export function examFinalScoreRows(ex: ExamSession) {
+  return ex.rows.filter((r) => {
+    const total = rowPartScores(ex, r).total;
+    return total != null && !rowNeedsReview(ex, r);
+  });
+}
+
 export function examScoreList(ex: ExamSession) {
-  return ex.rows.map((r) => rowPartScores(ex, r).total).filter((s): s is number => s != null);
+  return examFinalScoreRows(ex).map((r) => rowPartScores(ex, r).total!);
+}
+
+/** 任务派发 / 完成情况 · 成绩与统计：人数口径（与 3.6.3 行状态一致） */
+export function examOutcomeCounts(ex: ExamSession) {
+  const passLine = ex.pass ?? 60;
+  let submitted = 0;
+  let pending = 0;
+  let passed = 0;
+  let failed = 0;
+  let overdue = 0;
+  ex.rows.forEach((r) => {
+    const ph = rowPhase(ex, r);
+    if (ph === "逾期") {
+      overdue++;
+      return;
+    }
+    if (rowNeedsReview(ex, r)) {
+      submitted++;
+      pending++;
+      return;
+    }
+    const total = rowPartScores(ex, r).total;
+    if (total != null) {
+      submitted++;
+      if (total >= passLine) passed++;
+      else failed++;
+    }
+  });
+  return { n: ex.rows.length, submitted, pending, passed, failed, overdue };
 }
 
 export function examScoreStats(ex: ExamSession) {
@@ -134,7 +172,7 @@ export function examScoreStats(ex: ExamSession) {
   const sum = scores.reduce((a, b) => a + b, 0);
   const pass = ex.pass || 60;
   const ok = scores.filter((s) => s >= pass).length;
-  const good = scores.filter((s) => s >= 90).length;
+  const good = scores.filter((s) => s >= EXAM_EXCELLENT_MIN).length;
   const mid =
     scores.length % 2
       ? scores[(scores.length - 1) / 2]
@@ -147,13 +185,7 @@ export function examScoreStats(ex: ExamSession) {
     mid,
     passRate: Math.round((ok / scores.length) * 100),
     goodRate: Math.round((good / scores.length) * 100),
-    bands: [
-      { lab: "0–59", n: scores.filter((s) => s < 60).length },
-      { lab: "60–69", n: scores.filter((s) => s >= 60 && s < 70).length },
-      { lab: "70–79", n: scores.filter((s) => s >= 70 && s < 80).length },
-      { lab: "80–89", n: scores.filter((s) => s >= 80 && s < 90).length },
-      { lab: "90–100", n: scores.filter((s) => s >= 90).length },
-    ],
+    bands: countExamScoreBands(scores),
   };
 }
 
@@ -232,7 +264,7 @@ export function examFilterRows(
     if (!hitAll(vals.status) && ph !== vals.status) return false;
     if (!hitAll(vals.klass) && (r.className || personClass(data, r.name)) !== vals.klass) return false;
     if (vals.review === "待批阅" && !rowNeedsReview(ex, r)) return false;
-    if (vals.ab === "超时" && !(r.overtime || ph === "缺考")) return false;
+    if (vals.ab === "超时" && !(r.overtime || ph === "逾期")) return false;
     return true;
   });
 }

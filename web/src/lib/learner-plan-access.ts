@@ -1,5 +1,6 @@
 import {
   examEnterBlock,
+  examTaskDone,
   instDef,
   isPaperTplTask,
   normalizeTplTaskType,
@@ -22,7 +23,7 @@ export interface LearnerTodoItem {
   planTitle: string;
   due: string;
   href: string;
-  /** 仅「待开考」等不可进入态置灰；前置未完成不算 */
+  /** 本期无置灰；保留字段供待办演示 */
   dimmed: boolean;
   blockText?: string;
   remind?: DueRemind | null;
@@ -61,7 +62,10 @@ export function learnerPersonTaskAccess(data: TrainingData, person: string, pt: 
     const ex = examSessionForPersonPaper(data, pt.planId, pt.objectId, pt.scoreRef);
     if (!ex) return { dimmed: false, href: "/learn?tab=exam" };
     if (sessionStatus(ex) === "待开考") {
-      return { dimmed: true, blockText: "尚未开考", href: "" };
+      return { dimmed: false, blockText: "尚未开考", href: sessionHref(ex) };
+    }
+    if (sessionStatus(ex) === "已结束" && !examTaskDone(data, ex.id)) {
+      return { dimmed: true, blockText: "已逾期，不可再考", href: "/learn?tab=exam" };
     }
     const block = examEnterBlock(data, ex, person);
     if (block?.type === "prereq") {

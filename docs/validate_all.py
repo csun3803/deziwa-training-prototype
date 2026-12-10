@@ -1,4 +1,4 @@
-"""旋回年度：一次跑齐实体 ↔ 课包校验。"""
+"""实体 ↔ 课包校验（年度 + 定锥衬板）。"""
 from __future__ import annotations
 
 import subprocess

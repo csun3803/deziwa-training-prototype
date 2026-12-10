@@ -1,11 +1,11 @@
 /**
- * 实体 JSON → 流水线编号（JW/MD/GF/TG），与 web 课包 pxzAnnualPack 口径一致；覆写 docs/sop-course-entity-s01-s10.json
+ * 实体 JSON → 流水线编号（JW/MD/GF/TG），与 web 课包 pxzAnnualPack 口径一致；覆写 docs/旋回破碎机年度检修/sop-course-entity-s01-s10.json
  */
 import fs from "node:fs";
 import path from "node:path";
 
 const root = path.join(import.meta.dirname, "..");
-const jsonPath = path.join(root, "docs", "sop-course-entity-s01-s10.json");
+const jsonPath = path.join(root, "docs", "旋回破碎机年度检修", "sop-course-entity-s01-s10.json");
 const pipePath = path.join(root, "web", "src", "data", "pxzPipelineIds.ts");
 
 const pipeText = fs.readFileSync(pipePath, "utf8");

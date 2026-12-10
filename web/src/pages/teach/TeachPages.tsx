@@ -1,4 +1,4 @@
-import { Navigate, useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import { Link as RouterLink, Navigate, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { AppLink as Link } from "@/components/common/AppLink";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AppChrome } from "@/components/chrome/AppChrome";
@@ -15,7 +15,6 @@ import {
   beginCourseReviseCurrent,
   beginCourseUpgrade,
   nextSimPhaseId,
-  simLessonBrief,
   canDeleteCourse,
   canEditCourseContent,
   courseContentLocked,
@@ -711,7 +710,7 @@ export function TeachCoursePage() {
           {editable ? (
             <>
               <button type="button" className="btn btn-sm" onClick={() => setModal({ kind: "section" })}>
-                新增章节
+                新增阶段
               </button>
               <button
                 type="button"
@@ -719,7 +718,7 @@ export function TeachCoursePage() {
                 disabled={!pack.sections.length}
                 onClick={() => (pack.sections.length ? setModal({ kind: "lesson" }) : null)}
               >
-                {simCourse ? "新增步骤" : "新增课时"}
+                新增步骤
               </button>
             </>
           ) : null}
@@ -812,46 +811,47 @@ export function TeachCoursePage() {
                             ) : null}
                             {les.title}
                           </strong>
-                          {simCourse ? <em>{simLessonBrief(les)}</em> : null}
+                          {simCourse ? (
+                            <em>
+                              <span className="num">{(les.operations || []).length}</span> 条
+                            </em>
+                          ) : null}
                         </span>
                       </div>
-                      {editable || simCourse ? (
+                      {editable ? (
                         <span className="pane-actions cat-row-actions">
                           {simCourse ? (
-                            <Link
+                            <RouterLink
                               className="btn-link"
-                              to={`/teach/courses/${id}/steps/${encodeURIComponent(les.stepId || les.no)}`}
+                              to="/teach/courses/$id/steps/$stepId"
+                              params={{ id, stepId: les.stepId || les.no }}
                             >
                               编辑
-                            </Link>
-                          ) : editable ? (
+                            </RouterLink>
+                          ) : (
                             <button type="button" className="btn-link" onClick={() => setModal({ kind: "lesson-edit", si, li })}>
                               编辑
                             </button>
-                          ) : null}
-                          {editable ? (
-                            <>
-                              <button
-                                type="button"
-                                className="btn-link"
-                                disabled={li === 0}
-                                onClick={() => patchCourse((_row, p) => movePackLessons(p.sections[si], li, -1))}
-                              >
-                                上移
-                              </button>
-                              <button
-                                type="button"
-                                className="btn-link"
-                                disabled={li >= s.lessons.length - 1}
-                                onClick={() => patchCourse((_row, p) => movePackLessons(p.sections[si], li, 1))}
-                              >
-                                下移
-                              </button>
-                              <button type="button" className="btn-link" onClick={() => setModal({ kind: "lesson-delete", si, li })}>
-                                删除
-                              </button>
-                            </>
-                          ) : null}
+                          )}
+                          <button
+                            type="button"
+                            className="btn-link"
+                            disabled={li === 0}
+                            onClick={() => patchCourse((_row, p) => movePackLessons(p.sections[si], li, -1))}
+                          >
+                            上移
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-link"
+                            disabled={li >= s.lessons.length - 1}
+                            onClick={() => patchCourse((_row, p) => movePackLessons(p.sections[si], li, 1))}
+                          >
+                            下移
+                          </button>
+                          <button type="button" className="btn-link" onClick={() => setModal({ kind: "lesson-delete", si, li })}>
+                            删除
+                          </button>
                         </span>
                       ) : null}
                     </div>
@@ -859,7 +859,7 @@ export function TeachCoursePage() {
                 </div>
               </details>
             ))
-          : <p className="muted">还没有章节。</p>}
+          : <p className="muted">还没有阶段。</p>}
       </>
     );
   } else if (view === "quiz") {
@@ -1226,7 +1226,7 @@ export function TeachCoursePage() {
             <dd>{modal.snap.posts}</dd>
             <dt>学时</dt>
             <dd className="num">{modal.snap.hours}</dd>
-            <dt>章节</dt>
+            <dt>阶段</dt>
             <dd>{modal.snap.chapters.join("、") || "—"}</dd>
             <dt>测试</dt>
             <dd className="num">{modal.snap.quizzes.length}</dd>
@@ -1312,7 +1312,7 @@ export function TeachCoursePage() {
           initialPhaseId={pack.sections[modal.si].phaseId}
           initialQuizId={pack.sections[modal.si].quizId}
           sortOrder={modal.si + 1}
-          title={simCourse ? "编辑阶段" : "编辑章节"}
+          title="编辑阶段"
           onClose={() => setModal(null)}
           onConfirm={(form) => {
             if (!form.title.trim()) return false;
@@ -1338,7 +1338,7 @@ export function TeachCoursePage() {
 
       {modal?.kind === "section-delete" && pack.sections[modal.si] ? (
         <Modal
-          title="删除章节"
+          title="删除阶段"
           okLabel="删除"
           onClose={() => setModal(null)}
           onConfirm={() => {
@@ -1350,28 +1350,31 @@ export function TeachCoursePage() {
             return true;
           }}
         >
-          <p>将同时删除章内全部课时。</p>
+          <p>将同时删除阶段内全部步骤。</p>
         </Modal>
       ) : null}
 
       {modal?.kind === "lesson" ? (
-        <LessonAddModal
-          title={simCourse ? "新增步骤" : "新增课时"}
-          placeholder={simCourse ? "步骤名称" : "课时名称"}
+        <StepAddModal
           sections={pack.sections}
+          suggestedStepId={nextSimStepId(pack)}
+          pack={pack}
           onClose={() => setModal(null)}
-          onConfirm={(si, title) => {
-            if (!title.trim()) return false;
+          onConfirm={(form) => {
             let goStep = "";
             patchCourse((row, p) => {
-              const sec = p.sections[si];
+              const sec = p.sections[form.si];
               if (!sec) return;
-              const lesson: CourseLesson = { no: "0.0", title: title.trim(), href: "#" };
+              const lesson: CourseLesson = {
+                no: `${form.si + 1}.${sec.lessons.length + 1}`,
+                title: form.title.trim(),
+                href: "#",
+                stepId: form.stepId.trim(),
+                risk: form.risk.trim() || undefined,
+              };
               if (row.type === "三维实训") {
-                lesson.stepId = nextSimStepId(p);
-                lesson.no = `${si + 1}.${sec.lessons.length + 1}`;
                 lesson.operations = [];
-                goStep = lesson.stepId;
+                goStep = lesson.stepId || "";
               }
               sec.lessons.push(lesson);
             });
@@ -1387,18 +1390,23 @@ export function TeachCoursePage() {
       ) : null}
 
       {modal?.kind === "lesson-edit" && lessonEdit && !simCourse ? (
-        <LessonModal
-          title="编辑课时"
-          initialNo={lessonEdit.no}
+        <StepEditModal
+          sortNo={lessonEdit.no}
+          initialStepId={lessonEdit.stepId || lessonEdit.no}
           initialTitle={lessonEdit.title}
+          initialRisk={lessonEdit.risk || ""}
+          pack={pack}
+          skipSi={modal.si}
+          skipLi={modal.li}
           onClose={() => setModal(null)}
-          onConfirm={(title) => {
-            if (!title.trim()) return false;
+          onConfirm={(form) => {
             const { si, li } = modal;
             patchCourse((_row, p) => {
               const les = p.sections[si]?.lessons[li];
               if (!les) return;
-              les.title = title.trim();
+              les.title = form.title.trim();
+              les.stepId = form.stepId.trim();
+              les.risk = form.risk.trim() || undefined;
             });
             return true;
           }}
@@ -1407,7 +1415,7 @@ export function TeachCoursePage() {
 
       {modal?.kind === "lesson-delete" ? (
         <Modal
-          title={simCourse ? "删除步骤" : "删除课时"}
+          title="删除步骤"
           okLabel="删除"
           onClose={() => setModal(null)}
           onConfirm={() => {
@@ -1418,7 +1426,7 @@ export function TeachCoursePage() {
             return true;
           }}
         >
-          <p>{simCourse ? "确认删除该步骤？" : "确认删除该课时？"}</p>
+          <p>确认删除该步骤？</p>
         </Modal>
       ) : null}
 
@@ -1458,8 +1466,11 @@ export function TeachCoursePage() {
           onConfirm={() => {
             const qid = modal.qid;
             const title = quizzes.find((x) => x.id === qid)?.title || "";
-            patchCourse((row, _pack) => {
+            patchCourse((row, pack) => {
               row.quizzes = teachQuizzes(data, row).filter((x) => x.id !== qid);
+              pack.sections.forEach((s) => {
+                if (s.quizId === qid) s.quizId = undefined;
+              });
             });
             if (title) commit((d) => pushAudit(d, "课程管理", "删除随堂测", title));
             return true;
@@ -1850,7 +1861,7 @@ function CourseInfoModal({
 }
 
 function SectionModal({
-  title = "新增章节",
+  title = "新增阶段",
   initial,
   initialPhaseId,
   initialQuizId,
@@ -1892,14 +1903,14 @@ function SectionModal({
         return true;
       }}
     >
-      {sim && sortOrder ? (
+      {sortOrder ? (
         <label className="field-lab">
-          排序编号
+          排序
           <input className="field num" readOnly disabled value={sortOrder} />
         </label>
       ) : null}
       <label className="field-lab">
-        {sim ? "阶段名称" : "章节名称"}
+        阶段名称
         <input className="field" value={sectionTitle} onChange={(e) => setSectionTitle(e.target.value)} placeholder="如隔离验能" />
       </label>
       {sim ? (
@@ -1934,25 +1945,49 @@ function SectionModal({
   );
 }
 
-function LessonAddModal({
-  title = "新增课时",
-  placeholder = "课时名称",
+function StepAddModal({
   sections,
+  suggestedStepId,
+  pack,
   onClose,
   onConfirm,
 }: {
-  title?: string;
-  placeholder?: string;
   sections: CoursePack["sections"];
+  suggestedStepId: string;
+  pack: CoursePack;
   onClose: () => void;
-  onConfirm: (si: number, title: string) => boolean | void;
+  onConfirm: (form: { si: number; title: string; stepId: string; risk: string }) => boolean | void;
 }) {
   const [si, setSi] = useState(0);
-  const [lessonTitle, setLessonTitle] = useState("");
+  const [title, setTitle] = useState("");
+  const [stepId, setStepId] = useState(suggestedStepId);
+  const [risk, setRisk] = useState("");
+  const [error, setError] = useState("");
+  const sortNo = `${si + 1}.${(sections[si]?.lessons.length || 0) + 1}`;
   return (
-    <Modal title={title} onClose={onClose} onConfirm={() => onConfirm(si, lessonTitle) ?? true}>
+    <Modal
+      title="新增步骤"
+      error={error}
+      onClose={onClose}
+      onConfirm={() => {
+        if (!title.trim()) {
+          setError("请填写步骤名称");
+          return false;
+        }
+        if (!stepId.trim()) {
+          setError("请填写步骤编号");
+          return false;
+        }
+        if (packStepIdTaken(pack, stepId)) {
+          setError("步骤编号已存在");
+          return false;
+        }
+        setError("");
+        return onConfirm({ si, title, stepId, risk }) ?? true;
+      }}
+    >
       <label className="field-lab">
-        所属章节
+        所属阶段
         <select className="field" value={si} onChange={(e) => setSi(Number(e.target.value))}>
           {sections.map((s, i) => (
             <option key={s.title + i} value={i}>
@@ -1962,37 +1997,119 @@ function LessonAddModal({
         </select>
       </label>
       <label className="field-lab">
-        标题
-        <input className="field" value={lessonTitle} onChange={(e) => setLessonTitle(e.target.value)} placeholder={placeholder} />
+        排序
+        <input className="field num" readOnly disabled value={sortNo} />
+      </label>
+      <label className="field-lab">
+        步骤名称
+        <input
+          className="field"
+          value={title}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            if (error) setError("");
+          }}
+          placeholder="步骤名称"
+        />
+      </label>
+      <label className="field-lab">
+        步骤编号
+        <input
+          className="field num"
+          value={stepId}
+          onChange={(e) => {
+            setStepId(e.target.value);
+            if (error) setError("");
+          }}
+          placeholder="S01"
+        />
+      </label>
+      <label className="field-lab">
+        风险提示
+        <textarea className="field sop-risk" rows={3} value={risk} onChange={(e) => setRisk(e.target.value)} />
       </label>
     </Modal>
   );
 }
 
-function LessonModal({
-  title,
-  initialNo,
+function StepEditModal({
+  sortNo,
+  initialStepId,
   initialTitle,
+  initialRisk,
+  pack,
+  skipSi,
+  skipLi,
   onClose,
   onConfirm,
 }: {
-  title: string;
-  initialNo?: string;
+  sortNo?: string;
+  initialStepId?: string;
   initialTitle?: string;
+  initialRisk?: string;
+  pack: CoursePack;
+  skipSi: number;
+  skipLi: number;
   onClose: () => void;
-  onConfirm: (lessonTitle: string) => boolean | void;
+  onConfirm: (form: { title: string; stepId: string; risk: string }) => boolean | void;
 }) {
-  const [lessonTitle, setLessonTitle] = useState(initialTitle || "");
+  const [title, setTitle] = useState(initialTitle || "");
+  const [stepId, setStepId] = useState(initialStepId || "");
+  const [risk, setRisk] = useState(initialRisk || "");
+  const [error, setError] = useState("");
   return (
-    <Modal title={title} onClose={onClose} onConfirm={() => onConfirm(lessonTitle) ?? true}>
-      {initialNo ? (
-        <p className="muted">
-          编号 <span className="num">{initialNo}</span>
-        </p>
-      ) : null}
+    <Modal
+      title="编辑步骤"
+      error={error}
+      onClose={onClose}
+      onConfirm={() => {
+        if (!title.trim()) {
+          setError("请填写步骤名称");
+          return false;
+        }
+        if (!stepId.trim()) {
+          setError("请填写步骤编号");
+          return false;
+        }
+        if (packStepIdTaken(pack, stepId, skipSi, skipLi)) {
+          setError("步骤编号已存在");
+          return false;
+        }
+        setError("");
+        return onConfirm({ title, stepId, risk }) ?? true;
+      }}
+    >
       <label className="field-lab">
-        标题
-        <input className="field" value={lessonTitle} onChange={(e) => setLessonTitle(e.target.value)} placeholder="课时名称" />
+        排序
+        <input className="field num" readOnly disabled value={sortNo || ""} />
+      </label>
+      <label className="field-lab">
+        步骤名称
+        <input
+          className="field"
+          value={title}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            if (error) setError("");
+          }}
+          placeholder="步骤名称"
+        />
+      </label>
+      <label className="field-lab">
+        步骤编号
+        <input
+          className="field num"
+          value={stepId}
+          onChange={(e) => {
+            setStepId(e.target.value);
+            if (error) setError("");
+          }}
+          placeholder="S01"
+        />
+      </label>
+      <label className="field-lab">
+        风险提示
+        <textarea className="field sop-risk" rows={3} value={risk} onChange={(e) => setRisk(e.target.value)} />
       </label>
     </Modal>
   );

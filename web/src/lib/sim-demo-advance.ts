@@ -7,6 +7,7 @@ import {
   resolveTargets,
   type SimRuntimeState,
 } from "@/lib/sim-op-engine";
+import { isFloatChoiceOp } from "@/lib/op-how-map";
 import { floatOpAfterLastSceneMulti } from "@/lib/sim-scene-select";
 import type { CourseLesson } from "@/types/training";
 
@@ -30,16 +31,12 @@ export function demoPackAdvanceAction(
   if (idx < 0) return { type: "none" };
   const op = ops[idx];
 
-  if (op.how === "浮层单选" || op.kind === "浮层选择题") {
+  if (isFloatChoiceOp(op)) {
     const qid = resolveQuizId(op, step);
     if (qid && !state.quizOk[qid]) return { type: "quiz", quizId: qid };
     return { type: "none" };
   }
   if (step.id === "S10" && state.flags.listGen && !state.flags.listConfirm) {
-    return { type: "none" };
-  }
-  if (op.how === "浮层确认" || op.kind === "浮层确认") {
-    if (!state.flags.listConfirm) return { type: "confirm" };
     return { type: "none" };
   }
   if (op.how === "拿起工具") {

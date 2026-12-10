@@ -1,17 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import {
   clipIdForOpId,
-  coerceCompletion,
-  defaultCompletionForHow,
-  formatDiagnosisList,
   formatSimTargets,
-  parseDiagnosisList,
   parseSimTargets,
   sanitizeSimOp,
   packCamerasForOptions,
   SIM_HOW,
+  validateSimOp,
 } from "@/lib/course-editor";
-import { HOW_CONFIRM_LEGACY, isSceneMultiHow, normalizePackHow } from "@/lib/sim-pack-how";
+import { isSceneMultiHow, normalizePackHow } from "@/lib/sim-pack-how";
 import type { CourseSimOp, CourseSimTarget } from "@/types/training";
 import { SimTargetPickField } from "@/pages/teach/SimTargetPickField";
 
@@ -21,30 +18,37 @@ function requireToolText(id: string, catalog: CourseSimTarget[]) {
   return formatSimTargets(hit ? [hit] : [{ label: id, modelId: id }]);
 }
 
-export function SimOpFields({
-  initial,
-  locked,
-  sortNo,
-  siblingOps = [],
-  targetCatalog = [],
-  cameraOptions,
-  onCommit,
-}: {
-  initial: CourseSimOp;
-  locked?: boolean;
-  sortNo: string;
-  siblingOps?: CourseSimOp[];
-  targetCatalog?: CourseSimTarget[];
-  cameraOptions?: { label: string; id: string }[];
-  onCommit: (op: CourseSimOp) => void;
-}) {
+export type SimOpFieldsHandle = {
+  /** 校验通过后写入 onCommit；失败返回原因（用于弹窗） */
+  tryCommit: () => string | null;
+};
+
+export const SimOpFields = forwardRef(function SimOpFields(
+  {
+    initial,
+    locked,
+    sortNo,
+    siblingOps = [],
+    targetCatalog = [],
+    cameraOptions,
+    onCommit,
+  }: {
+    initial: CourseSimOp;
+    locked?: boolean;
+    sortNo: string;
+    siblingOps?: CourseSimOp[];
+    targetCatalog?: CourseSimTarget[];
+    cameraOptions?: { label: string; id: string }[];
+    onCommit: (op: CourseSimOp) => void;
+  },
+  ref,
+) {
   const cameraOpts = cameraOptions?.length ? cameraOptions : packCamerasForOptions(undefined);
   const [opId, setOpId] = useState(initial.id);
   const [opIdErr, setOpIdErr] = useState("");
   const [doneLabel, setDoneLabel] = useState(initial.doneLabel);
   const [clipId, setClipId] = useState(initial.clipId || "");
   const [how, setHow] = useState(() => normalizePackHow(initial.how));
-  const [completion, setCompletion] = useState(() => coerceCompletion(normalizePackHow(initial.how), initial.completion));
   const [guide, setGuide] = useState(initial.guide);
   const [cameraId, setCameraId] = useState(initial.cameraId || "");
   const [stem, setStem] = useState(initial.stem || "");
@@ -60,30 +64,22 @@ export function SimOpFields({
   const [distractText, setDistractText] = useState(() => formatSimTargets(initial.distractors));
   const [prompt, setPrompt] = useState(initial.prompt || "");
   const [requireToolTextVal, setRequireToolTextVal] = useState(() => requireToolText(initial.requireToolId || "", targetCatalog));
-  const [confirmLabel, setConfirmLabel] = useState(initial.confirmLabel || "确认");
-  const [diagnosisText, setDiagnosisText] = useState(() => formatDiagnosisList(initial.diagnosisList));
-  const [diagnosisDwellSec, setDiagnosisDwellSec] = useState(
-    initial.diagnosisDwellSec && initial.diagnosisDwellSec > 0 ? String(initial.diagnosisDwellSec) : "",
-  );
   const [examVeto, setExamVeto] = useState(!!initial.examVeto);
-  const [vetoCode, setVetoCode] = useState(initial.vetoCode || "");
 
   const sceneMulti = isSceneMultiHow(how);
   const sceneOnce = how === "场景点选";
   const holdTool = how === "拿起工具";
   const useTool = how === "持工具点选";
   const choice = how === "浮层单选";
-  const confirm = how === HOW_CONFIRM_LEGACY;
   const showTargets = sceneOnce || sceneMulti || holdTool || useTool;
-  const showDistract = sceneMulti || holdTool || sceneOnce;
-  const showOpPrompt = !choice && !confirm;
+  const showDistract = sceneMulti || holdTool || sceneOnce || useTool;
+  const showOpPrompt = !choice;
 
   const draft = useRef({
     opId,
     doneLabel,
     clipId,
     how,
-    completion,
     guide,
     cameraId,
     stem,
@@ -95,11 +91,7 @@ export function SimOpFields({
     distractText,
     prompt,
     requireToolTextVal,
-    confirmLabel,
-    diagnosisText,
-    diagnosisDwellSec,
     examVeto,
-    vetoCode,
     initial,
     targetCatalog,
   });
@@ -108,7 +100,6 @@ export function SimOpFields({
     doneLabel,
     clipId,
     how,
-    completion,
     guide,
     cameraId,
     stem,
@@ -120,11 +111,7 @@ export function SimOpFields({
     distractText,
     prompt,
     requireToolTextVal,
-    confirmLabel,
-    diagnosisText,
-    diagnosisDwellSec,
     examVeto,
-    vetoCode,
     initial,
     targetCatalog,
   };
@@ -136,7 +123,8 @@ export function SimOpFields({
 
   function assembleFrom(d: typeof draft.current): CourseSimOp {
     const pickish = d.how === "场景点选" || isSceneMultiHow(d.how) || d.how === "拿起工具" || d.how === "持工具点选";
-    const distract = isSceneMultiHow(d.how) || d.how === "拿起工具" || d.how === "场景点选";
+    const distract =
+      isSceneMultiHow(d.how) || d.how === "拿起工具" || d.how === "场景点选" || d.how === "持工具点选";
     const requireToolPick = parseSimTargets(d.requireToolTextVal);
     const requireToolId = requireToolPick?.[0]?.modelId?.trim();
     const promptTrim = d.prompt.trim();
@@ -150,7 +138,6 @@ export function SimOpFields({
       doneLabel: d.doneLabel.trim(),
       clipId: d.clipId.trim() || undefined,
       how: d.how,
-      completion: coerceCompletion(d.how, d.completion),
       guide: d.guide.trim(),
       clipNote: d.initial.clipNote || "",
       cameraId: d.cameraId || undefined,
@@ -158,57 +145,50 @@ export function SimOpFields({
       distractors: distract ? parseSimTargets(d.distractText) : undefined,
       prompt: showOpPromptForHow(d.how) && promptTrim ? promptTrim : undefined,
       requireToolId: d.how === "持工具点选" ? requireToolId : undefined,
-      stem: d.how === "浮层单选" || d.how === HOW_CONFIRM_LEGACY ? d.stem.trim() || undefined : d.initial.stem,
+      stem: d.how === "浮层单选" ? d.stem.trim() || undefined : d.initial.stem,
       options: d.how === "浮层单选" ? d.options.map((o) => o.trim()) : undefined,
       answer: d.how === "浮层单选" ? Number(d.answer) || 0 : undefined,
       explain: d.how === "浮层单选" ? d.explain.trim() : undefined,
       quizId: d.how === "浮层单选" ? d.quizId.trim() : undefined,
       examVeto: d.how === "浮层单选" && d.examVeto ? true : undefined,
-      vetoCode: d.how === "浮层单选" && d.examVeto && d.vetoCode.trim() ? d.vetoCode.trim() : undefined,
       onPass: d.how === "浮层单选" ? d.initial.onPass : undefined,
-      diagnosisList:
-        d.how === HOW_CONFIRM_LEGACY
-          ? parseDiagnosisList(d.diagnosisText)
-          : d.how === "场景点选"
-            ? d.initial.diagnosisList
-            : undefined,
-      confirmLabel: d.how === HOW_CONFIRM_LEGACY ? d.confirmLabel.trim() : undefined,
       bindFlag: d.how === "场景点选" ? d.initial.bindFlag : undefined,
-      diagnosisDwellSec:
-        d.how === HOW_CONFIRM_LEGACY && Number(d.diagnosisDwellSec) > 0
-          ? Number(d.diagnosisDwellSec)
-          : d.how === "场景点选"
-            ? d.initial.diagnosisDwellSec
-            : undefined,
-      demoCheckList: isSceneMultiHow(d.how) ? true : d.initial.demoCheckList,
+      diagnosisList: d.how === "场景点选" ? d.initial.diagnosisList : undefined,
+      confirmLabel: d.how === "场景点选" ? d.initial.confirmLabel : undefined,
+      diagnosisDwellSec: d.how === "场景点选" ? d.initial.diagnosisDwellSec : undefined,
+      checkList: isSceneMultiHow(d.how) ? d.initial.checkList : undefined,
     });
   }
 
   function showOpPromptForHow(h: string) {
-    return h !== "浮层单选" && h !== HOW_CONFIRM_LEGACY;
+    return h !== "浮层单选";
   }
 
   const onCommitRef = useRef(onCommit);
   onCommitRef.current = onCommit;
+  const siblingRef = useRef(siblingOps);
+  siblingRef.current = siblingOps;
 
-  function push() {
-    if (locked) return;
+  function tryCommit(): string | null {
+    if (locked) return null;
     const id = draft.current.opId.trim();
     if (!id) {
       setOpIdErr("请填写操作编号");
-      setOpId(draft.current.initial.id);
-      return;
+      return "请填写操作编号";
     }
-    if (siblingOps.some((o) => o.id === id)) {
+    if (siblingRef.current.some((o) => o.id === id)) {
       setOpIdErr("操作编号已存在");
-      setOpId(draft.current.initial.id);
-      return;
+      return "操作编号已存在";
     }
     setOpIdErr("");
-    onCommitRef.current(assembleFrom(draft.current));
+    const op = assembleFrom(draft.current);
+    const err = validateSimOp(op);
+    if (err) return err;
+    onCommitRef.current(op);
+    return null;
   }
 
-  useEffect(() => () => push(), []);
+  useImperativeHandle(ref, () => ({ tryCommit }), [locked]);
 
   useEffect(() => {
     setOpId(initial.id);
@@ -217,7 +197,6 @@ export function SimOpFields({
   }, [initial.id, initial.how]);
 
   const targetSingle = sceneOnce || holdTool || useTool;
-  const nameOnlyPick = sceneOnce;
 
   const showSceneSec = showTargets || showDistract || useTool;
 
@@ -256,7 +235,6 @@ export function SimOpFields({
                     draft.current = { ...draft.current, clipId: cid };
                   }
                 }
-                push();
               }}
               placeholder="S01.OP1"
             />
@@ -272,13 +250,12 @@ export function SimOpFields({
                 setClipId(e.target.value);
                 draft.current = { ...draft.current, clipId: e.target.value };
               }}
-              onBlur={push}
               placeholder="clip.pxz-annual.s01.op1"
             />
           </label>
           <label className="field-lab sim-op-span">
             操作名称
-            <input className="field" disabled={locked} value={doneLabel} onChange={(e) => setDoneLabel(e.target.value)} onBlur={push} />
+            <input className="field" disabled={locked} value={doneLabel} onChange={(e) => setDoneLabel(e.target.value)} />
           </label>
           <label className="field-lab">
             操作类型
@@ -289,80 +266,33 @@ export function SimOpFields({
               onChange={(e) => {
                 const h = normalizePackHow(e.target.value);
                 setHow(h);
-                setCompletion(defaultCompletionForHow(h));
-                draft.current = { ...draft.current, how: h, completion: defaultCompletionForHow(h) };
-                push();
+                draft.current = { ...draft.current, how: h };
               }}
             >
               {SIM_HOW.map((h) => (
                 <option key={h}>{h}</option>
               ))}
-              {how === HOW_CONFIRM_LEGACY && !SIM_HOW.includes(HOW_CONFIRM_LEGACY) ? (
-                <option value={HOW_CONFIRM_LEGACY}>{HOW_CONFIRM_LEGACY}</option>
-              ) : null}
             </select>
           </label>
-          {sceneMulti ? (
-            <label className="field-lab">
-              完成方式
-              <select
-                className="field"
-                disabled={locked}
-                value={completion}
-                onChange={(e) => {
-                  setCompletion(e.target.value);
-                  draft.current = { ...draft.current, completion: e.target.value };
-                  push();
-                }}
-              >
-                <option>乱序点齐</option>
-                <option>按顺序点齐</option>
-              </select>
-            </label>
-          ) : (
-            <label className="field-lab">
-              本条机位
-              <select
-                className="field"
-                disabled={locked}
-                value={cameraId}
-                onChange={(e) => {
-                  setCameraId(e.target.value);
-                  draft.current = { ...draft.current, cameraId: e.target.value };
-                  push();
-                }}
-              >
-                <option value="">步骤默认</option>
-                {cameraOpts.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {sceneMulti ? (
-            <label className="field-lab">
-              本条机位
-              <select
-                className="field"
-                disabled={locked}
-                value={cameraId}
-                onChange={(e) => {
-                  setCameraId(e.target.value);
-                  draft.current = { ...draft.current, cameraId: e.target.value };
-                  push();
-                }}
-              >
-                <option value="">步骤默认</option>
-                {cameraOpts.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
+          <label className="field-lab">
+            本条机位
+            <select
+              className="field"
+              disabled={locked}
+              value={cameraId}
+              onChange={(e) => {
+                setCameraId(e.target.value);
+                draft.current = { ...draft.current, cameraId: e.target.value };
+              }}
+            >
+              <option value="">步骤默认</option>
+              {cameraOpts.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       </section>
 
@@ -373,18 +303,19 @@ export function SimOpFields({
         <div className="sim-op-form__grid">
           <label className="field-lab sim-op-span">
             操作指引
-            <textarea className="field" disabled={locked} rows={2} value={guide} onChange={(e) => setGuide(e.target.value)} onBlur={push} />
+            <span className="field-hint">仅演示：三维左下角</span>
+            <textarea className="field" disabled={locked} rows={2} value={guide} onChange={(e) => setGuide(e.target.value)} />
           </label>
           {showOpPrompt ? (
             <label className="field-lab sim-op-span">
               操作提示
+              <span className="field-hint">演示 / 练习 / 考核：右栏</span>
               <input
                 className="field"
                 disabled={locked}
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
-                onBlur={push}
-                placeholder={sceneMulti ? "练习场景点选时的弱提示" : "学员侧补充提示（可选）"}
+                placeholder="学员右栏短提示（可选）"
               />
             </label>
           ) : null}
@@ -404,13 +335,12 @@ export function SimOpFields({
                 locked={locked}
                 value={targetsText}
                 selectionMode={targetSingle ? "single" : "multiple"}
-                nameOnly={nameOnlyPick}
+                nameOnly
                 placeholder={holdTool ? "勾选工具" : "勾选正选对象"}
                 onChange={(text) => {
                   setTargetsText(text);
                   draft.current = { ...draft.current, targetsText: text };
                 }}
-                onBlur={push}
               />
             ) : null}
             {showDistract ? (
@@ -426,7 +356,6 @@ export function SimOpFields({
                     setDistractText(text);
                     draft.current = { ...draft.current, distractText: text };
                   }}
-                  onBlur={push}
                 />
               </>
             ) : null}
@@ -443,7 +372,6 @@ export function SimOpFields({
                   setRequireToolTextVal(text);
                   draft.current = { ...draft.current, requireToolTextVal: text };
                 }}
-                onBlur={push}
               />
             ) : null}
           </div>
@@ -458,7 +386,7 @@ export function SimOpFields({
           <div className="sim-op-form__grid">
             <label className="field-lab">
               题目编号
-              <input className="field mono" disabled={locked} value={quizId} onChange={(e) => setQuizId(e.target.value)} onBlur={push} placeholder="Q03" />
+              <input className="field mono" disabled={locked} value={quizId} onChange={(e) => setQuizId(e.target.value)} placeholder="Q03" />
             </label>
             <label className="field-lab">
               正确答案
@@ -469,7 +397,6 @@ export function SimOpFields({
                 onChange={(e) => {
                   setAnswer(e.target.value);
                   draft.current = { ...draft.current, answer: e.target.value };
-                  push();
                 }}
               >
                 {options.map((_, i) => (
@@ -481,7 +408,7 @@ export function SimOpFields({
             </label>
             <label className="field-lab sim-op-span">
               题干
-              <textarea className="field" disabled={locked} rows={2} value={stem} onChange={(e) => setStem(e.target.value)} onBlur={push} />
+              <textarea className="field" disabled={locked} rows={2} value={stem} onChange={(e) => setStem(e.target.value)} />
             </label>
             <div className="sim-op-form__options">
               {options.map((opt, i) => (
@@ -498,14 +425,13 @@ export function SimOpFields({
                         return next;
                       })
                     }
-                    onBlur={push}
                   />
                 </label>
               ))}
             </div>
             <label className="field-lab sim-op-span">
               解析
-              <textarea className="field" disabled={locked} rows={2} value={explain} onChange={(e) => setExplain(e.target.value)} onBlur={push} />
+              <textarea className="field" disabled={locked} rows={2} value={explain} onChange={(e) => setExplain(e.target.value)} />
             </label>
             <label className="field-lab sim-op-span">
               <span className="field-check">
@@ -516,63 +442,16 @@ export function SimOpFields({
                   onChange={(e) => {
                     setExamVeto(e.target.checked);
                     draft.current = { ...draft.current, examVeto: e.target.checked };
-                    push();
                   }}
                 />
-                考核答错即否决（终止交卷）
+                是否否决
               </span>
+              <span className="field-hint">考核答错立即交卷；演示仅标否决项</span>
             </label>
-            {examVeto ? (
-              <label className="field-lab">
-                否决码
-                <input
-                  className="field mono"
-                  disabled={locked}
-                  placeholder="V01"
-                  value={vetoCode}
-                  onChange={(e) => setVetoCode(e.target.value)}
-                  onBlur={push}
-                />
-              </label>
-            ) : null}
           </div>
         </section>
       ) : null}
 
-      {confirm ? (
-        <section className="sim-op-form__sec" aria-labelledby="sim-op-sec-confirm">
-          <h4 className="sim-op-form__title" id="sim-op-sec-confirm">
-            浮层确认（存量）
-          </h4>
-          <div className="sim-op-form__grid">
-            <label className="field-lab">
-              浮层标题
-              <input className="field" disabled={locked} value={stem} onChange={(e) => setStem(e.target.value)} onBlur={push} placeholder="诊断记录" />
-            </label>
-            <label className="field-lab">
-              确认按钮
-              <input className="field" disabled={locked} value={confirmLabel} onChange={(e) => setConfirmLabel(e.target.value)} onBlur={push} />
-            </label>
-            <label className="field-lab">
-              清单自动关闭（秒）
-              <input
-                className="field num"
-                disabled={locked}
-                type="number"
-                min={0}
-                value={diagnosisDwellSec}
-                onChange={(e) => setDiagnosisDwellSec(e.target.value)}
-                onBlur={push}
-                placeholder="如 5"
-              />
-            </label>
-            <label className="field-lab sim-op-span">
-              诊断清单（每行「文案|编号」）
-              <textarea className="field" disabled={locked} rows={4} value={diagnosisText} onChange={(e) => setDiagnosisText(e.target.value)} onBlur={push} />
-            </label>
-          </div>
-        </section>
-      ) : null}
     </div>
   );
-}
+});

@@ -20,17 +20,20 @@ import {
   type PxzStep,
 } from "@/data/pxzAnnual";
 import {
-  buildPhaseReviewQuiz,
   coursePhases,
   learnerChapterFlatUnits,
   learnerCourseProgressBreakdown,
-  pendingPhaseQuizAfterStep,
   phaseQuizOf,
   phaseOfStep,
   practiceStepBlocked,
   pxzPhaseQuizTreeItem,
 } from "@/lib/phase-quiz";
-import { floatOpByQuizId, floatQuizIdsInLesson, resolveGateQuiz } from "@/lib/gate-quiz";
+import {
+  floatOpByQuizId,
+  floatQuizIdsInLesson,
+  floatQuizVetoLabel,
+  resolveGateQuiz,
+} from "@/lib/gate-quiz";
 import {
   groupStepsForCourse,
   overlayStepFromPack,
@@ -43,6 +46,7 @@ import {
   currentOpIdResolved,
   resolveOpId,
   resolveQuizId,
+  SINGLE_OP_FLAG,
   stepCompleteFromPack,
 } from "@/lib/sim-op-engine";
 import {
@@ -108,8 +112,20 @@ import {
 } from "@/lib/domain";
 import { applyPaperScoreForPlan } from "@/lib/training-plan";
 import { nowStamp } from "@/lib/clone";
+import { getTrainingData } from "@/data/runtime";
+import {
+  markSopSimComplete,
+  sopDemo,
+  sopPractice,
+  setSopDemo,
+  setSopPractice,
+} from "@/lib/sop-sim-session";
 
 type QuizState = { quiz: PxzQuiz; fromPick?: string } | null;
+
+function sessEqual(a: unknown, b: unknown) {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
 
 function nextCollect(step: PxzStep, collected: string[]) {
   return (step.collect || []).find((id) => !collected.includes(id)) || null;
@@ -190,11 +206,11 @@ function parseMode(raw?: string): PxzMode {
   return "practice";
 }
 
-/** 练习/考核顶栏「开发阶段工具·跳步」；本地 dev 默认开，Pages 演示构建设 `VITE_ENABLE_STEP_JUMP=true` */
+/** 练习/考核/演示顶栏「开发阶段工具·跳步」；本地 dev 默认开，Pages 演示构建设 `VITE_ENABLE_STEP_JUMP=true` */
 const DEV_STEP_JUMP =
   import.meta.env.DEV || String(import.meta.env.VITE_ENABLE_STEP_JUMP || "").toLowerCase() === "true";
 
-export function PxzAnnualPage() {
+export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }) {
   const search = useSearch({ strict: false }) as { mode?: string; sid?: string; step?: string; reviewQid?: string };
   const navigate = useNavigate();
   const { data, commit } = useTrainingData();
@@ -204,9 +220,13 @@ export function PxzAnnualPage() {
   const learner = mode === "practice" || mode === "exam";
   const searchStep = search.step && /^S\d+$/i.test(search.step) ? search.step.toUpperCase() : "";
   const examSid = search.sid || "ex-pxz-open";
+  const persistSession = true;
+  const courseHref = `/course/${courseId}`;
+  const simHref = `/sim/${courseId}`;
+  const isConcave = courseId === "pxz-concave";
 
-  const savedPractice = data?.session.pxzPractice;
-  const savedDemo = data?.session.pxzDemo;
+  const savedPractice = data ? sopPractice(data.session, courseId) : undefined;
+  const savedDemo = data ? sopDemo(data.session, courseId) : undefined;
   const [slim, setSlim] = useState(false);
   const [stepId, setStepId] = useState(() => {
     if (searchStep && (teach || mode === "practice")) return searchStep;
@@ -271,6 +291,8 @@ export function PxzAnnualPage() {
     if (mode === "practice") return savedPractice?.finished || false;
     return false;
   });
+  /** 浮层否决题答错终止（练习/考核） */
+  const [vetoEnded, setVetoEnded] = useState<string | null>(null);
   const [locateKey, setLocateKey] = useState(mode === "demo" ? 1 : 0);
   const [playing, setPlaying] = useState(false);
   const [errorCount, setErrorCount] = useState(() => {
@@ -284,6 +306,7 @@ export function PxzAnnualPage() {
   const [belowPassModalOpen, setBelowPassModalOpen] = useState(false);
   const [demoCompleteModalOpen, setDemoCompleteModalOpen] = useState(false);
   const [runResultModalOpen, setRunResultModalOpen] = useState(false);
+  const [examExitOpen, setExamExitOpen] = useState(false);
   const [errorLogModalOpen, setErrorLogModalOpen] = useState(false);
 
   const playRef = useRef(false);
@@ -305,7 +328,7 @@ export function PxzAnnualPage() {
   const pickRef = useRef<(id: string, toolNow?: string) => void>(() => undefined);
   const answerRef = useRef<(idx: number) => void>(() => undefined);
 
-  const teachCourse = data?.teachCourses.find((c) => c.id === "pxz-annual");
+  const teachCourse = data?.teachCourses.find((c) => c.id === courseId);
   const packScoring = teachCourse?.pack?.scoring;
   const courseScoring = useMemo(() => normalizeCourseScoring(teachCourse?.pack), [teachCourse?.pack, packScoring]);
   const practicePassLine = useMemo(() => effectivePracticePassLine(courseScoring), [courseScoring]);
@@ -350,16 +373,16 @@ export function PxzAnnualPage() {
     [data, teachCourse],
   );
   const treeChapterFlat = useMemo(
-    () => (data ? learnerChapterFlatUnits(data, "pxz-annual") : null),
-    [data, data?.session.pxzDemo, data?.session.quizById, data?.session.quizRecById],
+    () => (data ? learnerChapterFlatUnits(data, courseId) : null),
+    [data, courseId, data?.session.pxzDemo, data?.session.simSop, data?.session.quizById, data?.session.quizRecById],
   );
-  const courseTitle = teachCourse?.title || PXZ_COURSE_TITLE;
-  const courseCode = teachCourse?.pack?.code || "SOP-PXZ-ANNUAL";
-  const baseStep = PXZ_STEPS.find((s) => s.id === stepId) || PXZ_STEPS[0];
-  const step = useMemo(
-    () => overlayStepFromPack(baseStep, teachCourse, stepId),
-    [baseStep, teachCourse, stepId],
-  );
+  const courseTitle = teachCourse?.title || (isConcave ? "定锥衬板更换" : PXZ_COURSE_TITLE);
+  const courseCode = teachCourse?.pack?.code || (isConcave ? "SOP-PXZ-CONCAVE" : "SOP-PXZ-ANNUAL");
+  const step = useMemo(() => {
+    const fromPlayable = playableList.find((s) => s.id === stepId);
+    const base = fromPlayable || playableList[0] || PXZ_STEPS[0];
+    return overlayStepFromPack(base, teachCourse, fromPlayable?.id || stepId);
+  }, [playableList, teachCourse, stepId]);
   const simState = useMemo(
     () => ({ collected, flags, quizOk, tool }),
     [collected, flags, quizOk, tool],
@@ -369,14 +392,14 @@ export function PxzAnnualPage() {
     if (!id) return undefined;
     return packLesson?.operations?.find((o, i) => resolveOpId(step.id, o, i) === id);
   }, [packLesson, step, simState]);
-  const listStyle = sceneCheckListStyle(currentPackOp, packLesson, mode);
+  const listStyle = sceneCheckListStyle(currentPackOp, mode);
   const sceneCheckListActive =
     listStyle !== "off" &&
     !!currentPackOp &&
     isSceneMultiHow(currentPackOp.how) &&
     sceneSelectUnlocked(currentPackOp, quizOk);
   const checkListRows = sceneCheckListRows(currentPackOp, listStyle, collected);
-  const listTitle = sceneCheckListTitle(packLesson?.checkList);
+  const listTitle = sceneCheckListTitle(currentPackOp?.checkList);
   const sceneLayers = useMemo(() => lessonSceneLayers(packLesson, quizOk, step.id), [packLesson, quizOk, step.id]);
   const diagnosisConfirm = useMemo(
     () => diagnosisConfirmFromPack(packLesson, step, flags),
@@ -389,12 +412,15 @@ export function PxzAnnualPage() {
   const showDockRisk = (mode === "practice" || mode === "demo") && !!dockRiskText;
   const examSess = data && mode === "exam" ? sessionById(data, examSid) : undefined;
   const examLine = examSess ? examPassLine(examSess) : 60;
+  const examAllStepsDone = playableList.every((s) => doneIds.includes(s.id));
   const runPassed =
-    mode === "practice"
-      ? practicePassLine == null || score >= practicePassLine
-      : mode === "exam"
-        ? score >= examLine
-        : false;
+    vetoEnded != null
+      ? false
+      : mode === "practice"
+        ? practicePassLine == null || score >= practicePassLine
+        : mode === "exam"
+          ? examAllStepsDone && score >= examLine
+          : false;
   const runPassLine = mode === "exam" ? examLine : practicePassLine;
   const runErrorCount = errorLog.length;
   const view = useMemo(() => viewForStep(packLesson, step, simState), [packLesson, step, simState]);
@@ -430,9 +456,13 @@ export function PxzAnnualPage() {
         airOff: collected.includes("MD015"),
       },
       barrierHoist: barrierHoistFromPack(packLesson, step, simState),
-      showNameplates: teach,
+      showNameplates: false,
+      showConcaveLayer: isConcave,
+      cavityOpen: isConcave && (!!quizOk.Q00 || collected.includes("MDPXZ02044") || collected.includes("MDPXZ02044")),
+      sceneTargets: (currentPackOp?.targets || []).map((t) => t.modelId).filter(Boolean) as string[],
+      stepId,
     }),
-    [view, locateKey, highlight, flash, collected, flags, tool, step, packLesson, simState, sceneLayers, teach],
+    [view, locateKey, highlight, flash, collected, flags, tool, step, packLesson, simState, sceneLayers, teach, isConcave, quizOk, currentPackOp, stepId],
   );
   const checks = useMemo(
     () => buildDockChecks(packLesson, step, simState, mode),
@@ -443,7 +473,7 @@ export function PxzAnnualPage() {
   useEffect(() => {
     if (mode !== "exam" || !data || !user) return;
     const examSess = sessionById(data, examSid);
-    if (examSess && sessionStatus(examSess) !== "考试中") {
+    if (examSess && sessionStatus(examSess) === "已结束") {
       void navigate({ to: "/learn", search: { tab: "exam" } });
       return;
     }
@@ -460,13 +490,13 @@ export function PxzAnnualPage() {
   }, [data, user, mode, examSid, navigate]);
 
   useEffect(() => {
-    if (mode !== "practice" || !data) return;
+    if (mode !== "practice" || !persistSession) return;
     if (skipSave.current) {
       skipSave.current = false;
       return;
     }
     const passed = practicePassLine == null || score >= practicePassLine;
-    const courseComplete = finished && passed;
+    const courseComplete = finished && passed && vetoEnded == null;
     const snap: PxzPracticeSess = {
       stepId,
       doneIds,
@@ -480,12 +510,12 @@ export function PxzAnnualPage() {
       tool,
       belowPassWarned,
     };
+    const live = getTrainingData();
+    const prev = live ? sopPractice(live.session, courseId) : undefined;
+    if (sessEqual(prev, snap) && !(courseComplete && live && !live.session.courseDone[courseId])) return;
     commit((d) => {
-      d.session.pxzPractice = snap;
-      if (courseComplete) {
-        d.session.courseDone["pxz-annual"] = true;
-        d.session.sim.done.pxz = true;
-      }
+      setSopPractice(d.session, courseId, snap);
+      if (courseComplete) markSopSimComplete(d.session, courseId);
     });
   }, [
     mode,
@@ -500,15 +530,16 @@ export function PxzAnnualPage() {
     finished,
     tool,
     belowPassWarned,
+    vetoEnded,
     practicePassLine,
     playableList.length,
     commit,
-    data,
-    user,
+    persistSession,
+    courseId,
   ]);
 
   useEffect(() => {
-    if (mode !== "demo" || !data) return;
+    if (mode !== "demo" || !persistSession) return;
     if (skipSave.current) {
       skipSave.current = false;
       return;
@@ -522,19 +553,22 @@ export function PxzAnnualPage() {
       finished,
       tool,
     };
+    const live = getTrainingData();
+    const prev = live ? sopDemo(live.session, courseId) : undefined;
+    if (sessEqual(prev, snap)) return;
     commit((d) => {
-      d.session.pxzDemo = snap;
+      setSopDemo(d.session, courseId, snap);
       if (user) {
-        const br = learnerCourseProgressBreakdown(d, "pxz-annual");
+        const br = learnerCourseProgressBreakdown(d, courseId);
         const pct = finished ? 100 : br?.pct ?? 0;
-        syncPersonObjectProgress(d, user.name, "课程", "pxz-annual", {
+        syncPersonObjectProgress(d, user.name, "课程", courseId, {
           status: finished ? "已完成" : "进行中",
           progress: pct,
           doneAt: finished ? nowStamp() : "",
         });
       }
     });
-  }, [mode, stepId, doneIds, collected, flags, quizOk, finished, tool, commit, data, user]);
+  }, [mode, stepId, doneIds, collected, flags, quizOk, finished, tool, commit, user, persistSession, courseId]);
 
   useEffect(() => {
     if (!errorBump) return;
@@ -653,7 +687,29 @@ export function PxzAnnualPage() {
     setBelowPassWarned(false);
     setBelowPassModalOpen(false);
     setRunResultModalOpen(false);
-    commit((d) => resetCourseProgress(d, "pxz-annual"));
+    setVetoEnded(null);
+    if (persistSession) commit((d) => resetCourseProgress(d, courseId));
+  }
+
+  function endRunOnFloatVeto(floatOp: ReturnType<typeof floatOpByQuizId>) {
+    const vetoTag = "一票否决";
+    appendErrorRecord({
+      stepId: step.id,
+      stepTitle: `${pxzNo(step)} ${step.title}`,
+      opId: floatOp?.id,
+      opDoneLabel: floatOp?.quizId ? `浮层题 ${floatOp.quizId}` : undefined,
+      opHow: "浮层单选",
+      scoringOpKind: "—",
+      faultKind: mode === "exam" ? "考核否决" : "练习否决",
+      points: 0,
+      summary: vetoTag,
+    });
+    setQuiz(null);
+    setQuizErr("");
+    setVetoEnded(vetoTag);
+    setFinished(true);
+    if (mode === "exam") commitExamSubmission(live.current.doneIds, true);
+    setRunResultModalOpen(true);
   }
 
   function applyScoreDelta(n: number) {
@@ -703,32 +759,36 @@ export function PxzAnnualPage() {
     appendErrorRecord(buildSimErrorRecord(step, hit, { op, opHow: how }));
   }
 
-  function commitExamSubmission() {
+  function commitExamSubmission(stepDoneIds: string[] = live.current.doneIds, veto = false) {
     if (!data || mode !== "exam") return;
     const sc = live.current.score;
     const ded = live.current.deduct;
     const el = live.current.errorLog.slice();
+    const completeAll = playableList.every((s) => stepDoneIds.includes(s.id));
     commit((d) => {
-      const snap = d.session.pxzPractice || emptyPxzPractice();
-      snap.finished = true;
-      snap.score = sc;
-      snap.deduct = ded;
-      snap.errorLog = el.slice();
-      d.session.pxzPractice = snap;
+      if (persistSession) {
+        const snap = sopPractice(d.session, courseId) || emptyPxzPractice();
+        snap.finished = true;
+        snap.score = sc;
+        snap.deduct = ded;
+        snap.errorLog = el.slice();
+        setSopPractice(d.session, courseId, snap);
+      }
       syncLearnerScores(d);
       pushArchive(d, "旋回破碎机实训考试 " + sc + " 分");
       const ex = sessionById(d, examSid);
       if (user && ex) {
         const row = ex.rows.find((r) => r.name === user.name);
+        const pass = !veto && completeAll && sc >= examPassLine(ex);
         if (row) {
           row.score = sc;
-          row.status = "已交卷";
+          row.passed = pass;
+          row.status = pass ? "已交卷" : "不及格";
           row.attemptsUsed = (row.attemptsUsed || 0) + 1;
           row.submittedAt = nowStamp();
           row.deduct = ded.slice();
           row.errorLog = el.slice();
         }
-        const pass = sc >= examPassLine(ex);
         if (ex.paperId && ex.tplId) {
           applyPaperScoreForPlan(d, user.name, ex.tplId, ex.paperId, sc, {
             doneAt: nowStamp(),
@@ -738,6 +798,21 @@ export function PxzAnnualPage() {
         if (!pass) applyExamFail(d, ex, user.name);
       }
     });
+  }
+
+  function requestExamExit() {
+    if (finished || runResultModalOpen) {
+      void navigate({ to: "/learn", search: { tab: "exam" } });
+      return;
+    }
+    setExamExitOpen(true);
+  }
+
+  function confirmExamExitSubmit() {
+    setExamExitOpen(false);
+    setFinished(true);
+    commitExamSubmission(doneIds);
+    setRunResultModalOpen(true);
   }
 
   function flashObj(id: string, msg: string) {
@@ -780,7 +855,7 @@ export function PxzAnnualPage() {
     const tIdx = phases.findIndex((p) => p.id === targetPhase?.id);
     if (data && teachCourse) {
       commit((d) => {
-        const row = d.teachCourses.find((c) => c.id === "pxz-annual");
+        const row = d.teachCourses.find((c) => c.id === courseId);
         if (!row) return;
         phases.slice(0, Math.max(0, tIdx)).forEach((p) => {
           const qz = phaseQuizOf(row, p.id);
@@ -788,6 +863,11 @@ export function PxzAnnualPage() {
         });
       });
     }
+    if (mode === "demo") {
+      stopPlay();
+      setDemoCompleteModalOpen(false);
+    }
+    locate();
   }
 
   function goNextStep() {
@@ -815,28 +895,31 @@ export function PxzAnnualPage() {
               finished: true,
               tool,
             };
-            d.session.pxzDemo = snap;
-            pushArchive(d, "完成旋回破碎机年度检修演示学习");
+            if (persistSession) setSopDemo(d.session, courseId, snap);
+            pushArchive(d, `完成${courseTitle}演示学习`);
           });
         }
         setDemoCompleteModalOpen(true);
         return;
       }
       if (data && mode === "exam") {
-        commitExamSubmission();
+        const nextDone = doneIds.includes(step.id) ? doneIds : doneIds.concat(step.id);
+        commitExamSubmission(nextDone);
         setRunResultModalOpen(true);
       } else if (mode === "practice") {
         const passed = practicePassLine == null || score >= practicePassLine;
         if (data) {
           commit((d) => {
             if (passed) {
-              d.session.courseDone["pxz-annual"] = true;
-              d.session.sim.done.pxz = true;
-              if (d.session.pxzPractice) d.session.pxzPractice.finished = true;
-              pushArchive(d, "完成旋回破碎机年度检修前置段，得分 " + score);
-              if (user) maybeFinishRetrain(d, user.name, "pxz-annual");
+              markSopSimComplete(d.session, courseId);
+              const practiceSnap = sopPractice(d.session, courseId);
+              if (persistSession && practiceSnap) {
+                practiceSnap.finished = true;
+                setSopPractice(d.session, courseId, practiceSnap);
+              }
+              pushArchive(d, `完成${courseTitle}练习，得分 ` + score);
+              if (user && persistSession) maybeFinishRetrain(d, user.name, courseId);
             } else {
-              if (d.session.pxzPractice) d.session.pxzPractice.finished = true;
               pushArchive(d, `完成练习流程，得分 ${score}（未达练习及格线 ${practicePassLine}）`);
             }
           });
@@ -955,7 +1038,7 @@ export function PxzAnnualPage() {
       if (step.sequence.some((b) => b.pick === pickId && flags[b.flag])) return;
       if (!allowCollect) {
         penalize("objectWrong");
-        flashObj(pickId, teach ? "请点当前高亮对象。" : "");
+        flashObj(pickId, teach ? "请点当前可点对象。" : "");
         return;
       }
     }
@@ -1025,7 +1108,7 @@ export function PxzAnnualPage() {
         return;
       }
       penalize("objectWrong");
-      flashObj(pickId, teach ? "请点高亮工装。" : "");
+      flashObj(pickId, teach ? "请点场景中的工装。" : "");
       return;
     }
 
@@ -1050,6 +1133,11 @@ export function PxzAnnualPage() {
     const q = quiz.quiz;
     if (idx === q.a) {
       setQuizOk((m) => ({ ...m, [q.id]: true }));
+      const floatOpPass = floatOpByQuizId(packLesson, step, q.id);
+      const reveal = floatOpPass?.onPass?.revealModelIds;
+      if (reveal?.length) {
+        setCollected((c) => [...new Set([...c, ...reveal])]);
+      }
       setQuiz(null);
       setQuizErr("");
       setQuizWrongPicks([]);
@@ -1067,23 +1155,8 @@ export function PxzAnnualPage() {
       appendErrorRecord(buildSimErrorRecord(step, wrong, { op: floatOp || undefined, quizId: q.id }));
       setQuizWrongPicks((prev) => prev.concat(idx));
     }
-    if (mode === "exam" && floatOp?.examVeto) {
-      const vetoTag = floatOp.vetoCode ? `否决 ${floatOp.vetoCode}` : "考核否决";
-      appendErrorRecord({
-        stepId: step.id,
-        stepTitle: `${pxzNo(step)} ${step.title}`,
-        opId: floatOp?.id,
-        opDoneLabel: floatOp?.quizId ? `浮层题 ${floatOp.quizId}` : undefined,
-        opHow: "浮层单选",
-        scoringOpKind: "—",
-        faultKind: "考核否决",
-        points: 0,
-        summary: vetoTag,
-      });
-      setQuiz(null);
-      setQuizErr("");
-      setFinished(true);
-      commitExamSubmission();
+    if ((mode === "exam" || mode === "practice") && floatOp?.examVeto) {
+      endRunOnFloatVeto(floatOp);
       return;
     }
     if (teach) {
@@ -1166,36 +1239,40 @@ export function PxzAnnualPage() {
   }
 
   function resetDemoStepForReplay(st: PxzStep) {
-    if (st.collect?.length) {
-      setCollected((c) => c.filter((id) => !st.collect!.includes(id)));
-    }
-    if (st.sequence?.length) {
-      setFlags((f) => {
-        const next = { ...f };
-        st.sequence!.forEach((b) => {
-          delete next[b.flag];
-        });
-        return next;
+    const les = packLessonByStep(teachCourse?.pack, st.id);
+    const dropIds = new Set<string>(st.collect || []);
+    const dropFlags = new Set<string>();
+    (les?.operations || []).forEach((op) => {
+      (op.targets || []).forEach((t) => {
+        if (t.modelId) dropIds.add(t.modelId);
       });
-    }
+      (op.onPass?.revealModelIds || []).forEach((id) => dropIds.add(id));
+      if (op.bindFlag) dropFlags.add(op.bindFlag);
+    });
+    Object.entries(SINGLE_OP_FLAG).forEach(([opId, flag]) => {
+      if (opId.startsWith(`${st.id}.`)) dropFlags.add(flag);
+    });
+    st.sequence?.forEach((b) => dropFlags.add(b.flag));
     if (st.quizAfter === "action") {
-      setFlags((f) => {
-        const next = { ...f };
-        delete next.stopped;
-        delete next.stopOk;
-        return next;
-      });
+      dropFlags.add("stopped");
+      dropFlags.add("stopOk");
     }
     if (st.id === "S10") {
-      setFlags((f) => {
-        const next = { ...f };
-        delete next.listGen;
-        delete next.listConfirm;
-        return next;
-      });
+      dropFlags.add("listGen");
+      dropFlags.add("listConfirm");
       setConfirmOpen(false);
     }
-    const qids = demoStepQuizIds(st, packLessonByStep(teachCourse?.pack, st.id));
+    if (dropIds.size) {
+      setCollected((c) => c.filter((id) => !dropIds.has(id)));
+    }
+    if (dropFlags.size) {
+      setFlags((f) => {
+        const next = { ...f };
+        dropFlags.forEach((k) => delete next[k]);
+        return next;
+      });
+    }
+    const qids = demoStepQuizIds(st, les);
     if (qids.length) {
       setQuizOk((m) => {
         const next = { ...m };
@@ -1219,10 +1296,12 @@ export function PxzAnnualPage() {
     locate();
     await sleep(700);
     let guard = 0;
+    let pausedOnQuiz = false;
     while (playRef.current && guard++ < 40) {
-      const st = PXZ_STEPS.find((s) => s.id === live.current.stepId) || step;
+      const st = playableList.find((s) => s.id === live.current.stepId) || step;
       const q = live.current.quiz;
       if (q) {
+        pausedOnQuiz = true;
         playRef.current = false;
         setPlaying(false);
         break;
@@ -1233,8 +1312,13 @@ export function PxzAnnualPage() {
       demoAdvanceOnce();
       await sleep(900);
     }
+    const playFinished = playRef.current && !pausedOnQuiz;
     playRef.current = false;
     setPlaying(false);
+    if (pausedOnQuiz || !playFinished) return;
+    const st = playableList.find((s) => s.id === live.current.stepId) || step;
+    resetDemoStepForReplay(st);
+    locate();
   }
 
   function stopPlay() {
@@ -1270,16 +1354,6 @@ export function PxzAnnualPage() {
 
   function onNext() {
     if (!complete || quiz || finished || confirmOpen || phaseQuiz) return;
-    const pending = pendingPhaseQuizAfterStep(data || null, teachCourse, step.id, mode);
-    if (pending) {
-      markDone(step);
-      const review = buildPhaseReviewQuiz(teachCourse, pending);
-      setPhaseQuiz(review);
-      setPhaseAns({});
-      setPhaseMsg("");
-      setPhaseReview(null);
-      return;
-    }
     goNextStep();
   }
 
@@ -1336,6 +1410,8 @@ export function PxzAnnualPage() {
           ? "本步已完成，可点下一步。"
           : opGuide)
     : "";
+  const demoFloatVetoLabel =
+    quiz && teach ? floatQuizVetoLabel(packLesson, step, quiz.quiz.id, quiz.quiz) : null;
   const playableCount = playableList.length;
   const doneCount = doneIds.filter((id) => playableList.some((s) => s.id === id)).length;
   const meta = `${courseCode} · PXZ50-65 · ${pxzModeLabel(mode)}`;
@@ -1344,15 +1420,21 @@ export function PxzAnnualPage() {
     <AppChrome opts={{ hideHead: true, noSide: true }}>
       <div className="sim-page">
         <div className="sim-bar">
-          <Link className="btn-back" to={mode === "exam" ? "/learn?tab=exam" : "/course/pxz-annual"}>
-            返回
-          </Link>
+          {mode === "exam" ? (
+            <button type="button" className="btn-back" onClick={requestExamExit} aria-label="返回">
+              返回
+            </button>
+          ) : (
+            <Link className="btn-back" to={courseHref}>
+              返回
+            </Link>
+          )}
           {mode === "practice" ? (
             <button type="button" className="btn btn-ghost sim-bar-restart" onClick={restartPractice}>
               重新开始
             </button>
           ) : null}
-          {DEV_STEP_JUMP && (mode === "practice" || mode === "exam") ? (
+          {DEV_STEP_JUMP && (mode === "practice" || mode === "exam" || mode === "demo") ? (
             <div
               className="sim-dev-jump"
               role="group"
@@ -1365,7 +1447,7 @@ export function PxzAnnualPage() {
               <label className="sim-dev-jump-field">
                 <span className="aside-label">跳步</span>
                 <select value={stepId} onChange={(e) => devJumpTo(e.target.value)} aria-label="跳步：选择目标步骤">
-                  {PXZ_STEPS.filter((s) => Number(s.id.slice(1)) <= 10).map((s) => (
+                  {playableList.map((s) => (
                     <option key={s.id} value={s.id} disabled={!s.playable}>
                       {pxzNo(s)} {s.title}
                     </option>
@@ -1505,7 +1587,7 @@ export function PxzAnnualPage() {
             </p>
           </aside>
           <section className="sim-stage canvas-bg">
-            <CrusherCanvas onPick={handlePick} visual={visual} hoverLabel={teach ? pxzPickLabel : undefined} />
+            <CrusherCanvas onPick={handlePick} visual={visual} hoverLabel={pxzPickLabel} />
             {confirmOpen && diagnosisConfirm ? (
               <div className="sim-quiz" role="dialog" aria-label="诊断记录">
                 <p className="aside-label">诊断记录</p>
@@ -1544,7 +1626,7 @@ export function PxzAnnualPage() {
                     <footer className="sim-phase-quiz-foot">
                       {phaseReview.passed ? (
                         search.reviewQid ? (
-                          <Link className="btn btn-primary" to="/course/pxz-annual">
+                          <Link className="btn btn-primary" to={courseHref}>
                             返回章节
                           </Link>
                         ) : (
@@ -1553,17 +1635,31 @@ export function PxzAnnualPage() {
                           </button>
                         )
                       ) : (
-                        <button
-                          type="button"
-                          className="btn btn-primary"
-                          onClick={() => {
-                            setPhaseReview(null);
-                            setPhaseAns({});
-                            setPhaseMsg("");
-                          }}
-                        >
-                          重新作答
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={() => {
+                              setPhaseReview(null);
+                              setPhaseAns({});
+                              setPhaseMsg("");
+                            }}
+                          >
+                            重新作答
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-ghost"
+                            onClick={() => {
+                              setPhaseQuiz(null);
+                              setPhaseReview(null);
+                              setPhaseAns({});
+                              setPhaseMsg("");
+                            }}
+                          >
+                            关闭
+                          </button>
+                        </>
                       )}
                     </footer>
                   </>
@@ -1605,6 +1701,18 @@ export function PxzAnnualPage() {
                       <button type="button" className="btn btn-primary" onClick={submitPhaseQuiz}>
                         提交
                       </button>
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        onClick={() => {
+                          setPhaseQuiz(null);
+                          setPhaseReview(null);
+                          setPhaseAns({});
+                          setPhaseMsg("");
+                        }}
+                      >
+                        关闭
+                      </button>
                       {phaseMsg ? <p className="sim-quiz-err">{phaseMsg}</p> : null}
                     </footer>
                   </>
@@ -1613,8 +1721,20 @@ export function PxzAnnualPage() {
               </>
             ) : null}
             {quiz ? (
-              <div className="sim-quiz" role="dialog" aria-label={quiz.quiz.id}>
-                <p className="aside-label">{quiz.quiz.id}{teach ? " · 演示已标出答案" : ""}</p>
+              <div
+                className={`sim-quiz${demoFloatVetoLabel ? " has-veto" : ""}`}
+                role="dialog"
+                aria-label={quiz.quiz.id}
+              >
+                <div className="sim-quiz-head">
+                  <p className="aside-label">
+                    {quiz.quiz.id}
+                    {teach ? " · 演示已标出答案" : ""}
+                  </p>
+                  {demoFloatVetoLabel ? (
+                    <span className="sim-quiz-veto-tag">{demoFloatVetoLabel}</span>
+                  ) : null}
+                </div>
                 <h3>{quiz.quiz.q}</h3>
                 <div className="sim-quiz-opts">
                   {quiz.quiz.options.map((opt, i) => (
@@ -1794,7 +1914,7 @@ export function PxzAnnualPage() {
           cancel={false}
           okLabel="进入练习"
           onConfirm={() => {
-            void navigate({ to: "/sim/pxz-annual", search: {} });
+            void navigate({ to: simHref, search: {} });
           }}
           footerExtra={
             <button type="button" className="btn btn-ghost" onClick={() => setDemoCompleteModalOpen(false)}>
@@ -1803,30 +1923,45 @@ export function PxzAnnualPage() {
           }
         >
           <p className="modal-sim-milestone-lead">
-            你已完成 S01–S10 演示步骤，已熟悉整段年度检修流程。
+            你已完成 {playableList[0]?.id || "S01"}–{playableList[playableList.length - 1]?.id || "S10"} 演示步骤，已熟悉本课流程。
           </p>
-          <p className="muted modal-sim-milestone-sub">练习模式将按操作计分并记录进度，达标后可解锁对应考核。</p>
+          <p className="muted modal-sim-milestone-sub">练习模式将按操作计分并记录进度，退出后可继续。</p>
+        </Modal>
+      ) : null}
+      {examExitOpen && mode === "exam" ? (
+        <Modal
+          title="离开将自动交卷"
+          extraClass="modal-sim-milestone is-fail"
+          onClose={() => setExamExitOpen(false)}
+          okLabel="确认交卷并离开"
+          onConfirm={confirmExamExitSubmit}
+        >
+          <p>考核中途不可退出。确认离开后将自动交卷。</p>
+          <p className="muted" style={{ marginTop: 8 }}>
+            未完成全部步骤将记为不及格，不以当前过程分判定合格。
+          </p>
         </Modal>
       ) : null}
       {runResultModalOpen && (mode === "practice" || mode === "exam") ? (
         <Modal
           title={
-            mode === "exam"
-              ? runPassed
-                ? "考核通过"
-                : "考核未通过"
-              : runPassed
-                ? "练习达标"
-                : "练习未达标"
+            vetoEnded
+              ? mode === "exam"
+                ? "考核未通过"
+                : "练习未通过"
+              : mode === "exam"
+                ? runPassed
+                  ? "考核通过"
+                  : "考核未通过"
+                : runPassed
+                  ? "练习达标"
+                  : "练习未达标"
           }
           extraClass={`modal-sim-milestone${runPassed ? "" : " is-fail"}`}
-          onClose={() => {
-            if (mode === "practice" && !runPassed) return;
-            setRunResultModalOpen(false);
-          }}
+          onClose={() => setRunResultModalOpen(false)}
           cancel={false}
           okLabel={
-            mode === "exam" ? "返回考试中心" : runPassed ? "返回课程" : "重新开始"
+            mode === "exam" ? "返回考试中心" : runPassed ? "返回课程" : "继续练习"
           }
           onConfirm={() => {
             if (mode === "exam") {
@@ -1834,10 +1969,11 @@ export function PxzAnnualPage() {
               return;
             }
             if (runPassed) {
-              void navigate({ to: "/course/pxz-annual" });
+              void navigate({ to: courseHref });
               return;
             }
-            restartPractice();
+            setRunResultModalOpen(false);
+            setFinished(false);
           }}
           footerExtra={
             mode === "practice" && runPassed ? (
@@ -1845,16 +1981,21 @@ export function PxzAnnualPage() {
                 稍后
               </button>
             ) : mode === "practice" && !runPassed ? (
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() => {
-                  setRunResultModalOpen(false);
-                  void navigate({ to: "/course/pxz-annual" });
-                }}
-              >
-                返回课程
-              </button>
+              <>
+                <button type="button" className="btn btn-ghost" onClick={() => restartPractice()}>
+                  重新开始
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => {
+                    setRunResultModalOpen(false);
+                    void navigate({ to: courseHref });
+                  }}
+                >
+                  返回课程
+                </button>
+              </>
             ) : null
           }
         >
@@ -1863,13 +2004,19 @@ export function PxzAnnualPage() {
             {runPassLine != null ? <span className="muted"> / {runPassLine}</span> : null}
           </p>
           <p className="modal-sim-milestone-lead">
-            {mode === "exam"
-              ? runPassed
-                ? "成绩已回传考试中心。"
-                : "未达到及格线，成绩已记录。"
-              : runPassed
-                ? "过程分已记入学习档案。"
-                : "未达到练习及格线，本轮已结束，须重新开始。"}
+            {vetoEnded
+              ? mode === "exam"
+                ? `触发${vetoEnded}，成绩已记录并交卷。`
+                : `触发${vetoEnded}，本轮已终止，须重新开始。`
+              : mode === "exam"
+                ? !examAllStepsDone
+                  ? "未完成全部步骤，已按不及格交卷。过程分仅作记录。"
+                  : runPassed
+                    ? "成绩已回传考试中心。"
+                    : "未达到及格线，成绩已记录。"
+                : runPassed
+                  ? "过程分已记入学习档案。"
+                  : "未达到练习及格线。可继续练习或重新开始，课程不算完成。"}
           </p>
           <p className="muted modal-sim-milestone-sub">
             用时 <span className="num">{formatElapsed(elapsed)}</span>

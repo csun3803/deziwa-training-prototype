@@ -12,11 +12,11 @@ import {
   applyExamFail,
   examCourseHref,
   examEnterBlock,
+  examTaskDone,
   examFailHint,
   examPassLine,
   examQuestions,
   examRec,
-  examRowCanMakeup,
   learnerSessions,
   mirrorTheoryAnswersToRow,
   persistTheoryExamRow,
@@ -56,6 +56,12 @@ export function ExamPage() {
 
   useEffect(() => {
     if (!data || !user || !ex) return;
+    const st = sessionStatus(ex);
+    const done = examTaskDone(data, ex.id);
+    if (st === "已结束" && !done) {
+      void navigate({ to: "/learn", search: { tab: "exam" } });
+      return;
+    }
     const block = examEnterBlock(data, ex, user.name);
     if (block?.type === "prereq") {
       void navigate({ to: examCourseHref(data, block.courseId) });
@@ -92,7 +98,7 @@ export function ExamPage() {
   useEffect(() => {
     if (!ex) return;
     const rec = data ? examRec(data, ex.id) : null;
-    const submitted = rec && rec.score != null && !rec.makeupOpen;
+    const submitted = rec && rec.score != null;
     if (submitted) return;
     const minutes = (ex.snapshot && ex.snapshot.minutes) || ex.minutes || 20;
     setLeft(minutes * 60);
@@ -118,12 +124,7 @@ export function ExamPage() {
   const row0 = ex.rows.find((r) => r.name === user.name);
   if (rec.score == null && row0 && row0.score != null) rec.score = row0.score;
   const passLine0 = examPassLine(ex);
-  const canMakeup = examRowCanMakeup(ex, row0, rec.score, passLine0, data);
-  if (canMakeup && !rec.makeupOpen) {
-    rec.ans = {};
-    rec.makeupOpen = true;
-  }
-  const submitted = rec.score != null && !rec.makeupOpen;
+  const submitted = rec.score != null || (row0 != null && row0.score != null);
   const st = sessionStatus(ex);
   const questions = examQuestions(ex, data);
   const sections = theoryExamSections(questions);
@@ -149,7 +150,7 @@ export function ExamPage() {
   }
 
   if (st === "待开考" || (st === "已结束" && !submitted)) {
-    const wait = st === "待开考" ? "待开考" : "缺考";
+    const wait = st === "待开考" ? "待开考" : "逾期";
     return (
       <AppChrome opts={opts}>
         <div className="course-focus">
@@ -177,7 +178,6 @@ export function ExamPage() {
           meta={
             <>
               {questions.length} 题 · 及格 {passLine}
-              {rec.makeupOpen ? " · 补考" : ""}
             </>
           }
           timer={submitted ? null : <span className="num exam-timer theory-exam-timer">{mm}:{ss}</span>}

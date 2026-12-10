@@ -1,9 +1,10 @@
 import { PXZ_QUIZZES, type PxzQuiz, type PxzStep } from "@/data/pxzAnnual";
+import { isFloatChoiceOp } from "@/lib/op-how-map";
 import { currentOpIdResolved, isOpComplete, resolveOpId, resolveQuizId, type SimRuntimeState } from "@/lib/sim-op-engine";
 import type { CourseLesson, CourseSimOp } from "@/types/training";
 
 export function pxzQuizFromOp(op: CourseSimOp, quizId: string): PxzQuiz | null {
-  if (op.how !== "浮层单选" && op.kind !== "浮层选择题") return null;
+  if (!isFloatChoiceOp(op)) return null;
   const stem = op.stem?.trim();
   const options = op.options?.filter(Boolean);
   if (!stem || !options?.length || op.answer === undefined) return null;
@@ -24,21 +25,44 @@ export function floatOpByQuizId(lesson: CourseLesson | undefined, step: PxzStep,
   });
 }
 
-/** 闸门浮层题：优先课包操作题干，回落 PXZ_QUIZZES（迁移/否决字段） */
+function packFloatOpForQuiz(lesson: CourseLesson | undefined, step: PxzStep, quizId: string): CourseSimOp | undefined {
+  if (!lesson?.operations?.length) return undefined;
+  return lesson.operations.find((op) => {
+    const id = op.quizId || resolveQuizId(op, step);
+    return id === quizId && isFloatChoiceOp(op);
+  });
+}
+
+/** 闸门浮层题：优先课包操作题干；有课包操作链时不回落年度课同名 Q（如定锥 Q03 吊运） */
 export function resolveGateQuiz(quizId: string, step: PxzStep, lesson?: CourseLesson): PxzQuiz | null {
   if (!quizId) return null;
-  const op = floatOpByQuizId(lesson, step, quizId);
+  const op = packFloatOpForQuiz(lesson, step, quizId) || floatOpByQuizId(lesson, step, quizId);
   const fromOp = op ? pxzQuizFromOp(op, quizId) : null;
   const legacy = PXZ_QUIZZES[quizId as keyof typeof PXZ_QUIZZES];
   if (fromOp) {
+    const vetoFromOp = !!(op?.examVeto || legacy?.veto);
     return {
       ...fromOp,
-      veto: legacy?.veto,
-      q: fromOp.q || legacy?.q || fromOp.q,
+      veto: vetoFromOp || undefined,
+      q: fromOp.q,
       explain: fromOp.explain || legacy?.explain || "",
     };
   }
+  if (lesson?.operations?.length) return null;
   return legacy || null;
+}
+
+/** 演示浮层：一票否决题标识（课包 examVeto / 题库 veto） */
+export function floatQuizVetoLabel(
+  lesson: CourseLesson | undefined,
+  step: PxzStep,
+  quizId: string,
+  quiz?: PxzQuiz | null,
+): string | null {
+  const op = floatOpByQuizId(lesson, step, quizId);
+  if (op?.examVeto) return "否决项";
+  if (quiz?.veto) return "否决项";
+  return null;
 }
 
 /**
@@ -54,7 +78,7 @@ export function pendingGateFloatQuiz(
   if (!ops?.length) return null;
   for (let i = 0; i < ops.length; i++) {
     const op = ops[i];
-    if (op.how !== "浮层单选" && op.kind !== "浮层选择题") continue;
+    if (!isFloatChoiceOp(op)) continue;
     const qid = resolveQuizId(op, step);
     if (!qid || state.quizOk[qid]) continue;
     const priorDone = ops.slice(0, i).every((p, j) => isOpComplete(step.id, p, j, step, state));
@@ -70,7 +94,7 @@ export function pendingGateFloatQuiz(
 export function floatQuizIdsInLesson(lesson: CourseLesson | undefined, step: PxzStep): string[] {
   const ids: string[] = [];
   lesson?.operations?.forEach((op) => {
-    if (op.how !== "浮层单选" && op.kind !== "浮层选择题") return;
+    if (!isFloatChoiceOp(op)) return;
     const qid = op.quizId || resolveQuizId(op, step);
     if (qid) ids.push(qid);
   });

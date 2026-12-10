@@ -18,13 +18,17 @@ export function lessonSceneLayers(
 ): CrusherSceneLayers {
   const cue = sceneVisualCues(lesson, quizOk);
   const p = lesson?.sceneProps;
+  const concaveTools = (lesson?.operations || []).some((op) => {
+    const ids = [...(op.targets || []).map((t) => t.modelId), op.requireToolId].filter(Boolean) as string[];
+    return ids.some((id) => id.startsWith("TGPXZ02") || id.startsWith("GFPXZ02"));
+  });
   return {
-    showToolsPallet: cue.showToolsPallet,
+    showToolsPallet: cue.showToolsPallet || concaveTools,
     showStopConfirm: cue.showStopConfirm,
-    showIsoTools: p?.showIsoTools ?? stepId === "S03",
-    showPermit: p?.showPermit ?? stepId === "S07",
-    showHopperClear: p?.showHopperClear ?? stepId === "S08",
-    showDischarge: p?.showDischarge ?? stepId === "S09",
-    showDiagnose: p?.showDiagnose ?? stepId === "S10",
+    showIsoTools: p?.showIsoTools ?? (!lesson && stepId === "S03"),
+    showPermit: p?.showPermit ?? (!lesson && stepId === "S07"),
+    showHopperClear: p?.showHopperClear ?? (!lesson && stepId === "S08"),
+    showDischarge: p?.showDischarge ?? (!lesson && stepId === "S09"),
+    showDiagnose: p?.showDiagnose ?? (!lesson && stepId === "S10"),
   };
 }

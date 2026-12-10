@@ -252,24 +252,17 @@
       "action",
       "question"
     ],
-    "operationKindTableZh": "类型列：action→具体操作；question+scene_select→三维选择题；question+choice/judge→浮层选择题；question+confirm→浮层确认",
-    "actionCompletion": [
-      "single",
-      "all_any_order",
-      "all_in_order"
-    ],
+    "operationKindTableZh": "类型列：action→具体操作；question+scene_select→三维选择题；question+choice/judge→浮层选择题",
     "questionType": [
       "choice",
-      "confirm",
       "judge",
       "scene_select"
     ],
-    "confirm": "S10 等诊断清单：点选 listGen 后 Web 展示 diagnosisList 只读浮层，停留 diagnosisDwellSec 秒后自动关闭并进入下一操作（无单独浮层确认步；UE 可对齐）",
-    "scene_select": "统一「场景点选题」：questionType=scene_select + completion=all_any_order（乱序点齐）。正选仅 targets[]；干扰项 distractors[]（点错闪红、不计入、可扣分）；练习弱提示用 prompt；可选 unlockQuizId（先答对上一条浮层 quizId 再显示/可点 targets，对应 onPass.revealModelIds）；sceneReveal 映射 Web 三维层（toolsPallet/stopConfirm）。凡本步主场景点选题（乱序点齐）均应配置 checkList：演示 named 逐项、练习/考核 progress 仅进度；标题用 conventions.checkListTitleDefault，勿写已核对/已确认等步骤用语；条目取自该操作 targets，不另建名单。S01 工装核对与 S02 设备已停确认为同一题型与同一右栏呈现规则，差别仅在 distractors、unlock、sceneProps/sceneReveal。",
+    "diagnosisList": "场景点选 bindFlag=listGen 后：Web 只读浮层展示 diagnosisList，停留 diagnosisDwellSec 秒后自动关闭（无 question/confirm 操作类型）",
+    "scene_select": "统一「场景点选题」：questionType=scene_select（场景多选题，乱序点齐全部正选）。正选仅 targets[]；干扰项 distractors[]（点错闪红、不计入、可扣分）；练习弱提示用 prompt；可选 unlockQuizId（先答对上一条浮层 quizId 再显示/可点 targets，对应 onPass.revealModelIds）；sceneReveal 映射 Web 三维层（toolsPallet/stopConfirm）。凡本步主场景点选题（乱序点齐）均应配置 checkList：演示 named 逐项、练习/考核 progress 仅进度；标题用 conventions.checkListTitleDefault，勿写已核对/已确认等步骤用语；条目取自该操作 targets，不另建名单。S01 工装核对与 S02 设备已停确认为同一题型与同一右栏呈现规则，差别仅在 distractors、unlock、sceneProps/sceneReveal。",
     "scene_selectFields": {
       "targets": "正选 { modelId, label }；右栏进度 n/m 与演示 named 名单同源",
       "distractors": "可选；无则仅 objectError",
-      "completion": "all_any_order | all_in_order",
       "unlockQuizId": "可选；闸门浮层 quizId",
       "prompt": "练习模式右栏弱提示",
       "sceneReveal": "unlock 后显露的三维层 cue",
@@ -287,7 +280,7 @@
     },
     "checkList": "步骤 checkList：右栏点选清单如何展示（demo/practice = named 逐项名称 / progress 仅进度 / off）；标题全课固定 checkListTitleDefault，不随步骤改；条目取自本步场景点选操作 targets",
     "checkListTitleDefault": "点选清单",
-    "howPackMapping": "课包 operations[].how 与 JSON 一一对应：场景点选题↔kind=question+questionType=scene_select+completion=all_any_order；浮层单选↔question+choice；浮层确认↔question+confirm；场景点选↔action+pick+single；拿起工具↔action+hold_tool+single；持工具点选↔action+use_tool+single。禁止 action+pick+all_any_order（多点齐一律 scene_select）。",
+    "howPackMapping": "课包 operations[].how 与 JSON 一一对应：场景点选题↔kind=question+questionType=scene_select；浮层单选↔question+choice；场景点选↔action+pick；拿起工具↔action+hold_tool；持工具点选↔action+use_tool。诊断清单挂在场景点选 bindFlag/diagnosisList。",
     "guide": "演示模式显示在三维左下角；每条操作一条",
     "prompt": "场景提示（场景点选题）；练习模式可作弱提示",
     "stem": "选择题题干，与场景提示 prompt 分开",
@@ -335,7 +328,6 @@
               "kind": "question",
               "questionType": "scene_select",
               "prompt": "点选规定工装",
-              "completion": "all_any_order",
               "doneLabel": "工装核对",
               "targets": [
                 {
@@ -467,7 +459,6 @@
               "kind": "question",
               "questionType": "scene_select",
               "prompt": "在场景中选择需要停机的设备",
-              "completion": "all_any_order",
               "doneLabel": "设备已停确认",
               "unlockQuizId": "Q16",
               "sceneReveal": "stopConfirm",
@@ -509,7 +500,6 @@
               "order": 1,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "分闸",
               "prompt": "按顺序完成电气隔离",
               "cameraId": "JW003",
@@ -529,7 +519,6 @@
               "order": 2,
               "kind": "action",
               "actionType": "hold_tool",
-              "completion": "single",
               "doneLabel": "拿起验电笔",
               "targets": [
                 {
@@ -556,7 +545,6 @@
               "order": 3,
               "kind": "action",
               "actionType": "use_tool",
-              "completion": "single",
               "doneLabel": "验电",
               "requireToolId": "TG002",
               "targets": [
@@ -575,7 +563,6 @@
               "order": 4,
               "kind": "action",
               "actionType": "hold_tool",
-              "completion": "single",
               "doneLabel": "拿起挂锁牌",
               "targets": [
                 {
@@ -602,7 +589,6 @@
               "order": 5,
               "kind": "action",
               "actionType": "use_tool",
-              "completion": "single",
               "doneLabel": "主回路挂牌",
               "requireToolId": "TG001",
               "targets": [
@@ -621,7 +607,6 @@
               "order": 6,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "控制回路",
               "cameraId": "JW004",
               "targets": [
@@ -672,7 +657,6 @@
               "order": 1,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "停泵",
               "targets": [
                 {
@@ -690,7 +674,6 @@
               "order": 2,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "关截止阀",
               "targets": [
                 {
@@ -708,7 +691,6 @@
               "order": 3,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "泵站泄压",
               "targets": [
                 {
@@ -726,7 +708,6 @@
               "order": 4,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "点选蓄能器",
               "targets": [
                 {
@@ -745,7 +726,7 @@
               "questionType": "choice",
               "quizId": "Q02",
               "doneLabel": "Q02 蓄能器泄压",
-              "veto": "V02",
+              "veto": true,
               "options": [
                 "保持油压以支撑主轴",
                 "只关截止阀，暂不打开泄压阀",
@@ -764,7 +745,6 @@
               "order": 6,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "蓄能器回零",
               "targets": [
                 {
@@ -798,7 +778,6 @@
               "order": 1,
               "kind": "question",
               "questionType": "scene_select",
-              "completion": "all_any_order",
               "doneLabel": "三路隔离",
               "targets": [
                 {
@@ -835,7 +814,6 @@
               "order": 1,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "就地模式",
               "cameraId": "JW004",
               "targets": [
@@ -854,7 +832,6 @@
               "order": 2,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "试启动",
               "cameraId": "JW004",
               "targets": [
@@ -875,7 +852,7 @@
               "questionType": "choice",
               "quizId": "Q03",
               "doneLabel": "试启动验能",
-              "veto": "V01",
+              "veto": true,
               "options": [
                 "就地盘切远程后再次试启动",
                 "以控制室口头确认为准",
@@ -905,7 +882,6 @@
               "order": 4,
               "kind": "question",
               "questionType": "scene_select",
-              "completion": "all_any_order",
               "doneLabel": "四角警示牌",
               "prompt": "落实现场警示标识",
               "cameraId": "JW007",
@@ -964,7 +940,6 @@
               "order": 1,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "许可箱",
               "guide": "点厂区入口许可箱，查看起重与高处作业许可。",
               "targets": [
@@ -989,7 +964,6 @@
               "kind": "question",
               "questionType": "scene_select",
               "prompt": "勾选作业许可",
-              "completion": "all_any_order",
               "doneLabel": "作业许可",
               "guide": "起重许可、高处许可都要勾选，漏一项不能完成。",
               "targets": [
@@ -1010,7 +984,6 @@
               "order": 3,
               "kind": "question",
               "questionType": "scene_select",
-              "completion": "all_any_order",
               "doneLabel": "PPE",
               "guide": "点齐安全帽、安全鞋、防护眼镜、手套四项 PPE（手册要求必备，未规定穿戴顺序）。",
               "targets": [
@@ -1051,7 +1024,6 @@
               "order": 1,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "受料斗清料",
               "guide": "点受料斗积料，清到斗底露出。",
               "clipId": "clip.pxz-annual.s08.op1",
@@ -1069,7 +1041,6 @@
               "order": 2,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "腔内清料",
               "guide": "点破碎腔积料，把腔内清空。",
               "clipId": "clip.pxz-annual.s08.op2",
@@ -1087,7 +1058,6 @@
               "order": 3,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "臂衬板清料",
               "guide": "点横梁帽/臂衬板料仓积料，凿除后露出吊耳。",
               "clipId": "clip.pxz-annual.s08.op3",
@@ -1123,7 +1093,6 @@
               "order": 1,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "出料仓清料",
               "guide": "点出料仓物料，清至维修平台以下，留出进车空间。",
               "clipId": "clip.pxz-annual.s09.op1",
@@ -1141,7 +1110,6 @@
               "order": 2,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "皮带锁定",
               "guide": "点皮带锁定点，插入锁定销。",
               "clipId": "clip.pxz-annual.s09.op2",
@@ -1171,7 +1139,6 @@
               "order": 1,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "查看衬板",
               "guide": "点定锥衬板查看磨损。只查看、不拆卸，不在此步更换衬板。",
               "targets": [
@@ -1188,7 +1155,6 @@
               "order": 2,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "油样",
               "guide": "点油样瓶查看。若见铜或青铜色颗粒，记住解体后要重点检查铜套。",
               "targets": [
@@ -1205,7 +1171,6 @@
               "order": 3,
               "kind": "action",
               "actionType": "pick",
-              "completion": "single",
               "doneLabel": "生成清单",
               "prompt": "办理本步诊断记录",
               "guide": "衬板、油样都看完后，点场景中的「生成清单」标牌或按钮；清单自动呈现数秒后进入答题。",

@@ -1,11 +1,11 @@
 import type { PxzStep } from "@/data/pxzAnnual";
+import { isFloatChoiceOp } from "@/lib/op-how-map";
 import {
   currentOpIdResolved,
   isSceneMultiSelect,
   resolveOpId,
   resolveQuizId,
   resolveTargets,
-  SINGLE_OP_COLLECT,
   SINGLE_OP_FLAG,
   type SimRuntimeState,
 } from "@/lib/sim-op-engine";
@@ -90,14 +90,14 @@ export function applyPackPick(
         ...pickMeta(scoring, "toolWrong", op, step.id, opId),
       };
     }
-    if (pickId === want) return { kind: "ok", setTool: want };
+    if (pickId === want) return { kind: "ok", setTool: want, flags: { [opId]: true } };
     if (ISO_TOOL_IDS.has(pickId)) {
       const teachMsg =
         opId === "S03.OP2" && !state.flags.hvOpen
           ? `请先点${pxzPickLabel("MD004")}；未分闸前不要拿验电笔。`
           : opId === "S03.OP4" && !state.flags.hvTested
             ? `请先点${pxzPickLabel("MD005")}；未验电前不要拿挂锁牌。`
-            : "请点当前高亮对象。";
+            : "请点当前可点对象。";
       return { kind: "wrong", teachMsg, ...pickMeta(scoring, "sequenceBlock", op, step.id, opId) };
     }
     return { kind: "unhandled" };
@@ -108,9 +108,9 @@ export function applyPackPick(
     if (!want) return { kind: "unhandled" };
     if (pickId !== want) {
       if (ISO_TOOL_IDS.has(pickId)) {
-        return { kind: "wrong", teachMsg: "请点当前高亮对象。", ...pickMeta(scoring, "sequenceBlock", op, step.id, opId) };
+        return { kind: "wrong", teachMsg: "请点当前可点对象。", ...pickMeta(scoring, "sequenceBlock", op, step.id, opId) };
       }
-      return { kind: "wrong", teachMsg: "请点当前高亮对象。", ...pickMeta(scoring, "objectWrong", op, step.id, opId) };
+      return { kind: "wrong", teachMsg: "请点当前可点对象。", ...pickMeta(scoring, "objectWrong", op, step.id, opId) };
     }
     const need = op.requireToolId;
     if (need && state.tool !== need) {
@@ -123,15 +123,16 @@ export function applyPackPick(
     if (opId === "S03.OP5" && !state.flags.hvTested) {
       return { kind: "blocked", teachMsg: "未验电，不能挂锁。", ...pickMeta(scoring, "sequenceBlock", op, step.id, opId) };
     }
-    const flag = op.bindFlag;
-    return { kind: "ok", flags: flag ? { [flag]: true } : undefined, clearTool: step.id === "S03" };
+    const flags: Record<string, boolean> = { [opId]: true };
+    if (op.bindFlag) flags[op.bindFlag] = true;
+    return { kind: "ok", flags, clearTool: step.id === "S03" };
   }
 
   if (ISO_TOOL_IDS.has(pickId) && op.how !== "拿起工具") {
     const teachMsg =
       step.id === "S03" && !state.flags.hvOpen
         ? `请先点${pxzPickLabel("MD004")}；未分闸、未验电前不要拿工具。`
-        : "请点当前高亮对象。";
+        : "请点当前可点对象。";
     const kind: PickScoringKind = pickId === "TG003" && op.how === "拿起工具" ? "toolWrong" : "sequenceBlock";
     return { kind: "wrong", teachMsg, ...pickMeta(scoring, kind, op, step.id, opId) };
   }
@@ -147,7 +148,7 @@ export function applyPackPick(
     const ids = targetIds(step.id, op, idx, step);
     if (!ids.includes(pickId)) {
       if (ids.length) {
-        return { kind: "wrong", teachMsg: "请点当前高亮对象。", ...pickMeta(scoring, "objectWrong", op, step.id, opId) };
+        return { kind: "wrong", teachMsg: "请点当前可点对象。", ...pickMeta(scoring, "objectWrong", op, step.id, opId) };
       }
       return { kind: "unhandled" };
     }
@@ -157,7 +158,7 @@ export function applyPackPick(
     let openQuizId: string | undefined;
     if (done) {
       const next = lesson.operations[idx + 1];
-      if (next && (next.how === "浮层单选" || next.kind === "浮层选择题")) {
+      if (next && isFloatChoiceOp(next)) {
         openQuizId = resolveQuizId(next, step);
       }
     }
@@ -171,23 +172,15 @@ export function applyPackPick(
     const next = lesson.operations[idx + 1];
     const listCueAfterPick =
       op.bindFlag === "listGen" || (op.diagnosisList?.length && (op.diagnosisDwellSec ?? 0) > 0);
-    if (next && !listCueAfterPick && (next.how === "浮层单选" || next.kind === "浮层选择题")) {
+    if (next && !listCueAfterPick && isFloatChoiceOp(next)) {
       openQuizId = resolveQuizId(next, step);
     }
-    if (opId === "S04.OP4") {
-      return { kind: "ok", flags: { accAsked: true }, openQuizId };
-    }
-    const collectKey = SINGLE_OP_COLLECT[opId];
-    if (collectKey && pickId === collectKey) {
-      return {
-        kind: "ok",
-        collected: state.collected.includes(pickId) ? state.collected : state.collected.concat(pickId),
-        openQuizId,
-      };
-    }
-    const flag = op.bindFlag || SINGLE_OP_FLAG[opId];
-    if (flag) return { kind: "ok", flags: { [flag]: true }, openQuizId };
-    return { kind: "unhandled" };
+    const nextCollected = state.collected.includes(pickId) ? state.collected : state.collected.concat(pickId);
+    const flags: Record<string, boolean> = { [opId]: true };
+    if (opId === "S04.OP4") flags.accAsked = true;
+    if (op.bindFlag) flags[op.bindFlag] = true;
+    else if (!op.targets?.length && SINGLE_OP_FLAG[opId]) flags[SINGLE_OP_FLAG[opId]] = true;
+    return { kind: "ok", collected: nextCollected, flags, openQuizId };
   }
 
   return { kind: "unhandled" };

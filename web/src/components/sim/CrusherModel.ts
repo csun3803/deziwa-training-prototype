@@ -88,10 +88,20 @@ function createLathe(
   pickId: string | null = null,
   pickables?: THREE.Object3D[],
   segments = 64,
+  phiStart = 0,
+  phiLength = TAU,
 ) {
   const points = profile.map(([r, y]) => new THREE.Vector2(r, y));
-  return mesh(name, new THREE.LatheGeometry(points, segments), material, parent, pickId, pickables);
+  return mesh(name, new THREE.LatheGeometry(points, segments, phiStart, phiLength), material, parent, pickId, pickables);
 }
+
+/**
+ * LatheGeometry：phi=0 在 +Z，逆时针经 +X。
+ * 半剖：壳体留 −Z 一侧 180°，+Z 整面开口，平视即可看见内壁衬板。
+ */
+const CUT_PHI_START = THREE.MathUtils.degToRad(90);
+const CUT_PHI_LENGTH = THREE.MathUtils.degToRad(180);
+const CUT_PHI_END = CUT_PHI_START + CUT_PHI_LENGTH;
 
 function createSign(
   name: string,
@@ -250,8 +260,213 @@ export type CrusherBuilt = {
   hopperClearLayer: THREE.Group;
   dischargeLayer: THREE.Group;
   diagnoseLayer: THREE.Group;
+  concaveLayer: THREE.Group;
   nameplates: THREE.Object3D[];
 };
+
+const CONCAVE_HIDE_ON_COLLECT = new Set([
+  "MDPXZ02044",
+  "MDPXZ02051",
+  "MDPXZ02044",
+  "MDPXZ02051",
+  "MDPXZ02044",
+  "MDPXZ02051",
+  "MDPXZ02045",
+  "MDPXZ02044",
+  "MDPXZ02044",
+  "MDPXZ02051",
+  "MDPXZ02045",
+  "MDPXZ02044",
+]);
+
+/** 点选后才显现：新衬板一块一块放；后续封缝/浇注/吊耳等到该 OP 才出现，避免叠在未拆旧板上抢点 */
+export const CONCAVE_REVEAL_ON_COLLECT = new Set([
+  "MDPXZ02044",
+  "MDPXZ02044",
+  "MDPXZ02051",
+  "MDPXZ02045",
+  "MDPXZ02044",
+  "MDPXZ02044",
+  "MDPXZ02051",
+  "MDPXZ02044",
+  "MDPXZ02034",
+  "MDPXZ02035",
+  "MDPXZ02045",
+  "MDPXZ02044",
+]);
+
+/** 跳步时按当前步骤藏已拆除件，避免与新衬板叠在同一位置抢点选 */
+export const CONCAVE_GONE_AFTER_STEP: Record<string, string> = {
+  MDPXZ02044: "S04",
+  MDPXZ02051: "S04",
+  MDPXZ02044: "S04",
+  MDPXZ02051: "S06",
+  MDPXZ02044: "S07",
+  MDPXZ02051: "S07",
+  MDPXZ02045: "S07",
+  MDPXZ02044: "S07",
+  MDPXZ02044: "S08",
+  MDPXZ02051: "S08",
+  MDPXZ02045: "S08",
+  MDPXZ02044: "S09",
+};
+
+export function concaveStepNo(stepId: string | undefined) {
+  const n = Number(String(stepId || "").replace(/^S/i, ""));
+  return Number.isFinite(n) ? n : 0;
+}
+
+export function concaveCueGone(cue: string, stepId: string | undefined, collected: Set<string>) {
+  if (collected.has(cue)) return true;
+  const after = CONCAVE_GONE_AFTER_STEP[cue];
+  if (!after) return false;
+  return concaveStepNo(stepId) > concaveStepNo(after);
+}
+
+/** 安装件：该步骤之后即使跳步未点选也保持就位 */
+export const CONCAVE_REVEAL_FROM_STEP: Record<string, string> = {
+  MDPXZ02044: "S11",
+  MDPXZ02044: "S11",
+  MDPXZ02051: "S11",
+  MDPXZ02045: "S11",
+  MDPXZ02044: "S11",
+  MDPXZ02044: "S11",
+  MDPXZ02051: "S12",
+  MDPXZ02044: "S13",
+  MDPXZ02034: "S13",
+  MDPXZ02035: "S13",
+  MDPXZ02045: "S13",
+  MDPXZ02044: "S14",
+};
+
+export function concaveRevealPlaced(cue: string, stepId: string | undefined, collected: Set<string>) {
+  if (collected.has(cue)) return true;
+  const from = CONCAVE_REVEAL_FROM_STEP[cue];
+  if (!from) return false;
+  return concaveStepNo(stepId) > concaveStepNo(from);
+}
+
+function addConcaveTrainingPicks(
+  root: THREE.Group,
+  materials: {
+    paintedBlue: THREE.Material;
+    paintedYellow: THREE.Material;
+    cast: THREE.Material;
+    darkCast: THREE.Material;
+    machined: THREE.Material;
+    liner: THREE.Material;
+    safety: THREE.Material;
+    green: THREE.Material;
+    red: THREE.Material;
+    ghost: THREE.Material;
+  },
+  pickables: THREE.Object3D[],
+  nameplates: THREE.Object3D[],
+) {
+  const layer = new THREE.Group();
+  layer.name = "ENV_CONCAVE_Training";
+  layer.visible = false;
+  root.add(layer);
+
+  const rim = new THREE.DirectionalLight(0xe8f2fb, 1.35);
+  rim.position.set(0.2, 4.2, 11);
+  layer.add(rim);
+  const bounce = new THREE.DirectionalLight(0xffe8cc, 0.7);
+  bounce.position.set(0, 3.2, -6);
+  layer.add(bounce);
+  const fill = new THREE.HemisphereLight(0xcfe4f8, 0x3a2a20, 0.85);
+  layer.add(fill);
+  const pickLiner = cloneMat(materials.liner) as THREE.MeshStandardMaterial;
+  pickLiner.color = new THREE.Color(0xd4b48a);
+  pickLiner.metalness = 0.12;
+  pickLiner.roughness = 0.65;
+  pickLiner.emissive = new THREE.Color(0x5a4030);
+  pickLiner.emissiveIntensity = 0.32;
+
+  /**
+   * size = [径向厚度, 高度, 弧向宽度]
+   * angleDeg：0=+X、90=+Z、180=-X、270=-Z（与剖口 +Z 同一套平面角）
+   * 贴片沿径向朝轴心长，从剖口能看见内壁，而不是堆在原点。
+   */
+  const wallTile = (
+    id: string,
+    label: string,
+    angleDeg: number,
+    radius: number,
+    y: number,
+    size: XYZ,
+    mat: THREE.Material,
+  ) => {
+    const g = new THREE.Group();
+    const a = THREE.MathUtils.degToRad(angleDeg);
+    g.position.set(Math.cos(a) * radius, y, Math.sin(a) * radius);
+    g.rotation.y = Math.PI - a;
+    layer.add(g);
+    box(`CONC_${id}`, size, [size[0] / 2, size[1] / 2, 0], mat, g, id, pickables);
+    const plate = makeNameplate(label, Math.min(1.2, Math.max(0.72, size[2] + 0.15)), nameplates);
+    plate.position.set(size[0] + 0.04, size[1] + 0.08, 0);
+    g.add(plate);
+    if (CONCAVE_HIDE_ON_COLLECT.has(id) || CONCAVE_REVEAL_ON_COLLECT.has(id) || id === "MDPXZ02044" || id === "MDPXZ02044") {
+      g.userData.concaveCue = id;
+    }
+    return g;
+  };
+
+  const worldPick = (id: string, label: string, size: XYZ, pos: XYZ, mat: THREE.Material) => {
+    const g = new THREE.Group();
+    g.position.set(...pos);
+    layer.add(g);
+    box(`CONC_${id}`, size, [0, size[1] / 2, 0], mat, g, id, pickables);
+    const plate = makeNameplate(label, Math.min(1.15, Math.max(0.7, size[0] + 0.2)), nameplates);
+    plate.position.set(0, size[1] + 0.12, 0.18);
+    g.add(plate);
+    if (CONCAVE_HIDE_ON_COLLECT.has(id) || CONCAVE_REVEAL_ON_COLLECT.has(id) || id === "MDPXZ02044" || id === "MDPXZ02044") {
+      g.userData.concaveCue = id;
+    }
+    return g;
+  };
+
+  /** 半剖后壳体在 −Z；旧板贴远壁，新板贴 −X 侧，均在开口视野内 */
+  const oldA = 270;
+  wallTile("MDPXZ02051", "1#旧衬板", oldA, 1.82, 2.42, [0.16, 0.62, 0.86], pickLiner);
+  wallTile("MDPXZ02044", "1#旧衬板-2", 290, 1.82, 2.42, [0.16, 0.62, 0.78], pickLiner);
+  wallTile("MDPXZ02051", "1#旧衬板-3", 310, 1.82, 2.42, [0.16, 0.62, 0.78], pickLiner);
+  wallTile("MDPXZ02045", "1#旧衬板-4", 250, 1.82, 2.42, [0.16, 0.62, 0.78], pickLiner);
+  wallTile("MDPXZ02044", "1#旧衬板-5", 230, 1.82, 2.42, [0.16, 0.62, 0.78], pickLiner);
+  wallTile("MDPXZ02044", "2#旧衬板层", oldA, 1.64, 3.12, [0.15, 0.52, 0.78], pickLiner);
+  wallTile("MDPXZ02051", "3#旧衬板层", oldA, 1.42, 3.74, [0.14, 0.48, 0.7], pickLiner);
+  wallTile("MDPXZ02045", "4#旧衬板层", oldA, 1.22, 4.32, [0.13, 0.42, 0.6], pickLiner);
+  wallTile("MDPXZ02044", "焊接吊耳", oldA, 1.68, 2.92, [0.1, 0.16, 0.22], materials.safety);
+  wallTile("MDPXZ02051", "一层旧衬板积料", oldA, 1.7, 2.72, [0.1, 0.16, 0.42], materials.darkCast);
+  wallTile("MDPXZ02044", "残留背衬块", oldA, 1.96, 2.55, [0.1, 0.28, 0.32], materials.paintedYellow);
+  wallTile("MDPXZ02044", "壳体内壁背衬", 248, 2.02, 2.48, [0.08, 0.72, 0.55], materials.paintedYellow);
+  wallTile("MDPXZ02044", "封缝接缝区", 248, 1.8, 2.42, [0.08, 0.62, 0.16], materials.green);
+  wallTile("MDPXZ02051", "浇注观察口", 300, 2.05, 2.78, [0.14, 0.22, 0.28], materials.red);
+  const newLiner = cloneMat(materials.machined) as THREE.MeshStandardMaterial;
+  newLiner.transparent = true;
+  newLiner.opacity = 1;
+  wallTile("MDPXZ02044", "1#新衬板-1", 270, 1.82, 2.42, [0.16, 0.62, 0.86], newLiner);
+  wallTile("MDPXZ02044", "1#新衬板-2", 290, 1.82, 2.42, [0.16, 0.62, 0.78], cloneMat(newLiner));
+  wallTile("MDPXZ02051", "1#新衬板-3", 310, 1.82, 2.42, [0.16, 0.62, 0.78], cloneMat(newLiner));
+  wallTile("MDPXZ02045", "1#新衬板-4", 250, 1.82, 2.42, [0.16, 0.62, 0.78], cloneMat(newLiner));
+  wallTile("MDPXZ02044", "1#新衬板-5", 230, 1.82, 2.42, [0.16, 0.62, 0.78], cloneMat(newLiner));
+  wallTile("MDPXZ02044", "2#新衬板层", 270, 1.64, 3.12, [0.15, 0.52, 0.78], cloneMat(newLiner));
+  wallTile("MDPXZ02034", "3#新衬板层", 270, 1.42, 3.74, [0.14, 0.48, 0.7], cloneMat(newLiner));
+  wallTile("MDPXZ02035", "4#新衬板层", 270, 1.22, 4.32, [0.13, 0.42, 0.6], cloneMat(newLiner));
+  wallTile("MDPXZ02044", "中架体内腔", 185, 2.12, 2.95, [0.06, 0.9, 1.15], materials.paintedBlue);
+  wallTile("MDPXZ02044", "腔顶积料", 270, 1.55, 4.95, [0.22, 0.22, 0.48], materials.cast);
+  wallTile("MDPXZ02044", "环衬板下口", 270, 1.95, 5.02, [0.12, 0.14, 0.95], materials.machined);
+  wallTile("MDPXZ02045", "层间试堆列", 200, 1.68, 2.42, [0.12, 1.72, 0.28], materials.liner);
+  wallTile("MDPXZ02051", "下架体垫板", oldA, 1.55, 0.7, [0.28, 0.12, 0.95], materials.cast);
+  wallTile("MDPXZ02045", "垫板填料排", oldA, 1.55, 0.84, [0.16, 0.1, 0.7], materials.green);
+
+  worldPick("MDPXZ02044", "脚手架搭设位", [1.15, 0.12, 0.78], [0.2, 1.88, 2.15], materials.safety);
+  worldPick("MDPXZ02051", "偏心套外露", [0.82, 0.48, 0.82], [0, 0.72, 0.15], materials.machined);
+  worldPick("MDPXZ02044", "横梁吊离空位", [1.6, 0.08, 0.5], [0, 5.58, 0.35], materials.ghost);
+  worldPick("MDPXZ02044", "主轴已吊出", [0.32, 0.2, 0.32], [0, 2.85, 0.12], materials.ghost);
+
+  return layer;
+}
 
 export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   const root = new THREE.Group();
@@ -284,23 +499,30 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   root.add(environment);
 
   box("ENV_Foundation", [16, 0.5, 12], [0, -0.25, 0], materials.concrete, environment);
-  box("ENV_ServicePlatform", [11.5, 0.18, 8.5], [0, 2.2, 0], materials.darkCast, environment);
+
+  /** 年度课厂区件：定锥课不显示楼梯、行车、护栏、电柜等 */
+  const annualEnv = new THREE.Group();
+  annualEnv.name = "ENV_AnnualOnly";
+  annualEnv.userData.hideInConcave = true;
+  environment.add(annualEnv);
+
+  box("ENV_ServicePlatform", [11.5, 0.18, 8.5], [0, 2.2, 0], materials.darkCast, annualEnv);
 
   for (const x of [-5.3, 5.3]) {
-    for (const z of [-3.8, 3.8]) box("ENV_Column", [0.3, 2.3, 0.3], [x, 1.05, z], materials.cast, environment);
+    for (const z of [-3.8, 3.8]) box("ENV_Column", [0.3, 2.3, 0.3], [x, 1.05, z], materials.cast, annualEnv);
   }
 
   for (let i = 0; i < 8; i += 1) {
     const x = -5.25 + i * 1.5;
-    cylinder("ENV_RailingPost", 0.035, 0.035, 1.05, [x, 2.8, -4.15], materials.machined, environment, null, pickables, 12);
+    cylinder("ENV_RailingPost", 0.035, 0.035, 1.05, [x, 2.8, -4.15], materials.machined, annualEnv, null, pickables, 12);
   }
-  const rail = cylinder("ENV_RailingTop", 0.035, 0.035, 10.8, [0, 3.28, -4.15], materials.machined, environment, null, pickables, 12);
+  const rail = cylinder("ENV_RailingTop", 0.035, 0.035, 10.8, [0, 3.28, -4.15], materials.machined, annualEnv, null, pickables, 12);
   rail.rotation.z = Math.PI / 2;
 
   const stair = new THREE.Group();
   stair.name = "ENV_ACCESS_001_ServiceStair";
   stair.position.set(-4.65, 0, 0);
-  environment.add(stair);
+  annualEnv.add(stair);
   for (let i = 0; i < 12; i += 1) {
     box("ENV_ACCESS_002_StairTread", [1.55, 0.16, 0.32], [0, 0.08 + i * 0.18, 5.18 - i * 0.3], materials.cast, stair);
   }
@@ -317,17 +539,17 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
 
   for (const z of [-2.7, -1.3, 0.1, 1.5, 2.9, 4.1]) {
     for (const x of [-5.55, 5.55]) {
-      cylinder("ENV_RailingSidePost", 0.035, 0.035, 1.05, [x, 2.8, z], materials.machined, environment, null, pickables, 12);
+      cylinder("ENV_RailingSidePost", 0.035, 0.035, 1.05, [x, 2.8, z], materials.machined, annualEnv, null, pickables, 12);
     }
   }
   for (const x of [-5.55, 5.55]) {
-    const sideRail = cylinder("ENV_RailingSideTop", 0.035, 0.035, 7.0, [x, 3.28, 0.7], materials.machined, environment, null, pickables, 12);
+    const sideRail = cylinder("ENV_RailingSideTop", 0.035, 0.035, 7.0, [x, 3.28, 0.7], materials.machined, annualEnv, null, pickables, 12);
     sideRail.rotation.x = Math.PI / 2;
   }
 
   const gantry = new THREE.Group();
   gantry.name = "ENV_CRANE_001_MaintenanceGantry";
-  environment.add(gantry);
+  annualEnv.add(gantry);
   for (const x of [-6.35, 6.35]) {
     box("ENV_CRANE_002_GantryColumn", [0.42, 8.7, 0.52], [x, 4.35, -0.35], materials.paintedYellow, gantry);
     box("ENV_CRANE_003_ColumnFoot", [0.85, 0.18, 0.9], [x, 0.09, -0.35], materials.cast, gantry);
@@ -341,34 +563,109 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
 
   const markings = new THREE.Group();
   markings.name = "ENV_MARK_001_MaintenanceZones";
-  environment.add(markings);
+  annualEnv.add(markings);
   const markY = 0.018;
   for (const x of [-3.1, 3.1]) box("ENV_MARK_002_ExclusionLine", [0.08, 0.018, 6.2], [x, markY, 0], materials.safety, markings);
   for (const z of [-3.1, 3.1]) box("ENV_MARK_003_ExclusionLine", [6.2, 0.018, 0.08], [0, markY, z], materials.safety, markings);
   for (const z of [2.0, 4.6]) box("ENV_MARK_004_StagingLine", [3.2, 0.018, 0.08], [4.9, markY, z], materials.green, markings);
   for (const x of [3.3, 6.5]) box("ENV_MARK_005_StagingLine", [0.08, 0.018, 2.6], [x, markY, 3.3], materials.green, markings);
-  box("ENV_TOOL_001_ToolCabinet", [1.2, 1.75, 0.55], [-6.0, 0.88, 3.55], materials.paintedBlue, environment);
-  box("ENV_TOOL_002_ShadowBoard", [1.05, 0.72, 0.05], [-6.0, 1.02, 3.25], materials.safety, environment);
+  box("ENV_TOOL_001_ToolCabinet", [1.2, 1.75, 0.55], [-6.0, 0.88, 3.55], materials.paintedBlue, annualEnv);
+  box("ENV_TOOL_002_ShadowBoard", [1.05, 0.72, 0.05], [-6.0, 1.02, 3.25], materials.safety, annualEnv);
 
   const fixed = new THREE.Group();
   fixed.name = "CRU_FIXED_001_FixedFrame_Root";
   root.add(fixed);
 
-  const lowerShell = createLathe("CRU_FIXED_010_LowerShell", [[1.55, 0], [2.0, 0.2], [2.3, 0.65], [2.35, 1.35], [2.1, 1.7]], materials.paintedBlue, fixed);
+  const lowerProfile: Profile = [[1.55, 0], [2.0, 0.2], [2.3, 0.65], [2.35, 1.35], [2.1, 1.7]];
+  const upperProfile: Profile = [[2.12, 0], [2.52, 0.24], [2.55, 0.65], [2.22, 1.5], [1.92, 2.65], [1.82, 2.9]];
+  const linerProfile: Profile = [[1.72, 0], [1.9, 0.18], [1.74, 0.72], [1.18, 2.2], [1.02, 2.54]];
+
+  const lowerShell = createLathe("CRU_FIXED_010_LowerShell", lowerProfile, materials.paintedBlue, fixed);
   lowerShell.position.y = 0.45;
+  lowerShell.userData.fullBowl = true;
 
-  const upperShell = createLathe("CRU_FIXED_020_UpperShell", [[2.12, 0], [2.52, 0.24], [2.55, 0.65], [2.22, 1.5], [1.92, 2.65], [1.82, 2.9]], materials.paintedTeal, fixed);
+  const upperShell = createLathe("CRU_FIXED_020_UpperShell", upperProfile, materials.paintedTeal, fixed);
   upperShell.position.y = 2.08;
+  upperShell.userData.fullBowl = true;
 
-  const concave = createLathe("CRU_FIXED_030_ConcaveLiners", [[1.72, 0], [1.9, 0.18], [1.74, 0.72], [1.18, 2.2], [1.02, 2.54]], materials.liner, fixed);
+  const concave = createLathe("CRU_FIXED_030_ConcaveLiners", linerProfile, materials.liner, fixed);
   concave.position.y = 2.28;
+  concave.userData.fullBowl = true;
 
   const baseRing = mesh("CRU_FIXED_040_BaseRing", new THREE.TorusGeometry(1.78, 0.18, 20, 64), materials.cast, fixed);
   baseRing.rotation.x = Math.PI / 2;
   baseRing.position.y = 0.62;
+  baseRing.userData.fullBowl = true;
+
+  const cutaway = new THREE.Group();
+  cutaway.name = "CRU_CUTAWAY_Bowl";
+  cutaway.visible = false;
+  cutaway.userData.cutawayBowl = true;
+  fixed.add(cutaway);
+  const cutBlue = cloneMat(materials.paintedBlue) as THREE.MeshStandardMaterial;
+  const cutTeal = cloneMat(materials.paintedTeal) as THREE.MeshStandardMaterial;
+  const cutCast = cloneMat(materials.cast) as THREE.MeshStandardMaterial;
+  cutBlue.side = THREE.FrontSide;
+  cutTeal.side = THREE.FrontSide;
+  cutCast.side = THREE.DoubleSide;
+  const innerBlue = cloneMat(materials.paintedBlue) as THREE.MeshStandardMaterial;
+  const innerTeal = cloneMat(materials.paintedTeal) as THREE.MeshStandardMaterial;
+  const cutLinerMat = cloneMat(materials.liner) as THREE.MeshStandardMaterial;
+  innerBlue.side = THREE.BackSide;
+  innerTeal.side = THREE.BackSide;
+  cutLinerMat.side = THREE.DoubleSide;
+  innerBlue.color = new THREE.Color(0x6a9aaa);
+  innerTeal.color = new THREE.Color(0x5aa8a4);
+  innerBlue.emissive = new THREE.Color(0x244850);
+  innerTeal.emissive = new THREE.Color(0x1e5050);
+  innerBlue.emissiveIntensity = 0.42;
+  innerTeal.emissiveIntensity = 0.42;
+  cutLinerMat.color = new THREE.Color(0xd4b48c);
+  cutLinerMat.metalness = 0.08;
+  cutLinerMat.roughness = 0.78;
+  cutLinerMat.emissive = new THREE.Color(0x5a4030);
+  cutLinerMat.emissiveIntensity = 0.28;
+
+  const cutLower = createLathe("CRU_CUT_LowerShell", lowerProfile, cutBlue, cutaway, null, undefined, 48, CUT_PHI_START, CUT_PHI_LENGTH);
+  cutLower.position.y = 0.45;
+  const cutUpper = createLathe("CRU_CUT_UpperShell", upperProfile, cutTeal, cutaway, null, undefined, 48, CUT_PHI_START, CUT_PHI_LENGTH);
+  cutUpper.position.y = 2.08;
+  const cutLowerIn = createLathe("CRU_CUT_LowerInner", lowerProfile, innerBlue, cutaway, null, undefined, 48, CUT_PHI_START, CUT_PHI_LENGTH);
+  cutLowerIn.position.y = 0.45;
+  const cutUpperIn = createLathe("CRU_CUT_UpperInner", upperProfile, innerTeal, cutaway, null, undefined, 48, CUT_PHI_START, CUT_PHI_LENGTH);
+  cutUpperIn.position.y = 2.08;
+  const cutLiner = createLathe("CRU_CUT_ConcaveLiners", linerProfile, cutLinerMat, cutaway, null, undefined, 48, CUT_PHI_START, CUT_PHI_LENGTH);
+  cutLiner.position.y = 2.28;
+  const cutRing = createLathe(
+    "CRU_CUT_BaseRing",
+    [[1.6, 0], [1.96, 0.02], [1.96, 0.36], [1.6, 0.34], [1.6, 0]],
+    cutCast,
+    cutaway,
+    null,
+    undefined,
+    48,
+    CUT_PHI_START,
+    CUT_PHI_LENGTH,
+  );
+  cutRing.position.y = 0.45;
+
+  const capMat = cloneMat(materials.machined) as THREE.MeshStandardMaterial;
+  capMat.side = THREE.DoubleSide;
+  capMat.color = new THREE.Color(0xc5d2da);
+  capMat.metalness = 0.35;
+  capMat.roughness = 0.45;
+  const addCutCap = (phi: number, name: string) => {
+    const radial: XYZ = [Math.sin(phi), 0, Math.cos(phi)];
+    const cap = box(name, [0.58, 4.35, 0.035], [radial[0] * 2.12, 2.65, radial[2] * 2.12], capMat, cutaway);
+    cap.rotation.y = phi - Math.PI / 2;
+    return cap;
+  };
+  addCutCap(CUT_PHI_START, "CRU_CUT_CapStart");
+  addCutCap(CUT_PHI_END, "CRU_CUT_CapEnd");
 
   const mainshaft = new THREE.Group();
   mainshaft.name = "CRU_MSH_001_Mainshaft_Lift_Pivot";
+  mainshaft.userData.cavityPart = true;
   root.add(mainshaft);
   cylinder("CRU_MSH_002_Mainshaft", 0.22, 0.29, 5.55, [0, 3.35, 0], materials.machined, mainshaft);
   const mantle = createLathe("CRU_MSH_003_Mantle", [[0.72, 0], [1.5, 0.26], [1.28, 1.55], [0.82, 2.9], [0.54, 3.35]], materials.liner, mainshaft);
@@ -385,6 +682,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   const shaftTool = new THREE.Group();
   shaftTool.name = "CRU_TOOL_010_MainshaftLiftingTool";
   shaftTool.position.set(0, 6.62, 0);
+  shaftTool.userData.cavityPart = true;
   root.add(shaftTool);
   const toolRing = mesh("CRU_TOOL_011_LiftingEye", new THREE.TorusGeometry(0.24, 0.06, 12, 32), materials.safety, shaftTool);
   toolRing.rotation.y = Math.PI / 2;
@@ -392,6 +690,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   const spider = new THREE.Group();
   spider.name = "CRU_SPD_001_Spider_Pivot";
   spider.position.y = 5.65;
+  spider.userData.cavityPart = true;
   root.add(spider);
   const spiderRing = mesh("CRU_SPD_002_SpiderRing", new THREE.TorusGeometry(2.26, 0.28, 20, 72), materials.paintedBlue, spider);
   spiderRing.rotation.x = Math.PI / 2;
@@ -439,6 +738,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
 
   const hydraulic = new THREE.Group();
   hydraulic.position.y = 0.18;
+  hydraulic.userData.hideInConcave = true;
   root.add(hydraulic);
   cylinder("CRU_HYD_002_CylinderBody", 0.74, 0.74, 1.25, [0, 0, 0], materials.paintedYellow, hydraulic);
   cylinder("CRU_HYD_003_Piston", 0.48, 0.48, 0.65, [0, 0.75, 0], materials.machined, hydraulic);
@@ -450,6 +750,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
 
   const drive = new THREE.Group();
   drive.position.set(3.55, 1.35, 0);
+  drive.userData.hideInConcave = true;
   root.add(drive);
   const driveShaft = cylinder("CRU_DRV_002_DriveShaft", 0.18, 0.18, 3.4, [-1.0, 0, 0], materials.machined, drive, null, pickables, 24);
   driveShaft.rotation.z = Math.PI / 2;
@@ -463,6 +764,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
 
   const cart = new THREE.Group();
   cart.position.set(0, 0.52, 3.35);
+  cart.userData.hideInConcave = true;
   root.add(cart);
   box("ENV_CART_002_Deck", [3.0, 0.24, 1.6], [0, 0.2, 0], materials.paintedBlue, cart);
   for (const x of [-1.05, 1.05]) {
@@ -474,12 +776,15 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
 
   const shaftStand = new THREE.Group();
   shaftStand.position.set(-5.9, 0, 0);
+  shaftStand.userData.hideInConcave = true;
   root.add(shaftStand);
   box("ENV_STAND_002_Base", [2.8, 0.22, 2.3], [0, 0.12, 0], materials.cast, shaftStand);
   for (const x of [-0.82, 0.82]) box("ENV_STAND_003_Cradle", [0.28, 1.45, 0.35], [x, 0.83, 0], materials.safety, shaftStand);
 
-  createSign("ENV_SIGN_001_SafetyPanel", materials.red, [-6.85, 0, -4.85], root, null, pickables);
-  createSign("ENV_SIGN_002_ReassemblyControl", materials.green, [6.6, 0, 4.6], root, "obj-ctrl-lock", pickables);
+  const signSafety = createSign("ENV_SIGN_001_SafetyPanel", materials.red, [-6.85, 0, -4.85], root, null, pickables);
+  signSafety.userData.hideInConcave = true;
+  const signReasm = createSign("ENV_SIGN_002_ReassemblyControl", materials.green, [6.6, 0, 4.6], root, "obj-ctrl-lock", pickables);
+  signReasm.userData.hideInConcave = true;
   const barrierHoistMarkers: BarrierHoistMarker[] = [];
   const hoistDelta = 2.45;
   const barrierCorners: Array<{ id: string; pos: XYZ }> = [
@@ -491,11 +796,13 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   for (const corner of barrierCorners) {
     const g = createSign(`ENV_BARRIER_${corner.id}`, materials.red, corner.pos, root, corner.id, pickables);
     g.visible = false;
+    g.userData.hideInConcave = true;
     barrierHoistMarkers.push({ id: corner.id, group: g, baseY: corner.pos[1], hoistY: corner.pos[1] + hoistDelta });
   }
 
   const phone = new THREE.Group();
   phone.position.set(-7.15, 1.55, -4.45);
+  phone.userData.hideInConcave = true;
   root.add(phone);
   box("ENV_PHONE_Body", [0.28, 0.42, 0.16], [0, 0, 0], materials.darkCast, phone, "obj-ctrl", pickables);
   cylinder("ENV_PHONE_Handset", 0.05, 0.05, 0.32, [0.16, 0.08, 0], materials.red, phone, "obj-ctrl", pickables, 10);
@@ -507,6 +814,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   const hv = new THREE.Group();
   hv.position.set(-7.45, 0, 1.85);
   hv.rotation.y = -Math.PI / 2;
+  hv.userData.hideInConcave = true;
   root.add(hv);
   box("ENV_HV_Cabinet", [0.85, 2.15, 0.62], [0, 1.08, 0], materials.darkCast, hv);
   box("ENV_HV_Door", [0.04, 1.7, 0.5], [0.44, 1.1, 0], materials.paintedBlue, hv);
@@ -524,6 +832,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
 
   const local = new THREE.Group();
   local.position.set(3.55, 2.29, 3.55);
+  local.userData.hideInConcave = true;
   root.add(local);
   box("ENV_LOCAL_Panel", [0.72, 1.05, 0.28], [0, 0.52, 0], materials.paintedBlue, local);
   box("ENV_LOCAL_Power", [0.22, 0.16, 0.12], [0, 0.28, 0.2], materials.red, local, "MD007", pickables);
@@ -536,6 +845,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
 
   const hydSkid = new THREE.Group();
   hydSkid.position.set(5.15, 0, 4.35);
+  hydSkid.userData.hideInConcave = true;
   root.add(hydSkid);
   box("ENV_HYD_Skid", [2.4, 0.16, 1.35], [0, 0.08, 0], materials.darkCast, hydSkid);
   box("ENV_HYD_Pump", [0.72, 0.7, 0.55], [-0.62, 0.5, 0.1], materials.paintedYellow, hydSkid);
@@ -552,6 +862,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
 
   const lubeSkid = new THREE.Group();
   lubeSkid.position.set(5.55, 0, -3.55);
+  lubeSkid.userData.hideInConcave = true;
   root.add(lubeSkid);
   box("ENV_LUBE_Skid", [2.6, 0.14, 1.2], [0, 0.07, 0], materials.darkCast, lubeSkid);
   box("ENV_LUBE_Tank", [0.7, 0.85, 0.55], [-0.75, 0.52, 0], materials.paintedTeal, lubeSkid, "MD013", pickables);
@@ -578,6 +889,9 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
     { id: "GF008", size: [0.32, 0.08, 0.22], pos: [0.72, 0.1, -0.28], mat: materials.red },
     { id: "GF009", size: [0.22, 0.16, 0.18], pos: [1.05, 0.14, 0.02], mat: std(0xd7e3f4, 0.05, 0.4) },
     { id: "GF010", size: [0.28, 0.22, 0.12], pos: [-0.55, 0.18, 0.02], mat: materials.darkCast },
+    { id: "TGPXZ02010", size: [0.38, 0.12, 0.12], pos: [-0.95, 0.14, 0.48], mat: materials.red },
+    { id: "TGPXZ02013", size: [0.48, 0.08, 0.08], pos: [-0.22, 0.12, 0.48], mat: materials.machined },
+    { id: "TGPXZ02007", size: [0.28, 0.16, 0.16], pos: [0.42, 0.16, 0.48], mat: materials.green },
   ];
   toolSpecs.forEach((t) => {
     box(`ENV_TOOL_${t.id}`, t.size, t.pos, t.mat, tools, t.id, pickables);
@@ -636,6 +950,8 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   cylinder("ENV_DIAG_Oil", 0.09, 0.09, 0.28, [1.35, 3.2, 1.1], materials.green, diagnoseLayer, "MD035", pickables, 12);
   box("ENV_DIAG_GenList", [0.7, 0.42, 0.08], [2.4, 3.6, 1.6], materials.safety, diagnoseLayer, "MD036", pickables);
 
+  const concaveLayer = addConcaveTrainingPicks(root, materials, pickables, nameplates);
+
   return {
     root,
     pickables,
@@ -651,6 +967,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
     hopperClearLayer,
     dischargeLayer,
     diagnoseLayer,
+    concaveLayer,
     nameplates,
   };
 }
@@ -665,4 +982,8 @@ export const CRUSHER_VIEWS: Record<string, { position: XYZ; target: XYZ }> = {
   lube: { position: [10.2, 3.4, -6.8], target: [5.55, 0.7, -3.55] },
   hopper: { position: [8.4, 11.2, 8.6], target: [0, 6.4, 0] },
   discharge: { position: [6.8, 4.2, 8.4], target: [0.4, 0.8, 2.2] },
+  "concave-over": { position: [5.6, 4.85, 7.35], target: [0, 2.7, -0.55] },
+  "concave-layer": { position: [0.15, 3.05, 7.15], target: [0, 2.85, -1.35] },
+  "concave-pour": { position: [2.15, 3.15, 6.45], target: [-0.15, 2.7, -0.85] },
+  "concave-gap": { position: [2.45, 5.85, 6.15], target: [0, 4.15, -0.35] },
 };

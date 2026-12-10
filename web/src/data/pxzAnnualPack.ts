@@ -1,8 +1,6 @@
 import type { CoursePack, CourseSimOp } from "@/types/training";
 import { simOpKindFromHow } from "@/lib/course-editor";
 import { DEFAULT_COURSE_SCORING } from "@/lib/sim-scoring";
-import { PXZ_CAMERA_MASTER, PXZ_MODEL_MASTER } from "@/data/pxzPipelineIds";
-import { rebuildPackCatalog } from "@/lib/course-editor";
 import { PXZ_QUIZ_BANK } from "@/data/pxzQuizBank";
 
 function packChoiceQuiz(qid: keyof typeof PXZ_QUIZ_BANK, stem: string, explain?: string) {
@@ -24,7 +22,6 @@ function op(
     doneLabel,
     kind: extra?.kind || simOpKindFromHow(how),
     how,
-    completion: extra?.completion || "点一次即可",
     guide,
     clipNote,
     clipId: extra?.clipId,
@@ -45,7 +42,7 @@ function op(
     cameraId: extra?.cameraId,
     prompt: extra?.prompt,
     sceneReveal: extra?.sceneReveal,
-    demoCheckList: extra?.demoCheckList,
+    checkList: extra?.checkList,
   };
 }
 
@@ -70,7 +67,6 @@ const PXZ_ANNUAL_SECTIONS = [
             op(1, "工装核对", "场景点选题", "在工装区点选规定的七件工装，不要点电焊机、管道扳手、手电钻。", "正选工装点中后变绿并保持；干扰项点选闪红不计入", {
               id: "S01.OP1",
               prompt: "点选规定工装",
-              completion: "乱序点齐",
               targets: [
                 { label: "横梁液压顶升 G00612B", modelId: "GF001" },
                 { label: "维修车", modelId: "GF002" },
@@ -124,7 +120,6 @@ const PXZ_ANNUAL_SECTIONS = [
               prompt: "在场景中选择需要停机的设备",
               unlockQuizId: "Q16",
               sceneReveal: "stopConfirm",
-              completion: "乱序点齐",
               targets: [
                 { label: "破碎机（确认已停）", modelId: "MD001" },
                 { label: "皮带机（确认已停）", modelId: "MD002" },
@@ -224,7 +219,6 @@ const PXZ_ANNUAL_SECTIONS = [
               id: "S04.OP5",
               quizId: "Q02",
               examVeto: true,
-              vetoCode: "V02",
               ...packChoiceQuiz("Q02", "液压泄压时，蓄能平衡缸如何处理？", "蓄能器与泵站独立储压，泵站回零后蓄能器仍可能有压。带压拆管会喷射。"),
             }),
             op(6, "蓄能器回零", "场景点选", "打开蓄能器泄压阀，确认压力表回零。", "蓄能器泄压，蓄能压力表回零", {
@@ -246,7 +240,6 @@ const PXZ_ANNUAL_SECTIONS = [
           operations: [
             op(1, "三路隔离", "场景点选题", "分别点润滑站、干油系统、气源阀，三路都要隔离。", "润滑、干油、气源三路隔离反馈", {
               id: "S05.OP1",
-              completion: "乱序点齐",
               targets: [
                 { label: "润滑站", modelId: "MD013" },
                 { label: "干油系统", modelId: "MD014" },
@@ -280,7 +273,6 @@ const PXZ_ANNUAL_SECTIONS = [
               id: "S06.OP3",
               quizId: "Q03",
               examVeto: true,
-              vetoCode: "V01",
               ...packChoiceQuiz("Q03", "电气挂牌完成后，怎样确认远程启动已闭锁？", "只挂牌未试启动不能证明远程闭锁有效。应切到就地后试启动，主机必须完全不动。"),
               onPass: {
                 cameraId: "JW007",
@@ -292,8 +284,7 @@ const PXZ_ANNUAL_SECTIONS = [
               id: "S06.OP4",
               prompt: "落实现场警示标识",
               cameraId: "JW007",
-              completion: "乱序点齐",
-              demoCheckList: false,
+              checkList: { demo: "progress", practice: "progress" },
               targets: [
                 { label: "西南角警示牌", modelId: "MD018" },
                 { label: "东南角警示牌", modelId: "MD019" },
@@ -328,7 +319,6 @@ const PXZ_ANNUAL_SECTIONS = [
             }),
             op(2, "作业许可", "场景点选题", "起重许可、高处许可都要勾选，漏一项不能完成。", "勾选起重、高处作业许可", {
               id: "S07.OP2",
-              completion: "乱序点齐",
               targets: [
                 { label: "起重许可", modelId: "MD023" },
                 { label: "高处许可", modelId: "MD024" },
@@ -336,7 +326,6 @@ const PXZ_ANNUAL_SECTIONS = [
             }),
             op(3, "PPE", "场景点选题", "点齐安全帽、安全鞋、防护眼镜、手套四项 PPE（手册要求必备，未规定穿戴顺序）。", "四项 PPE 穿戴状态（顺序不限）", {
               id: "S07.OP3",
-              completion: "乱序点齐",
               targets: [
                 { label: "安全帽", modelId: "MD025" },
                 { label: "安全鞋", modelId: "MD026" },
@@ -449,5 +438,3 @@ export const PXZ_ANNUAL_PACK: CoursePack = {
     { name: "工器具与测量标准.xlsx", size: "—", by: "机电部", date: "11-19 14:00", kind: "xls" },
   ],
 };
-
-rebuildPackCatalog(PXZ_ANNUAL_PACK, PXZ_CAMERA_MASTER, PXZ_MODEL_MASTER);

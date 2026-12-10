@@ -606,7 +606,7 @@ function paperRosterLines(
   return out;
 }
 
-function paperAttemptStatus(line: PaperRosterLine): string {
+function paperAttemptStatus(line: PaperRosterLine, _dispatch?: boolean): string {
   const { ex, exRow, attemptNo, used, passLine, active } = line;
   if (!ex || !exRow) return attemptNo === 1 ? "未开始" : "—";
   if (attemptNo < used) {
@@ -616,6 +616,14 @@ function paperAttemptStatus(line: PaperRosterLine): string {
   if (!active) return "待考";
   return paperRosterPhase(ex, exRow);
 }
+
+export type DispatchTaskSummary = {
+  kind: "课程" | "考试";
+  objectTitle: string;
+  owner: string;
+  start: string;
+  end: string;
+};
 
 export function TaskCheckView({
   data,
@@ -627,6 +635,7 @@ export function TaskCheckView({
   rows,
   rule,
   sess,
+  dispatchSummary,
 }: {
   data: TrainingData;
   inst: PlanInstance;
@@ -637,6 +646,8 @@ export function TaskCheckView({
   rows: PersonTask[];
   rule?: PlanExamRule;
   sess?: ExamSession;
+  /** 任务派发完成情况：摘要展示派发字段，与培训班次区分 */
+  dispatchSummary?: DispatchTaskSummary;
 }) {
   const paper = isPaperTplTask(tt.type);
   const tabs = paper ? TASK_TABS_PAPER : TASK_TABS_COURSE;
@@ -666,7 +677,36 @@ export function TaskCheckView({
   <div className="plan-check-shell">
       <div className="plan-id">
         <div className="plan-facts">
-          {paper && paperRow ? (
+          {dispatchSummary ? (
+            <>
+              <Fact k="类型">{dispatchSummary.kind}</Fact>
+              <Fact k="对象">
+                {dispatchSummary.objectTitle}
+                {paper && paperRow ? (
+                  <>
+                    {" · "}
+                    <Link className="btn-link" to={"/teach/papers/" + paperRow.id + "/preview"}>
+                      预览
+                    </Link>
+                    {ps ? (
+                      <>
+                        {" · "}
+                        总分 <span className="num">{ps.total}</span> · <span className="num">{ps.n}</span> 题
+                      </>
+                    ) : null}
+                  </>
+                ) : null}
+              </Fact>
+              <Fact k="负责人">{dispatchSummary.owner || "—"}</Fact>
+              <Fact k="开始">
+                <span className="num">{dispatchSummary.start || "—"}</span>
+              </Fact>
+              <Fact k="截止">
+                <span className="num">{dispatchSummary.end || "—"}</span>
+              </Fact>
+            </>
+          ) : null}
+          {!dispatchSummary && paper && paperRow ? (
             <Fact k="卷面">
               <Link className="btn-link" to={"/teach/papers/" + paperRow.id + "/preview"}>
                 预览
@@ -679,7 +719,7 @@ export function TaskCheckView({
               ) : null}
             </Fact>
           ) : null}
-          {!paper ? (
+          {!dispatchSummary && !paper ? (
             <Fact k="到期">
               <span className="num">{due}</span>
             </Fact>
@@ -692,18 +732,22 @@ export function TaskCheckView({
               <Fact k="时长">
                 <span className="num">{rule?.minutes ?? "—"}</span> 分钟
               </Fact>
-              <Fact k="补考">{makeup?.makeup ? `可补 ${makeup.makeupN || 1} 次` : "不可补考"}</Fact>
-              <Fact k="前置">{preLabel}</Fact>
+              {!dispatchSummary ? (
+                <>
+                  <Fact k="补考">{makeup?.makeup ? `可补 ${makeup.makeupN || 1} 次` : "不可补考"}</Fact>
+                  <Fact k="前置">{preLabel}</Fact>
+                </>
+              ) : null}
             </>
           ) : (
             <Fact k="完成">
               <span className="num">{n ? `${done} / ${n}` : "—"}</span>
             </Fact>
           )}
-          <Fact k="本班">
+          <Fact k={dispatchSummary ? "学员" : "本班"}>
             <span className="num">{n || (inst.peopleNames || []).length}</span> 人
           </Fact>
-          {paper && pendingReviewN > 0 && firstPendingPerson ? (
+          {paper && pendingReviewN > 0 && firstPendingPerson && !dispatchSummary ? (
             <Fact k="批阅">
               <Link className="btn btn-sm btn-primary" to={drillHref(home, { task: tt.id, ans: firstPendingPerson })}>
                 待批阅 <span className="num">{pendingReviewN}</span> 份
@@ -752,7 +796,7 @@ export function TaskCheckView({
                   {paper ? (
                     <>
                       <th>岗位</th>
-                      <th>补考</th>
+                      {!dispatchSummary ? <th>补考</th> : null}
                     </>
                   ) : null}
                   <th>状态</th>
@@ -766,7 +810,7 @@ export function TaskCheckView({
                     <>
                       <th>进度</th>
                       <th>最近学习</th>
-                      <th>到期</th>
+                      {!dispatchSummary ? <th>到期</th> : null}
                     </>
                   )}
                 </tr>
@@ -775,7 +819,7 @@ export function TaskCheckView({
                 {rows.length
                   ? paper
                     ? rosterLines.map((line) => {
-                        const ph = paperAttemptStatus(line);
+                        const ph = paperAttemptStatus(line, !!dispatchSummary);
                         const exRow = line.exRow;
                         const canAnswer = line.active && exRow && ph !== "未开始" && ph !== "—";
                         const needsReview = Boolean(line.ex && exRow && rowNeedsReview(line.ex, exRow));
@@ -784,7 +828,9 @@ export function TaskCheckView({
                           <tr key={line.key}>
                             <td>{line.person}</td>
                             <td>{personPost(data, line.person, exRow)}</td>
-                            <td className={line.attemptNo > 1 ? "num col-now" : "col-now"}>{line.attemptLabel}</td>
+                            {!dispatchSummary ? (
+                              <td className={line.attemptNo > 1 ? "num col-now" : "col-now"}>{line.attemptLabel}</td>
+                            ) : null}
                             <td>
                               <StatusTag label={ph} />
                             </td>
@@ -812,34 +858,44 @@ export function TaskCheckView({
                             </td>
                             <td className="num">{row.progress ?? 0}%</td>
                             <td className="num">{personCourseLastLearn(row) || "—"}</td>
-                            <td className="num">{row.due || "—"}</td>
+                            {!dispatchSummary ? <td className="num">{row.due || "—"}</td> : null}
                           </tr>
                         );
                       })
-                  : emptyRow(paper ? 7 : 5, draft ? "发布后按名单生成人员任务。" : "没有符合条件的记录。")}
+                  : emptyRow(paper ? (dispatchSummary ? 6 : 7) : dispatchSummary ? 4 : 5, draft ? "发布后按名单生成人员任务。" : "没有符合条件的记录。")}
               </tbody>
             </table>
           </div>
         ) : null}
 
-        {tab === "stats" ? <TaskStatsPane data={data} sess={sess} /> : null}
+        {tab === "stats" ? <TaskStatsPane data={data} sess={sess} hidePendingNote={!!dispatchSummary} /> : null}
       </div>
   </div>
   );
 }
 
-function TaskStatsPane({ data, sess }: { data: TrainingData; sess?: ExamSession }) {
+function TaskStatsPane({
+  data,
+  sess,
+  hidePendingNote,
+}: {
+  data: TrainingData;
+  sess?: ExamSession;
+  /** 任务派发 · 成绩与统计：不展示待批阅相关说明 */
+  hidePendingNote?: boolean;
+}) {
   if (!sess) return <div className="exam-ov-empty">发布后按名单开考，再统计成绩。</div>;
   const phase = planPhase(sess);
   if (phase === "未开始" || phase === "已取消") {
     return <div className="exam-ov-empty">{phase === "已取消" ? "计划已取消" : "尚未开始"}</div>;
   }
   const st = examScoreStats(sess);
-  if (!st) return <div className="exam-ov-empty">暂无成绩</div>;
   const pending = examCounts(sess).pending;
   const reviewedN = sess.rows.filter((r) => r.score != null && r.reviewed !== false).length;
   const items = examItemStats(data, sess);
   const errors = examErrorStats(data, sess);
+
+  if (!st) return <div className="exam-ov-empty">暂无成绩</div>;
   return (
     <>
       <div className="exam-stat-kpis">
@@ -860,7 +916,7 @@ function TaskStatsPane({ data, sess }: { data: TrainingData; sess?: ExamSession 
           <strong className="num">{st.goodRate}%</strong>
         </div>
       </div>
-      {pending ? <p className="muted">基于已批阅 {reviewedN} 份</p> : null}
+      {pending && !hidePendingNote ? <p className="muted">基于已批阅 {reviewedN} 份</p> : null}
       <div className="exam-ov exam-ov-2">
         <section className="panel">
           <h3>分数段</h3>

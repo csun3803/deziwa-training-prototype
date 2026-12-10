@@ -1,12 +1,15 @@
 import { COURSE_PACKS, QUIZ } from "@/data/seed";
 import { PXZ_ANNUAL_PACK } from "@/data/pxzAnnualPack";
+import { PXZ_CONCAVE_PACK } from "@/data/pxzConcavePack";
 import {
   PXZ_CAMERA_MASTER,
   PXZ_MODEL_MASTER,
   applyPackPipelineIds,
   packContainsLegacyIds,
 } from "@/data/pxzPipelineIds";
+import { PXZ_CONCAVE_CAMERA_MASTER, PXZ_CONCAVE_MODEL_MASTER } from "@/data/pxzConcavePipelineIds";
 import { PXZ_PHASE_QUIZ_SEEDS } from "@/data/pxzPhaseQuizzes";
+import { PXZ_CONCAVE_PHASE_QUIZ_SEEDS } from "@/data/pxzConcavePhaseQuizzes";
 import { clone, nowStamp, uid } from "@/lib/clone";
 import {
   applyQuestionType,
@@ -15,6 +18,7 @@ import {
   normalizeJudgeAnswer,
   type QuestionDraft,
 } from "@/lib/question-bank";
+import { packHowFromEntity } from "@/lib/op-how-map";
 import { isSceneMultiSelect } from "@/lib/sim-op-engine";
 import { HOW_SCENE_MULTI, isSceneMultiHow, normalizePackHow } from "@/lib/sim-pack-how";
 import type {
@@ -57,11 +61,10 @@ export const SIM_HOW = ["场景点选", "拿起工具", "持工具点选", HOW_S
 export function simOpKindFromHow(how: string): string {
   if (isSceneMultiHow(how)) return "三维选择题";
   if (how === "浮层单选") return "浮层选择题";
-  if (how === "浮层确认") return "浮层确认";
   return "具体操作";
 }
 
-export const SIM_COMPLETION = ["点一次即可", "乱序点齐", "按顺序点齐"];
+export const SIM_COMPLETION = ["点一次即可", "乱序点齐"];
 
 export const SIM_CHECK_LIST_STYLES: { id: CheckListStyle; label: string }[] = [
   { id: "named", label: "逐项名称" },
@@ -131,18 +134,6 @@ export const SIM_SCENE_REVEAL_OPTS = [
   { id: "stopConfirm", label: "停机确认体" },
 ] as const;
 
-export function defaultCompletionForHow(how: string) {
-  if (isSceneMultiHow(how)) return "乱序点齐";
-  return "点一次即可";
-}
-
-export function coerceCompletion(how: string, completion: string | undefined) {
-  if (isSceneMultiHow(how)) {
-    return completion === "按顺序点齐" ? "按顺序点齐" : "乱序点齐";
-  }
-  return "点一次即可";
-}
-
 export function formatDiagnosisList(rows?: { id: string; label: string }[]) {
   return (rows || []).map((r) => (r.id ? `${r.label}|${r.id}` : r.label)).join("\n");
 }
@@ -183,7 +174,6 @@ export function sanitizeSimOp(raw: CourseSimOp): CourseSimOp {
     doneLabel: (raw.doneLabel || "").trim(),
     kind: simOpKindFromHow(how),
     how,
-    completion: coerceCompletion(how, raw.completion),
     guide: raw.guide || "",
     clipNote: raw.clipNote || "",
   };
@@ -197,15 +187,24 @@ export function sanitizeSimOp(raw: CourseSimOp): CourseSimOp {
     op.diagnosisDwellSec = raw.diagnosisDwellSec;
   }
   if (how === "场景点选" && raw.stem?.trim()) op.stem = raw.stem.trim();
-  if ((isSceneMultiHow(how) || how === "拿起工具" || how === "场景点选") && raw.distractors?.length) {
+  if (how === "场景点选" && raw.confirmLabel?.trim()) op.confirmLabel = raw.confirmLabel.trim();
+  if (
+    (isSceneMultiHow(how) || how === "拿起工具" || how === "场景点选" || how === "持工具点选") &&
+    raw.distractors?.length
+  ) {
     op.distractors = raw.distractors.map((t) => ({ ...t }));
   }
   if (isSceneMultiHow(how)) {
     if (raw.unlockQuizId) op.unlockQuizId = raw.unlockQuizId;
     if (raw.sceneReveal) op.sceneReveal = raw.sceneReveal;
-    if (raw.demoCheckList === false) op.demoCheckList = false;
+    const legacyOff = (raw as CourseSimOp & { demoCheckList?: boolean }).demoCheckList === false;
+    if (legacyOff) {
+      op.checkList = normalizeCheckList({ demo: "progress", practice: raw.checkList?.practice || "progress" });
+    } else if (raw.checkList) {
+      op.checkList = normalizeCheckList(raw.checkList);
+    }
   }
-  if (how !== "浮层单选" && how !== "浮层确认" && raw.prompt) op.prompt = raw.prompt;
+  if (how !== "浮层单选" && raw.prompt) op.prompt = raw.prompt;
   if (how === "场景点选" || how === "持工具点选") {
     if (raw.bindFlag) op.bindFlag = raw.bindFlag;
   }
@@ -218,54 +217,43 @@ export function sanitizeSimOp(raw: CourseSimOp): CourseSimOp {
     if (raw.quizId) op.quizId = raw.quizId;
     if (raw.onPass) op.onPass = { ...raw.onPass };
     if (raw.examVeto) op.examVeto = true;
-    if (raw.vetoCode?.trim()) op.vetoCode = raw.vetoCode.trim();
-  }
-  if (how === "浮层确认") {
-    if (raw.stem) op.stem = raw.stem;
-    if (raw.diagnosisList?.length) op.diagnosisList = raw.diagnosisList.map((r) => ({ ...r }));
-    if (raw.confirmLabel) op.confirmLabel = raw.confirmLabel;
-    if (raw.diagnosisDwellSec && raw.diagnosisDwellSec > 0) op.diagnosisDwellSec = raw.diagnosisDwellSec;
   }
   return op;
 }
 
 export function validateSimOp(op: CourseSimOp): string | null {
   const name = op.doneLabel.trim() || "未命名操作";
+  if (!op.id?.trim()) return `${name}：请填写操作编号。`;
   if (!op.doneLabel.trim()) return "请填写操作名称。";
   if (isSceneMultiHow(op.how)) {
-    if (!op.targets?.length) return `${name}：场景多选题至少要有一个正选。`;
+    if ((op.targets?.length || 0) < 2) return `${name}：场景多选题正选至少两个。`;
   }
   if (op.how === "场景点选" || op.how === "拿起工具" || op.how === "持工具点选") {
-    if (!op.targets?.[0]?.label && !op.targets?.[0]?.modelId) return `${name}：请填写正选（名称|模型编号）。`;
+    if (!op.targets?.[0]?.label && !op.targets?.[0]?.modelId) return `${name}：请勾选正选对象。`;
   }
   if (op.how === "持工具点选" && !op.requireToolId?.trim()) return `${name}：请选择须持工具。`;
   if (op.how === "浮层单选") {
     if (!op.stem?.trim()) return `${name}：请填写题干。`;
     if ((op.options || []).filter((o) => o.trim()).length < 2) return `${name}：至少填写两个选项。`;
   }
-  if (op.how === "浮层确认" && !op.diagnosisList?.length) return `${name}：请填写诊断清单。`;
   return null;
 }
 
 export function validateSopLesson(input: { title: string; operations: CourseSimOp[] }): string | null {
   if (!input.title.trim()) return "请填写步骤名称。";
+  const seenIds = new Set<string>();
   for (const op of input.operations) {
     const err = validateSimOp(op);
     if (err) return err;
+    const oid = op.id.trim();
+    if (seenIds.has(oid)) return `${nameFromOp(op)}：操作编号与本步其它操作重复。`;
+    seenIds.add(oid);
   }
   return null;
 }
 
-export function simLessonBrief(les: CourseLesson) {
-  const ops = les.operations || [];
-  if (!ops.length) return "无操作";
-  const hows = [...new Set(ops.map((o) => o.how).filter(Boolean))];
-  const n = ops.reduce((a, o) => a + (o.targets?.length || 0), 0);
-  const listOn = ops.some((o) => isSceneMultiHow(o.how) && o.demoCheckList !== false);
-  const bits = [`${ops.length} 条`, hows.join(" / ")];
-  if (n) bits.push(`正选 ${n}`);
-  if (listOn) bits.push("演示清单");
-  return bits.filter(Boolean).join(" · ");
+function nameFromOp(op: CourseSimOp) {
+  return op.doneLabel.trim() || op.id.trim() || "未命名操作";
 }
 
 export function nextSimPhaseId(pack: CoursePack) {
@@ -344,7 +332,7 @@ export function sceneCheckListTitle(_list?: CourseCheckList): string {
 export function normalizeCheckList(list?: CourseCheckList): CourseCheckList | undefined {
   if (!list) return undefined;
   if (list.demo === "off" && list.practice === "off") return undefined;
-  return { title: SCENE_CHECK_LIST_TITLE, demo: list.demo, practice: list.practice };
+  return { title: "点选清单", demo: list.demo, practice: list.practice };
 }
 
 export function checkListStyleOf(list: CourseCheckList | undefined, mode: "demo" | "practice" | "exam"): CheckListStyle {
@@ -353,21 +341,62 @@ export function checkListStyleOf(list: CourseCheckList | undefined, mode: "demo"
   return list.practice;
 }
 
-/** 点选清单：仅演示，且当前操作为场景多选题且未关闭 */
+/** 点选清单：仅当前操作为场景多选 */
 export function opDemoCheckListOn(op: CourseSimOp | undefined, mode: "demo" | "practice" | "exam"): boolean {
-  return sceneCheckListStyle(op, undefined, mode) === "named";
+  return sceneCheckListStyle(op, mode) === "named";
 }
 
-/** 场景点选题右栏清单：演示逐项名称；练习/考核按课包 checkList.practice（多为 progress） */
+const DEFAULT_SCENE_CHECK_LIST: CourseCheckList = { demo: "named", practice: "progress" };
+
+/** 场景多选右栏清单：演示逐项名称；练习/考核 progress 为点一项清单出现一项；可由操作 checkList 覆盖 */
 export function sceneCheckListStyle(
   op: CourseSimOp | undefined,
-  lesson: CourseLesson | undefined,
   mode: "demo" | "practice" | "exam",
 ): CheckListStyle {
   if (!op || !isSceneMultiHow(op.how)) return "off";
-  if (mode === "demo") return op.demoCheckList !== false ? "named" : "off";
-  const style = checkListStyleOf(lesson?.checkList, mode);
-  return style === "off" ? "progress" : style;
+  const list = op.checkList || DEFAULT_SCENE_CHECK_LIST;
+  return mode === "demo" ? list.demo : list.practice;
+}
+
+type LegacyLesson = CourseLesson & {
+  camera?: string;
+  cameraId?: string;
+  checkList?: CourseCheckList;
+  implStatus?: string;
+};
+type LegacyOp = CourseSimOp & { demoCheckList?: boolean; implCatalog?: boolean };
+
+/** 步骤去掉默认机位、点选清单、实现状态；机位与清单归操作 */
+export function flattenLessonPackFields(pack: CoursePack) {
+  pack.sections.forEach((sec) => {
+    sec.lessons.forEach((rawLes) => {
+      const les = rawLes as LegacyLesson;
+      const ops = (les.operations || []) as LegacyOp[];
+      const first = ops[0];
+      if (first && !first.cameraId && les.cameraId) first.cameraId = les.cameraId;
+      const stepList = les.checkList;
+      ops.forEach((op) => {
+        if (isSceneMultiHow(op.how)) {
+          if (op.demoCheckList === false) {
+            op.checkList = normalizeCheckList({
+              demo: "progress",
+              practice: op.checkList?.practice || stepList?.practice || "progress",
+            });
+          } else if (!op.checkList && stepList) {
+            op.checkList = normalizeCheckList(stepList);
+          }
+        } else {
+          delete op.checkList;
+        }
+        delete op.demoCheckList;
+        delete op.implCatalog;
+      });
+      delete les.cameraId;
+      delete les.camera;
+      delete les.checkList;
+      delete les.implStatus;
+    });
+  });
 }
 
 export function sceneCheckListRows(
@@ -433,7 +462,6 @@ export function collectCameraIdsFromPack(pack: CoursePack | undefined): string[]
   const set = new Set<string>();
   pack?.sections.forEach((sec) =>
     sec.lessons.forEach((les) => {
-      if (les.cameraId) set.add(les.cameraId);
       les.operations?.forEach((op) => {
         if (op.cameraId) set.add(op.cameraId);
         if (op.onPass?.cameraId) set.add(op.onPass.cameraId);
@@ -574,7 +602,6 @@ export function blankSimOp(order: number): CourseSimOp {
     doneLabel: "",
     kind: "具体操作",
     how: "场景点选",
-    completion: "点一次即可",
     guide: "",
     clipNote: "",
   };
@@ -622,13 +649,7 @@ export function migratePxzAnnualPack(c: TeachCourse) {
     s.lessons.forEach((les, j) => {
       const srcLes = src.lessons[j];
       if (!srcLes) return;
-      if (srcLes.checkList) {
-        les.checkList = normalizeCheckList({ ...(les.checkList || {}), ...srcLes.checkList });
-      } else {
-        delete les.checkList;
-      }
       if (!les.sceneProps && srcLes.sceneProps) les.sceneProps = { ...srcLes.sceneProps };
-      if (srcLes.cameraId && !les.cameraId) les.cameraId = srcLes.cameraId;
       (les.operations || []).forEach((op, k) => {
         const srcOp = srcLes.operations?.[k];
         if (srcOp?.targets?.length && !op.targets?.length) {
@@ -649,8 +670,7 @@ export function migratePxzAnnualPack(c: TeachCourse) {
         if (srcOp?.confirmLabel && !op.confirmLabel) op.confirmLabel = srcOp.confirmLabel;
         if (srcOp?.onPass && !op.onPass) op.onPass = { ...srcOp.onPass };
         if (srcOp?.cameraId && !op.cameraId) op.cameraId = srcOp.cameraId;
-        if (srcOp?.demoCheckList === false) op.demoCheckList = false;
-        if (srcOp?.stem && op.how === "浮层确认" && !op.stem) op.stem = srcOp.stem;
+        if (srcOp?.checkList && !op.checkList) op.checkList = normalizeCheckList(srcOp.checkList);
         if (srcOp?.clipId && !op.clipId) op.clipId = srcOp.clipId;
         if (!op.clipId) {
           const derived = clipIdForOpId(op.id || srcOp?.id || "");
@@ -663,10 +683,40 @@ export function migratePxzAnnualPack(c: TeachCourse) {
       });
     });
   });
-  if (c.pack) rebuildPackCatalog(c.pack, PXZ_CAMERA_MASTER, PXZ_MODEL_MASTER);
+  if (c.pack) {
+    flattenLessonPackFields(c.pack);
+    rebuildPackCatalog(c.pack, PXZ_CAMERA_MASTER, PXZ_MODEL_MASTER);
+  }
 }
 
-export function migratePxzAnnualQuizzes(c: TeachCourse) {
+/** 实体 JSON 导入的课包可能只有 kind/questionType，补全 how/kind 供仿真引擎识别 */
+export function hydratePackHowFromEntity(pack: CoursePack) {
+  pack.sections.forEach((sec) => {
+    sec.lessons.forEach((les) => {
+      (les.operations || []).forEach((op) => {
+        if (!op.how?.trim()) {
+          const how = packHowFromEntity(op);
+          if (how) op.how = how;
+        }
+        const how = op.how?.trim();
+        if (how && (op.kind === "question" || op.kind === "action" || op.kind === "题目" || !op.kind)) {
+          op.kind = simOpKindFromHow(how);
+        }
+      });
+    });
+  });
+}
+
+export function migratePxzConcavePack(c: TeachCourse) {
+  if (c.id !== "pxz-concave") return;
+  c.pack = JSON.parse(JSON.stringify(PXZ_CONCAVE_PACK)) as CoursePack;
+  syncChaptersFromPack(c);
+  hydratePackHowFromEntity(c.pack);
+  flattenLessonPackFields(c.pack);
+  rebuildPackCatalog(c.pack, PXZ_CONCAVE_CAMERA_MASTER, PXZ_CONCAVE_MODEL_MASTER);
+}
+
+export function migratePxzAnnualQuizzes(c: TeachCourse, data?: TrainingData) {
   if (c.id !== "pxz-annual") return;
   let list = c.quizzes || [];
   list = list.filter((q) => {
@@ -684,10 +734,46 @@ export function migratePxzAnnualQuizzes(c: TeachCourse) {
       return;
     }
     if (!list[i].phaseId) list[i].phaseId = seed.phaseId;
+    const changed = JSON.stringify(list[i].questions) !== JSON.stringify(snap.questions);
     list[i].questions = snap.questions;
     list[i].minutes = snap.minutes;
     list[i].pass = snap.pass;
     list[i].title = snap.title;
+    if (changed && data?.session) {
+      if (data.session.quizPin) delete data.session.quizPin[seed.id];
+      if (data.session.quizRecById) delete data.session.quizRecById[seed.id];
+    }
+  });
+  c.quizzes = list;
+}
+
+export function migratePxzConcaveQuizzes(c: TeachCourse, data?: TrainingData) {
+  if (c.id !== "pxz-concave") return;
+  let list = c.quizzes || [];
+  list = list.filter((q) => {
+    if (q.kind === "sim" || q.phaseId) return true;
+    if (PXZ_CONCAVE_PHASE_QUIZ_SEEDS.some((s) => s.id === q.id)) return true;
+    return !/^pxz-concave-q\d+$/.test(q.id);
+  });
+  const seedIds = new Set(PXZ_CONCAVE_PHASE_QUIZ_SEEDS.map((s) => s.id));
+  list = list.filter((q) => !q.phaseId || seedIds.has(q.id));
+  PXZ_CONCAVE_PHASE_QUIZ_SEEDS.forEach((seed) => {
+    const i = list.findIndex((q) => q.id === seed.id);
+    const snap = JSON.parse(JSON.stringify(seed)) as TeachQuiz;
+    if (i < 0) {
+      list.push(snap);
+      return;
+    }
+    if (!list[i].phaseId) list[i].phaseId = seed.phaseId;
+    const changed = JSON.stringify(list[i].questions) !== JSON.stringify(snap.questions);
+    list[i].questions = snap.questions;
+    list[i].minutes = snap.minutes;
+    list[i].pass = snap.pass;
+    list[i].title = snap.title;
+    if (changed && data?.session) {
+      if (data.session.quizPin) delete data.session.quizPin[seed.id];
+      if (data.session.quizRecById) delete data.session.quizRecById[seed.id];
+    }
   });
   c.quizzes = list;
 }
@@ -1050,13 +1136,19 @@ function buildDefaultQuizzes(c: TeachCourse): TeachQuiz[] {
   return quizzes.slice(0, 5);
 }
 
+function rebuildKnownPackCatalog(c: TeachCourse) {
+  if (!c.pack) return;
+  if (c.id === "pxz-annual") rebuildPackCatalog(c.pack, PXZ_CAMERA_MASTER, PXZ_MODEL_MASTER);
+  if (c.id === "pxz-concave") rebuildPackCatalog(c.pack, PXZ_CONCAVE_CAMERA_MASTER, PXZ_CONCAVE_MODEL_MASTER);
+}
+
 export function ensureCoursePack(data: TrainingData, c: TeachCourse): CoursePack {
   if (c.pack) {
-    if (c.id === "pxz-annual") rebuildPackCatalog(c.pack, PXZ_CAMERA_MASTER, PXZ_MODEL_MASTER);
+    rebuildKnownPackCatalog(c);
     return c.pack;
   }
   c.pack = defaultPackForCourse(data, c);
-  if (c.id === "pxz-annual") rebuildPackCatalog(c.pack, PXZ_CAMERA_MASTER, PXZ_MODEL_MASTER);
+  rebuildKnownPackCatalog(c);
   syncChaptersFromPack(c);
   refreshLessonHrefs(c);
   return c.pack;
@@ -1118,7 +1210,7 @@ export function ensureQuizQuestionIds(quiz: TeachQuiz) {
 }
 
 /** 课程管理列表：破碎机相关课程置顶（旋回年度检修 → 结构认知） */
-const TEACH_COURSE_LIST_PRIORITY = ["pxz-annual", "crush-cogn"] as const;
+const TEACH_COURSE_LIST_PRIORITY = ["pxz-annual", "pxz-concave", "crush-cogn"] as const;
 
 export function sortTeachCoursesCrusherFirst(courses: TeachCourse[]): TeachCourse[] {
   const priority = TEACH_COURSE_LIST_PRIORITY;
@@ -1138,12 +1230,17 @@ export function migrateCourseContent(target: TrainingData) {
   target.teachCourses.forEach((c) => {
     ensureCoursePack(target, c);
     migratePxzAnnualPack(c);
+    migratePxzConcavePack(c);
+    if (c.pack) flattenLessonPackFields(c.pack);
     (c.history || []).forEach((snap) => {
       if (snap.pack && packContainsLegacyIds(snap.pack)) snap.pack = applyPackPipelineIds(snap.pack);
+      if (snap.pack) flattenLessonPackFields(snap.pack);
       if (snap.pack && c.id === "pxz-annual") rebuildPackCatalog(snap.pack, PXZ_CAMERA_MASTER, PXZ_MODEL_MASTER);
+      if (snap.pack && c.id === "pxz-concave") rebuildPackCatalog(snap.pack, PXZ_CONCAVE_CAMERA_MASTER, PXZ_CONCAVE_MODEL_MASTER);
     });
     ensureCourseQuizzes(target, c);
-    migratePxzAnnualQuizzes(c);
+    migratePxzAnnualQuizzes(c, target);
+    migratePxzConcaveQuizzes(c, target);
     ensureCourseHistory(c);
     (c.quizzes || []).forEach((q) => {
       normalizeQuiz(q, c);

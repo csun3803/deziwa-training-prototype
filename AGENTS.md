@@ -20,7 +20,10 @@
 
 `.cursor/skills/` 自 dzw-aq 完整复制，清单见 `docs/skills-from-dzw-aq.md`。
 
-本仓库专有：**`sop-course-script`**（手册 → **想法 0a** → **总体方案 0b** → 生成 → 自查；疑问先与你确认），见 `.cursor/skills/sop-course-script/SKILL.md`。
+本仓库专有：
+
+- **`sop-course-script`** — 手册 → 0a/0b → **阶段 A**（输入资料生成 md/xlsx/entity/Pack）→ **B/C** 三维对照与冻结；见 `.cursor/skills/sop-course-script/SKILL.md`
+- **`sop-course-web-publish`** — **阶段 D** 在现有 `web/` 上挂课（以 `pxz-annual` 为范本，新课见同目录 `add-course-playbook.md`）
 
 ## 启动
 
@@ -42,13 +45,15 @@ npm run dev
 
 ## 旋回年度 · 实体与课包校验
 
-实体真源：`docs/sop-course-entity-s01-s10.json`。课包种子：`web/src/data/pxzAnnualPack.ts`。改操作链后建议在仓库根目录执行：
+实体真源：`docs/旋回破碎机年度检修/sop-course-entity-s01-s10.json`。课包种子：`web/src/data/pxzAnnualPack.ts`。改操作链后建议在仓库根目录执行：
 
 ```powershell
 cd d:\My\dsy\dzw-px
 python docs\validate_all.py
 ```
 
-或分别：`validate_op_how.py`（how）、`validate_pack_entity.py`（targets / 机位 / 工具字段）。改 JSON 后同步人读文档：`python docs\build_sop_docs.py`（产出在 `docs/旋回年度检修-S01-S10-课程脚本/`，见 `docs/entity-sync.md`）。
+或分别：`docs/validate_op_how.py`（how）、`docs/validate_pack_entity.py`（targets / 机位 / 工具字段）。改 JSON 后同步人读文档：`python docs\build_sop_docs.py`（产出在各课文件夹内 `*-课程脚本/`，见 `docs/README.md`）。新建课目录见 `docs/_template-course/README.md`。
+
+多设备多课程 **modelId / cameraId** 命名与占号：`docs/pipeline-id-registry.md`、Skill `model-id-naming.md`（v2：`PXZ`+数字课码；JW 单独流水、**MD/GF/TG 共用**连续流水）。定锥改号见 `docs/定锥衬板更换/entity-sync.md`。
 
 前者核对 `how` 与 OP 数量；后者核对 `targets` / `distractors` / `requireToolId` / `cameraId`（步骤与 OP）。运行时欠项见 `docs/runtime-config-gap.md`。

@@ -5,11 +5,16 @@ import json
 import re
 from pathlib import Path
 
-from validate_pack_entity import pack_ops_by_id, pack_steps_camera
+import sys
 
 ROOT = Path(__file__).parent
+DOCS = ROOT.parent
+sys.path.insert(0, str(DOCS))
+
+from validate_pack_entity import pack_ops_by_id, pack_steps_camera
+
 JSON_PATH = ROOT / "sop-course-entity-s01-s10.json"
-PACK_TS = ROOT.parent / "web" / "src" / "data" / "pxzAnnualPack.ts"
+PACK_TS = DOCS.parent / "web" / "src" / "data" / "pxzAnnualPack.ts"
 
 
 def _label_map(pack_ids: list[str], ent_targets: list[dict]) -> list[dict]:

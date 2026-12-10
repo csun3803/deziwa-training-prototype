@@ -113,6 +113,7 @@ export function migrateSopRowsScoreFromErrorLog(target: TrainingData) {
           ? migrateErrorLog(row.deduct, "", "")
           : [];
       const deduct = log.reduce((s, e) => s + e.points, 0);
+      if (row.passed === false) return;
       if (!log.length) row.score = 100;
       else row.score = Math.max(0, 100 - deduct);
     });

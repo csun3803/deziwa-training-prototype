@@ -1146,6 +1146,29 @@ tbody tr:hover td { background: color-mix(in oklab, var(--accent) 40%, transpare
   padding: 16px;
   box-shadow: 0 12px 32px color-mix(in oklab, var(--foreground) 16%, transparent);
 }
+.sim-quiz-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.sim-quiz-head .aside-label { margin: 0; }
+.sim-quiz-veto-tag {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 3px 8px;
+  border-radius: var(--radius-md);
+  color: var(--destructive);
+  border: 1px solid color-mix(in oklch, var(--destructive) 45%, var(--border));
+  background: color-mix(in oklch, var(--destructive) 8%, var(--background));
+}
+.sim-quiz.has-veto {
+  border-color: color-mix(in oklch, var(--destructive) 35%, var(--border));
+}
 .sim-quiz h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
 .sim-quiz-opts { display: flex; flex-direction: column; gap: 6px; }
 .sim-quiz-opt {
@@ -2790,6 +2813,7 @@ details.cat-group[open] > .cat-head::after { transform: rotate(-135deg); }
 .paper-ed-bar-title .step-id { font-size: 14px; }
 .sim-op-copy .step-id { font-size: 12px; }
 .field-err { display: block; margin-top: 4px; font-size: 12px; color: var(--destructive); }
+.field-hint { display: block; margin-bottom: 4px; font-size: 12px; color: var(--muted-foreground); }
 .cat-lesson strong { font-size: 13px; font-weight: 500; }
 .cat-lesson--quiz {
   margin-top: 4px;
@@ -2863,6 +2887,15 @@ details.cat-group[open] > .cat-head::after { transform: rotate(-135deg); }
   color: inherit;
 }
 .exam-row:hover { background: var(--accent); }
+button.exam-row {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-align: inherit;
+}
 .exam-row.is-locked {
   opacity: 0.62;
   pointer-events: auto;
@@ -4594,6 +4627,16 @@ a.stat-rank:hover .stat-rank-name { color: var(--primary); }
   margin: 0;
   font-size: 12px;
   color: var(--muted-foreground);
+}
+
+.course-card .course-card-kind {
+  align-self: flex-start;
+  margin: 4px 0 0;
+}
+
+.course-card p + p,
+.course-card .course-card-kind + p {
+  margin-top: 6px;
 }
 
 textarea.field,

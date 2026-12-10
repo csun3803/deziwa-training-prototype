@@ -13,7 +13,6 @@ export const DEFAULT_DIAGNOSIS_DWELL_SEC = 5;
 export function findDiagnosisListOp(lesson: CourseLesson | undefined): CourseSimOp | undefined {
   return (
     lesson?.operations?.find((o) => o.bindFlag === "listGen" && o.diagnosisList?.length) ||
-    lesson?.operations?.find((o) => o.how === "浮层确认" && o.diagnosisList?.length) ||
     lesson?.operations?.find((o) => o.diagnosisList?.length)
   );
 }

@@ -2,6 +2,8 @@ import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { AppLink as Link } from "@/components/common/AppLink";
 import { useEffect, useRef, useState } from "react";
 import { AppChrome } from "@/components/chrome/AppChrome";
+import { Modal } from "@/components/common/Modal";
+import { StatusTag } from "@/components/common/StatusTag";
 import { SimCanvas } from "@/components/sim/SimCanvas";
 import { PxzAnnualPage } from "@/pages/sim/PxzAnnualPage";
 import { COURSES, TOOLS } from "@/data/seed";
@@ -36,7 +38,9 @@ const NAMES: Record<string, string> = {
 export function SimPage() {
   const { id = "liner" } = useParams({ strict: false }) as { id: string };
   const search = useSearch({ strict: false }) as { mode?: string };
-  if (id === "pxz-annual") return <PxzAnnualPage key={search.mode || "practice"} />;
+  if (id === "pxz-annual" || id === "pxz-concave") {
+    return <PxzAnnualPage key={`${id}-${search.mode || "practice"}`} courseId={id} />;
+  }
   return <SagSimPage id={id} />;
 }
 
@@ -49,6 +53,7 @@ function SagSimPage({ id }: { id: string }) {
   const [title, setTitle] = useState("");
   const [risk, setRisk] = useState("");
   const [badTool, setBadTool] = useState("");
+  const [examExitOpen, setExamExitOpen] = useState(false);
   const timerRef = useRef<number | null>(null);
 
   const isCogn = id === "cogn";
@@ -60,7 +65,8 @@ function SagSimPage({ id }: { id: string }) {
     if (!data || !user) return;
     if (isExam) {
       const examSess = search.sid ? sessionById(data, search.sid) : null;
-      if (examSess && sessionStatus(examSess) !== "考试中") {
+      const st = examSess ? sessionStatus(examSess) : "";
+      if (examSess && st === "已结束") {
         void navigate({ to: "/learn", search: { tab: "exam" } });
         return;
       }
@@ -91,7 +97,7 @@ function SagSimPage({ id }: { id: string }) {
         const s = d.session.sopExam;
         if (s.left == null) s.left = 15 * 60;
         s.left -= 1;
-        if (s.left <= 0) finishSop(d, "时间到，按当前过程分交卷。");
+        if (s.left <= 0) finishSop(d, s.done.liner ? "时间到，已交卷。" : "时间到，未完成全部步骤，按不及格交卷。");
       });
     }, 1000);
     return () => {
@@ -100,6 +106,24 @@ function SagSimPage({ id }: { id: string }) {
   }, [commit, isExam]);
 
   if (!data) return null;
+  const examSess = isExam && search.sid ? sessionById(data, search.sid) : isExam ? sessionById(data, "ex-liner-open") : null;
+  if (isExam && examSess && sessionStatus(examSess) === "待开考") {
+    return (
+      <AppChrome opts={{ hideHead: true, noSide: true, back: "/learn?tab=exam", title: examSess.title }}>
+        <div className="course-focus">
+          <div className="page-head">
+            <div>
+              <h2 className="course-focus-title">{examSess.title}</h2>
+              <p className="page-lead" style={{ margin: 0 }}>
+                {examSess.start || examSess.when} — {examSess.end || ""}
+              </p>
+            </div>
+            <StatusTag label="待开考" />
+          </div>
+        </div>
+      </AppChrome>
+    );
+  }
   const sess: SimSess = isExam ? data.session.sopExam : data.session.sim;
   const step = steps.find((s) => s.id === sess.step) || steps[0];
   const finished = isExam && sess.done.liner;
@@ -124,11 +148,14 @@ function SagSimPage({ id }: { id: string }) {
     const ex = search.sid ? sessionById(d, search.sid) : sessionById(d, "ex-liner-open");
     if (user && ex) {
       const row = ex.rows.find((r) => r.name === user.name);
+      const pass = !!s.done.liner && s.score >= examPassLine(ex);
       if (row) {
+        row.score = s.score;
+        row.passed = pass;
+        row.status = pass ? "已交卷" : "不及格";
         row.attemptsUsed = (row.attemptsUsed || 0) + 1;
         row.submittedAt = nowStamp();
       }
-      const pass = s.score >= examPassLine(ex);
       if (ex.paperId && ex.tplId) {
         applyPaperScoreForPlan(d, user.name, ex.tplId, ex.paperId, s.score, {
           doneAt: nowStamp(),
@@ -209,9 +236,15 @@ function SagSimPage({ id }: { id: string }) {
     <AppChrome opts={{ hideHead: true, noSide: true }}>
       <div className="sim-page">
         <div className="sim-bar">
-          <Link className="btn-back" to={backHref}>
-            返回
-          </Link>
+          {isExam && !finished ? (
+            <button type="button" className="btn-back" onClick={() => setExamExitOpen(true)} aria-label="返回">
+              返回
+            </button>
+          ) : (
+            <Link className="btn-back" to={backHref}>
+              返回
+            </Link>
+          )}
           <strong>{course.title}</strong>
           <span className="meta">{meta}</span>
           {isExam && !finished ? <span className="num exam-timer">{mm}:{ss}</span> : null}
@@ -323,6 +356,25 @@ function SagSimPage({ id }: { id: string }) {
           </aside>
         </div>
       </div>
+      {examExitOpen ? (
+        <Modal
+          title="离开将自动交卷"
+          extraClass="modal-sim-milestone is-fail"
+          onClose={() => setExamExitOpen(false)}
+          okLabel="确认交卷并离开"
+          onConfirm={() => {
+            commit((d) => {
+              finishSop(d, d.session.sopExam.done.liner ? "已交卷。" : "未完成全部步骤，按不及格交卷。");
+            });
+            void navigate({ to: "/learn", search: { tab: "exam" } });
+          }}
+        >
+          <p>考核中途不可退出。确认离开后将自动交卷。</p>
+          <p className="muted" style={{ marginTop: 8 }}>
+            未完成全部步骤将记为不及格，不以当前过程分判定合格。
+          </p>
+        </Modal>
+      ) : null}
     </AppChrome>
   );
 }

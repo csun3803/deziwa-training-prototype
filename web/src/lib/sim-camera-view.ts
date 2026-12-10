@@ -1,4 +1,5 @@
 import type { PxzStep } from "@/data/pxzAnnual";
+import { isFloatChoiceOp } from "@/lib/op-how-map";
 import { currentOpIdResolved, resolveOpId, resolveQuizId, type SimRuntimeState } from "@/lib/sim-op-engine";
 import type { CourseLesson, CourseSimOp } from "@/types/training";
 
@@ -13,6 +14,10 @@ export const CAM_ID_TO_VIEW: Record<string, string> = {
   "JW007": "overview",
   "JW008": "hopper",
   "JW009": "discharge",
+  JWPXZ02001: "concave-over",
+  JWPXZ02002: "concave-layer",
+  JWPXZ02003: "concave-pour",
+  JWPXZ02004: "concave-gap",
 };
 
 const LESSON_CAMERA_ZH: Record<string, string> = {
@@ -25,6 +30,10 @@ const LESSON_CAMERA_ZH: Record<string, string> = {
   厂区全景: "overview",
   "受料斗 / 腔上": "hopper",
   出料仓: "discharge",
+  破碎腔俯视: "concave-over",
+  一层衬板作业: "concave-layer",
+  浇注侧视: "concave-pour",
+  层间间隙: "concave-gap",
 };
 
 export function cameraIdToView(cameraId: string | undefined): string | null {
@@ -32,12 +41,18 @@ export function cameraIdToView(cameraId: string | undefined): string | null {
   return CAM_ID_TO_VIEW[cameraId] || null;
 }
 
+/** 步骤机位：课包 lesson.cameraId / 中文 camera / 第一条操作 */
 export function lessonCameraToView(lesson: CourseLesson | undefined): string | null {
   if (!lesson) return null;
   const fromId = cameraIdToView(lesson.cameraId);
   if (fromId) return fromId;
   if (lesson.camera) return LESSON_CAMERA_ZH[lesson.camera] || null;
-  return null;
+  return firstOpCameraToView(lesson);
+}
+
+/** 进入步骤：第一条操作的机位 */
+export function firstOpCameraToView(lesson: CourseLesson | undefined): string | null {
+  return cameraIdToView(lesson?.operations?.[0]?.cameraId);
 }
 
 function opIndex(lesson: CourseLesson, step: PxzStep, state: SimRuntimeState) {
@@ -71,14 +86,14 @@ export function viewFromPack(
 
   for (let i = ops.length - 1; i >= 0; i--) {
     const op = ops[i];
-    if (op.how !== "浮层单选" && op.kind !== "浮层选择题") continue;
+    if (!isFloatChoiceOp(op)) continue;
     const qid = resolveQuizId(op, step);
     if (!qid || !state.quizOk[qid]) continue;
     const passCam = op.onPass?.cameraId;
     if (passCam && i < idx) return cameraIdToView(passCam);
   }
 
-  return lessonCameraToView(lesson) || step.view;
+  return lessonCameraToView(lesson) || firstOpCameraToView(lesson) || step.view;
 }
 
 function nextBeat(step: PxzStep, flags: Record<string, boolean>) {

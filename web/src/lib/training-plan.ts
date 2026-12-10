@@ -149,7 +149,7 @@ export function defaultExamRule(paper: Paper, data?: TrainingData, post?: string
     windowMode: "open",
     start: "",
     end: "",
-    pass: paper.pass || defs.pass,
+    pass: defs.pass,
     minutes: defs.minutes,
     attempts: 1,
     makeup: true,
@@ -275,7 +275,7 @@ export function applyPaperScoreForPlan(
     t.progress = 100;
     t.doneAt = part.doneAt;
     t.scoreRef = scoreRef;
-    t.status = pending ? "待批阅" : score >= line ? "已完成" : "不及格";
+    t.status = pending ? "待批阅" : er?.passed === false ? "不及格" : score >= line ? "已完成" : "不及格";
   });
   syncPlanTaskStatus(data, planId, person);
 }
@@ -450,7 +450,7 @@ export function personInstStatus(data: TrainingData, instId: string, name: strin
       if (ph === "待考") return "待考";
       if (ph === "待批阅" || ph === "已提交") return "待批阅";
       if (ph === "已批阅") return "已完成";
-      if (ph === "缺考") return "逾期";
+      if (ph === "逾期") return "逾期";
       fallback = ph;
     }
     return fallback;

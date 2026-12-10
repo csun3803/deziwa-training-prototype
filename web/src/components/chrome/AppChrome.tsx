@@ -215,7 +215,7 @@ export function AppChrome({ children, opts }: { children?: ReactNode; opts?: Chr
         <header className="topbar dark-nav">
           <div className="brand">
             <LogoMark />
-            <strong>孪生三维仿真培训（学员）</strong>
+            <strong>孪生三维仿真培训</strong>
           </div>
           <TopMeta />
         </header>

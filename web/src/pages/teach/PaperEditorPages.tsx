@@ -238,7 +238,7 @@ export function PaperEditorPage() {
           <div>
             <h2 className="course-focus-title">{p.title}</h2>
             <p className="muted">
-              实训考试内容在关联实训课程中维护；本场次及格线与时长由培训班次配置。
+              实训考试内容在关联实训课程中维护；及格线、时长在任务派发新建考试时配置。
             </p>
           </div>
           <div className="paper-ed-bar-act">
@@ -1114,7 +1114,7 @@ export function PaperPreviewPage() {
             sections={sections}
             meta={
               <>
-                {p.kind} · {qs.length} 题 · {p.minutes} 分钟 · 及格 {p.pass}
+                {p.kind} · {qs.length} 题
                 {p.simCourseId ? (
                   <>
                     {" · 实训 "}
