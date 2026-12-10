@@ -81,7 +81,7 @@ const PXZ_CONCAVE_SECTIONS = [
           title: "覆盖偏心套区",
           href,
           risk: "切割碎屑或背衬落入偏心套会损伤铜套与摩擦副。",
-          camera: "JWPXZ02002",
+          camera: "一层衬板作业",
           cameraId: "JWPXZ02002",
           manualRef: "手册 5.7.1",
           operations: [
@@ -115,7 +115,7 @@ const PXZ_CONCAVE_SECTIONS = [
           title: "切开衬板接缝",
           href,
           risk: "热喷切割切入壳体会削弱中架体强度。氧乙炔/热喷切割须办热工作业许可并佩戴防护用品；切割旧衬板及残留背衬可能释放有毒或刺激性烟气，按背衬（Korrobond 65）MSDS 与动火规定防护。",
-          camera: "JWPXZ02002",
+          camera: "一层衬板作业",
           cameraId: "JWPXZ02002",
           manualRef: "手册 5.7.2②",
           operations: [
@@ -130,7 +130,7 @@ const PXZ_CONCAVE_SECTIONS = [
           title: "吊出首块衬板",
           href,
           risk: "吊点不牢、吊物下方有人，起吊造成挤压或砸伤。",
-          camera: "JWPXZ02002",
+          camera: "一层衬板作业",
           cameraId: "JWPXZ02002",
           manualRef: "手册 5.7.2③",
           operations: [
@@ -147,7 +147,7 @@ const PXZ_CONCAVE_SECTIONS = [
           title: "拆完一层衬板",
           href,
           risk: "层内残留块未清，影响背衬施工质量。",
-          camera: "JWPXZ02002",
+          camera: "一层衬板作业",
           cameraId: "JWPXZ02002",
           manualRef: "手册 5.7.2④",
           operations: [
@@ -160,7 +160,7 @@ const PXZ_CONCAVE_SECTIONS = [
           title: "拆除其余衬板层",
           href,
           risk: "须自下而上逐层拆除，注意吊运清场。",
-          camera: "JWPXZ02002",
+          camera: "一层衬板作业",
           cameraId: "JWPXZ02002",
           manualRef: "手册 5.7.2④",
           operations: [
@@ -209,7 +209,7 @@ const PXZ_CONCAVE_SECTIONS = [
           title: "安装一层衬板",
           href,
           risk: "未先放垫板填料、衬板未推靠壳体或封缝不严，背衬泄漏或衬板挤紧。",
-          camera: "JWPXZ02002",
+          camera: "一层衬板作业",
           cameraId: "JWPXZ02002",
           manualRef: "手册 5.7.3③～⑤；垂直接缝 6～16 mm",
           operations: [
@@ -226,7 +226,7 @@ const PXZ_CONCAVE_SECTIONS = [
           title: "浇注一层背衬",
           href,
           risk: "浇注高度不当、重缝或配比错误导致背衬失效、衬板松动。",
-          camera: "JWPXZ02003",
+          camera: "浇注侧视",
           cameraId: "JWPXZ02003",
           manualRef: "手册 5.7.3⑥⑦",
           operations: [
@@ -240,7 +240,7 @@ const PXZ_CONCAVE_SECTIONS = [
           title: "安装其余衬板层",
           href,
           risk: "层间填料不足或环衬板下口间隙不够，影响上层安装与环衬板就位。",
-          camera: "JWPXZ02004",
+          camera: "层间间隙",
           cameraId: "JWPXZ02004",
           manualRef: "手册 5.7.3⑧⑨",
           operations: [
@@ -257,7 +257,7 @@ const PXZ_CONCAVE_SECTIONS = [
           title: "割除吊耳",
           href,
           risk: "吊耳遗留影响投料或划伤皮带。",
-          camera: "JWPXZ02002",
+          camera: "一层衬板作业",
           cameraId: "JWPXZ02002",
           manualRef: "手册 5.7.3⑩",
           operations: [

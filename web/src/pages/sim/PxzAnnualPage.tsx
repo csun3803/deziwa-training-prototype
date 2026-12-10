@@ -458,7 +458,9 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
       barrierHoist: barrierHoistFromPack(packLesson, step, simState),
       showNameplates: false,
       showConcaveLayer: isConcave,
-      cavityOpen: isConcave && (!!quizOk.Q00 || collected.includes("MDPXZ02044") || collected.includes("MDPXZ02044")),
+      cavityOpen:
+        isConcave &&
+        (!!quizOk.Q00 || collected.includes("MDPXZ02001") || collected.includes("MDPXZ02002")),
       sceneTargets: (currentPackOp?.targets || []).map((t) => t.modelId).filter(Boolean) as string[],
       stepId,
     }),

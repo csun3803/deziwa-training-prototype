@@ -317,7 +317,7 @@ export interface CoursePack {
   /** 如 demoThroughStep：演示可推进到的最后一步 */
   meta?: { demoThroughStep?: string; practiceThroughStep?: string; examThroughStep?: string };
   sections: { title: string; lessons: CourseLesson[]; phaseId?: string; quizId?: string }[];
-  files: { name: string; size: string; by: string; date: string; kind: string }[];
+  files: { name: string; size: string; by: string; date: string; kind: string; url?: string }[];
   /** 本课用到的场景 Actor、工具等待绑定编号 */
   models?: CourseModelEntry[];
   /** 本课机位编号与名称 */

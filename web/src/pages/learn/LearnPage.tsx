@@ -28,7 +28,7 @@ import {
 } from "@/lib/domain";
 import { isSopOnlyKind, normalizePaperKind } from "@/lib/paper-kind";
 import type { ExamSession } from "@/types/training";
-import { learnerCourseCardMeta, learnerPlanOpenTodos } from "@/lib/learner-plan-access";
+import { learnerCourseCardMeta, learnerPlanOpenTodos, sortLearnerCourseList } from "@/lib/learner-plan-access";
 import { learnerObjectRemind } from "@/lib/plan-remind";
 import { ArchiveBoard } from "@/pages/archive/ArchivePage";
 
@@ -53,7 +53,11 @@ export function LearnPage() {
 
   if (!data || !user) return null;
 
-  const courses = learnerCourses(data).filter((c) => !kw || c.title.indexOf(kw) >= 0);
+  const courses = sortLearnerCourseList(
+    data,
+    user.name,
+    learnerCourses(data).filter((c) => !kw || c.title.indexOf(kw) >= 0),
+  );
   const todos = learnerPlanOpenTodos(data, user.name);
 
   return (

@@ -5,6 +5,7 @@ import {
   createCrusherModel,
   CRUSHER_VIEWS,
   CONCAVE_REVEAL_ON_COLLECT,
+  CONCAVE_VISIBLE_WHEN_COLLECTED,
   concaveCueGone,
   concaveRevealPlaced,
   concaveStepNo,
@@ -351,15 +352,16 @@ function build(
       model.concaveLayer.traverse((obj) => {
         const cue = obj.userData.concaveCue as string | undefined;
         if (!cue) return;
-        if (cue === "MDPXZ02044" || cue === "MDPXZ02044") {
+        if (CONCAVE_VISIBLE_WHEN_COLLECTED.has(cue)) {
           obj.visible = collectedSet.has(cue);
           return;
         }
         if (
-          cue === "MDPXZ02045" &&
-          (collectedSet.has("MDPXZ02044") ||
-            collectedSet.has("MDPXZ02034") ||
+          cue === "MDPXZ02025" &&
+          (collectedSet.has("MDPXZ02026") ||
             collectedSet.has("MDPXZ02035") ||
+            collectedSet.has("MDPXZ02036") ||
+            collectedSet.has("MDPXZ02037") ||
             concaveStepNo(visual.stepId) > 13)
         ) {
           obj.visible = false;

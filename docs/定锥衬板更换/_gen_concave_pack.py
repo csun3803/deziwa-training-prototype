@@ -15,9 +15,9 @@ data = json.loads(ENTITY.read_text(encoding="utf-8"))
 
 CAM_ZH = {
     "JWPXZ02001": "破碎腔俯视",
-    "JWPXZ02005": "一层衬板作业",
-    "JWPXZ02033": "浇注侧视",
-    "JWPXZ02034": "层间间隙",
+    "JWPXZ02002": "一层衬板作业",
+    "JWPXZ02003": "浇注侧视",
+    "JWPXZ02004": "层间间隙",
 }
 
 

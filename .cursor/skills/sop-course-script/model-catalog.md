@@ -13,17 +13,18 @@
 | **UE** | 绑定类看 **sceneNote** + 场景说明，在壳体/腔体上挂碰撞、高亮或状态；**通信 id 与 Web 一致** |
 | **Web / 程序** | 读 JSON / Pack `targets[].modelId`，不读 05 表 |
 
-## 05 表列（五列）
+## 05 表列（六列）
 
 | 列 | 内容 |
 |---|---|
 | 模型编号 | `MD*` / `GF*` / `TG*` / `JW*`（机位不在 05，在步骤 JSON `cameraId`） |
 | 模型名称 | 与 `course.models[].label`、操作 `targets[].label` 一致 |
+| **CAD物料编码** | 破碎站安装图纸 **G 号**（`docs/pxz-model-cad-rules.json` + `pxz_cad_material.py`）；名称已带 `G00612B` 等则直接提取。**手持 TG、脚手架/焊机/吊索等通用 GF、UE 热区** 填 `—`；可覆写 `course.models[].cadMaterialCode` |
 | 作用或呈现效果 | `sceneNote`（或 `sceneDesc`）：须写清**三维要看到什么**；绑定类须写 **UE 如何在场景中体现** |
 | 场景说明 | 汇总出现于哪些步骤（点选 / 干扰 / 须持工具 / 答对后出现） |
 | **出模/场景绑定** | `模型师出模` 或 `UE场景绑定（不单建网格）` |
 
-**范围**：课内出现在操作链或显露逻辑中的**全部 modelId**（正选、干扰、`requireToolId`、`onPass.revealModelIds` 等）。**不是**「仅模型师交付件」子集。
+**范围**：**学员操作过程**中出现在操作链或显露逻辑里的**全部 modelId**（正选、干扰、`requireToolId`、`onPass.revealModelIds` 等）。场景开发可另加**仅展示用**几何（腔体外壳、氛围等），通常无 pipeline 号、**不进 05**。人读 Excel 在 `00-说明` 与 **05 表首**有同样说明。
 
 04-操作、Pack、`PipelineIds` 与 05 使用**同一套 modelId**。
 

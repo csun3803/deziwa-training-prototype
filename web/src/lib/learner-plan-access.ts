@@ -109,6 +109,47 @@ export function learnerPlanOpenTodos(data: TrainingData, name: string): LearnerT
   });
 }
 
+/** 课程中心卡片排序：逾期(0) → 进行(1) → 完成(2)；同档按任务派发 publishedAt/createdAt 倒序 */
+export function learnerCourseCardSortRank(data: TrainingData, name: string, courseId: string) {
+  const tasks = data.personTasks.filter(
+    (t) => t.person === name && t.objectId === courseId && normalizeTplTaskType(t.type) === "课程",
+  );
+  const open = tasks.filter((t) => t.status !== "已完成" && t.status !== "免修");
+  let bucket = 1;
+  if (tasks.length && !open.length) bucket = 2;
+  else {
+    for (const pt of open) {
+      const inst = planTplById(data, pt.planId);
+      const r = dueRemind(pt.due, instRemindProfile(data, inst));
+      if (r?.kind === "逾期" || pt.status === "逾期") {
+        bucket = 0;
+        break;
+      }
+    }
+  }
+  let dispatchAt = "";
+  for (const pt of tasks) {
+    const dj = dispatchJobById(data, pt.planId);
+    const at = dj?.publishedAt || dj?.createdAt || "";
+    if (at > dispatchAt) dispatchAt = at;
+  }
+  return { bucket, dispatchAt };
+}
+
+export function sortLearnerCourseList<T extends { id: string; title: string }>(
+  data: TrainingData,
+  name: string,
+  courses: T[],
+): T[] {
+  return courses.slice().sort((a, b) => {
+    const sa = learnerCourseCardSortRank(data, name, a.id);
+    const sb = learnerCourseCardSortRank(data, name, b.id);
+    if (sa.bucket !== sb.bucket) return sa.bucket - sb.bucket;
+    if (sa.dispatchAt !== sb.dispatchAt) return sb.dispatchAt.localeCompare(sa.dispatchAt);
+    return a.title.localeCompare(b.title, "zh");
+  });
+}
+
 export function learnerCourseCardMeta(data: TrainingData, name: string, courseId: string) {
   const tasks = data.personTasks.filter(
     (t) => t.person === name && t.objectId === courseId && normalizeTplTaskType(t.type) === "课程",

@@ -2,6 +2,7 @@ import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { AppLink as Link } from "@/components/common/AppLink";
 import { useEffect, useState, type ReactNode } from "react";
 import { AppChrome } from "@/components/chrome/AppChrome";
+import { Modal } from "@/components/common/Modal";
 import { CoverArt } from "@/components/chrome/CoverArt";
 import { StatusTag } from "@/components/common/StatusTag";
 import { useTrainingData, useUser } from "@/hooks/useTrainingData";
@@ -51,6 +52,13 @@ import {
   formatLearnDuration,
 } from "@/lib/learner-learn-record";
 import { effectivePracticePassLine, normalizeCourseScoring } from "@/lib/sim-scoring";
+import {
+  courseFileCanDownload,
+  courseFileCanPreview,
+  courseFilePreviewHref,
+  triggerCourseFileDownload,
+  type CoursePackFile,
+} from "@/lib/course-files";
 
 export function CoursePage() {
   const { id } = useParams({ strict: false }) as { id: string };
@@ -59,6 +67,7 @@ export function CoursePage() {
   const user = useUser();
   const navigate = useNavigate();
   const [fileKw, setFileKw] = useState("");
+  const [filePreview, setFilePreview] = useState<CoursePackFile | null>(null);
   const [quizMsg, setQuizMsg] = useState("");
   const [answers, setAnswers] = useState<Record<string, number | number[]>>({});
   const [quizReview, setQuizReview] = useState<{ score: number; passed: boolean; rows: QuizReviewRow[] } | null>(null);
@@ -278,12 +287,10 @@ export function CoursePage() {
         <span className="cat-quiz-mark">测</span>
         <strong>{qz.title}</strong>
         {done ? (
-          <StatusTag label="已完成" />
-        ) : (
-          <span className="tag tag-mute" style={{ marginLeft: "auto" }}>
-            {qz.questions.length} 题 · 及格 {qz.pass}
+          <span style={{ marginLeft: "auto" }}>
+            <StatusTag label="已完成" />
           </span>
-        )}
+        ) : null}
       </Link>
     );
   }
@@ -394,7 +401,7 @@ export function CoursePage() {
           <section className="course-sim-cta" aria-label="实训入口">
             <div className="course-sim-cta-copy">
               <strong>三维实训</strong>
-              <p className="muted">可先「演示学习」熟悉步骤，再在练习中闯关计进度。</p>
+              <p className="muted">演示学习推进学习进度；完成学习且练习达标后结课。</p>
             </div>
             <div className="course-sim-cta-btns">
               <Link className="btn" to={simDemoHref}>
@@ -498,7 +505,11 @@ export function CoursePage() {
                       >
                         <span className="cat-quiz-mark">测</span>
                         <strong>{qz.title}</strong>
-                        {done ? <StatusTag label="已完成" /> : <span className="tag tag-mute">{qz.questions.length} 题</span>}
+                        {done ? (
+                          <span style={{ marginLeft: "auto" }}>
+                            <StatusTag label="已完成" />
+                          </span>
+                        ) : null}
                       </Link>
                     );
                   })}
@@ -713,6 +724,7 @@ export function CoursePage() {
                 <th>大小</th>
                 <th>创建者</th>
                 <th>创建日期</th>
+                <th className="col-act">操作</th>
               </tr>
             </thead>
             <tbody>
@@ -727,11 +739,43 @@ export function CoursePage() {
                     <td className="num">{f.size}</td>
                     <td>{f.by}</td>
                     <td className="num">{f.date}</td>
+                    <td className="col-act">
+                      {courseFileCanPreview(f) ? (
+                        <button type="button" className="btn-link" onClick={() => setFilePreview(f)}>
+                          查看
+                        </button>
+                      ) : (
+                        <span className="muted">—</span>
+                      )}
+                      {courseFileCanDownload(f) ? (
+                        <>
+                          {" "}
+                          <button type="button" className="btn-link" onClick={() => triggerCourseFileDownload(id, f)}>
+                            下载
+                          </button>
+                        </>
+                      ) : null}
+                    </td>
                   </tr>
                 ))}
             </tbody>
           </table>
         </div>
+        {filePreview ? (
+          <Modal
+            title={filePreview.name}
+            okLabel="关闭"
+            wide
+            extraClass="modal-form modal-file-preview"
+            onClose={() => setFilePreview(null)}
+          >
+            <iframe
+              title={filePreview.name}
+              src={courseFilePreviewHref(id, filePreview)}
+              style={{ width: "100%", height: "min(70vh, 640px)", border: "0", borderRadius: 8 }}
+            />
+          </Modal>
+        ) : null}
       </>
     );
   } else {

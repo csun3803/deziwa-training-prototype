@@ -19,6 +19,7 @@
 | `validate_all.py` | 跑 how + 课包对齐 |
 | `validate_op_how.py` / `validate_pack_entity.py` | 分课校验（在 `COURSES` 注册新课） |
 | `build_sop_docs.py` | 导出各课人读 md/xlsx |
+| `pxz_cad_material.py` + `pxz-model-cad-rules.json` | 05-模型清单 **CAD物料编码**（破碎站安装图纸 G 号；通用工装/手持填 `—`） |
 | `frontend-style.md`、`prototype-交互约定.md` | 全仓库前端与交互约定 |
 | `runtime-config-gap.md` | Web 运行时硬编码缺口 |
 | [`产品设计_仿真培训/`](产品设计_仿真培训/) | 平台 PRD / 逻辑模型 / 验收（现行产品设计流） |

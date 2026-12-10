@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 from openpyxl import Workbook
@@ -15,7 +16,14 @@ from ue_s01_s10_clips import (
     step_demo_anim,
 )
 
-HERE = Path(__file__).parent
+_HERE = Path(__file__).parent
+_DOCS_ROOT = _HERE.parent
+if str(_DOCS_ROOT) not in sys.path:
+    sys.path.insert(0, str(_DOCS_ROOT))
+
+from pxz_cad_material import cad_column_for_catalog_row
+
+HERE = _HERE
 JSON_PATH = HERE / "sop-course-entity-s01-s10.json"
 PHASE_QUIZ_PATH = HERE / "pxz-phase-quiz-seeds.json"
 S01_S10_DIR = HERE / "旋回年度检修-S01-S10-课程脚本"
@@ -27,6 +35,11 @@ XLSX_OMIT_SHEETS: set[str] = set()
 
 # 05-模型清单是否补「仅出现在操作链、未写入 course.models」的 modelId（少见）。
 INCLUDE_USAGE_EXTRAS = True
+
+MODEL_CATALOG_SHEET_NOTE = (
+    "【范围】本表为学员在操作过程中需要交互、判分或与步骤绑定的模型（Web/UE 用 modelId 通信）。"
+    "开发搭建场景时可能另加仅用于展示腔体外形、氛围、示意等的模型，一般无 pipeline 编号、不在本表。"
+)
 
 DEFAULT_UE_BIND_PURPOSE = (
     "点选/通信编号；模型师不单建该网格。"
@@ -319,6 +332,33 @@ def write_sheet(wb: Workbook, name: str, headers: list[str], rows: list[list]) -
     autosize(ws)
 
 
+def write_sheet_model_catalog(
+    wb: Workbook, headers: list[str], rows: list[list], note: str = MODEL_CATALOG_SHEET_NOTE
+) -> None:
+    """05-模型清单：表首说明范围（与 00-说明「模型清单」项一致）。"""
+    ws = wb.create_sheet("05-模型清单")
+    ncol = max(len(headers), 1)
+    ws.merge_cells(start_row=1, start_column=1, end_row=2, end_column=ncol)
+    cell = ws.cell(1, 1, note)
+    cell.alignment = WRAP
+    cell.font = Font(size=10)
+    hdr_row = 4
+    for i, hdr in enumerate(headers, 1):
+        ws.cell(hdr_row, i, hdr)
+    for r, row in enumerate(rows, hdr_row + 1):
+        for c, v in enumerate(row, 1):
+            ws.cell(r, c, v if v not in (None, "") else "—")
+    last_row = hdr_row + max(len(rows), 0)
+    for c in range(1, ncol + 1):
+        ws.cell(hdr_row, c).font = HEAD
+        ws.cell(hdr_row, c).fill = HEAD_FILL
+    ws.row_dimensions[hdr_row].height = 22
+    ws.freeze_panes = f"A{hdr_row + 1}"
+    if last_row > hdr_row and ncol >= 1:
+        ws.auto_filter.ref = f"A{hdr_row}:{get_column_letter(ncol)}{last_row}"
+    autosize(ws, max_w=72)
+
+
 SECTION_FONT = Font(bold=True, size=11)
 SECTION_FILL = PatternFill("solid", fgColor="E8EEF4")
 
@@ -501,6 +541,7 @@ def build_model_catalog_rows(
         return [
             mid,
             name,
+            cad_column_for_catalog_row(mid, name, model),
             purpose,
             usage.get(mid) or "—",
             role,
@@ -815,8 +856,10 @@ def build_workbook_info_rows(course: dict) -> list[list[str]]:
         ["操作类型", "04-操作 单列五种 how，不再分「类型」「做法」；与 Web 管理端下拉一致"],
         [
             "模型清单",
-            "见 05-模型清单：课内 Web/UE 通信用到的全部 modelId（含点选正选、干扰、持工具、答对后显露）。"
-            "列：作用或呈现效果；场景说明；出模/场景绑定（模型师出模 vs UE 在场景中绑热区/逻辑体，不单建网格）。"
+            "见 05-模型清单：**学员操作过程中**需要交互、判分或与步骤绑定的 modelId"
+            "（点选、干扰、须持工具、答对后显露等）。"
+            "开发/UE 为场景效果可能另加**仅展示用**模型（腔体外壳、氛围件等），通常无 pipeline 编号、**不在本表**。"
+            "列：CAD物料编码；作用或呈现效果；场景说明；出模/场景绑定。"
             "04-操作与 JSON targets 仍以 modelId 为准。",
         ],
         ["UE 动画", "见 09-UE动画（animationId、clipId 为英文资源名）"],
@@ -935,10 +978,16 @@ def write_xlsx(pack: dict) -> None:
         ],
         pack["op_rows"],
     )
-    write_sheet(
+    write_sheet_model_catalog(
         wb,
-        "05-模型清单",
-        ["模型编号", "模型名称", "作用或呈现效果", "场景说明", "出模/场景绑定"],
+        [
+            "模型编号",
+            "模型名称",
+            "CAD物料编码",
+            "作用或呈现效果",
+            "场景说明",
+            "出模/场景绑定",
+        ],
         pack["target_rows"],
     )
     write_sheet(
@@ -1079,8 +1128,17 @@ def write_md(pack: dict) -> None:
         "",
         "## 模型清单",
         "",
+        "本表为**学员操作过程**中需交互、判分的模型；场景开发中可能另有仅用于展示效果的模型（一般无 pipeline 编号、不列入下表）。",
+        "",
         md_table(
-            ["模型编号", "模型名称", "作用或呈现效果", "场景说明", "出模/场景绑定"],
+            [
+                "模型编号",
+                "模型名称",
+                "CAD物料编码",
+                "作用或呈现效果",
+                "场景说明",
+                "出模/场景绑定",
+            ],
             pack.get("target_rows") or [],
         ),
         "",

@@ -265,51 +265,57 @@ export type CrusherBuilt = {
 };
 
 const CONCAVE_HIDE_ON_COLLECT = new Set([
-  "MDPXZ02044",
-  "MDPXZ02051",
-  "MDPXZ02044",
-  "MDPXZ02051",
-  "MDPXZ02044",
-  "MDPXZ02051",
-  "MDPXZ02045",
-  "MDPXZ02044",
-  "MDPXZ02044",
-  "MDPXZ02051",
-  "MDPXZ02045",
-  "MDPXZ02044",
+  "MDPXZ02006",
+  "MDPXZ02007",
+  "MDPXZ02008",
+  "MDPXZ02011",
+  "MDPXZ02014",
+  "MDPXZ02015",
+  "MDPXZ02016",
+  "MDPXZ02017",
+  "MDPXZ02018",
+  "MDPXZ02019",
+  "MDPXZ02020",
+  "MDPXZ02021",
+  "MDPXZ02022",
 ]);
 
-/** 点选后才显现：新衬板一块一块放；后续封缝/浇注/吊耳等到该 OP 才出现，避免叠在未拆旧板上抢点 */
+/** 点选后才显现：新衬板一块一块放；封缝/浇注/吊耳等到该 OP 才出现 */
 export const CONCAVE_REVEAL_ON_COLLECT = new Set([
-  "MDPXZ02044",
-  "MDPXZ02044",
-  "MDPXZ02051",
-  "MDPXZ02045",
-  "MDPXZ02044",
-  "MDPXZ02044",
-  "MDPXZ02051",
-  "MDPXZ02044",
+  "MDPXZ02026",
+  "MDPXZ02027",
+  "MDPXZ02028",
+  "MDPXZ02029",
+  "MDPXZ02030",
+  "MDPXZ02031",
+  "MDPXZ02032",
+  "MDPXZ02033",
   "MDPXZ02034",
   "MDPXZ02035",
-  "MDPXZ02045",
-  "MDPXZ02044",
+  "MDPXZ02036",
+  "MDPXZ02037",
+  "MDPXZ02025",
+  "MDPXZ02014",
 ]);
 
-/** 跳步时按当前步骤藏已拆除件，避免与新衬板叠在同一位置抢点选 */
+/** 跳步时按当前步骤藏已拆除件 */
 export const CONCAVE_GONE_AFTER_STEP: Record<string, string> = {
-  MDPXZ02044: "S04",
-  MDPXZ02051: "S04",
-  MDPXZ02044: "S04",
-  MDPXZ02051: "S06",
-  MDPXZ02044: "S07",
-  MDPXZ02051: "S07",
-  MDPXZ02045: "S07",
-  MDPXZ02044: "S07",
-  MDPXZ02044: "S08",
-  MDPXZ02051: "S08",
-  MDPXZ02045: "S08",
-  MDPXZ02044: "S09",
+  MDPXZ02006: "S04",
+  MDPXZ02007: "S04",
+  MDPXZ02008: "S04",
+  MDPXZ02011: "S06",
+  MDPXZ02015: "S07",
+  MDPXZ02016: "S07",
+  MDPXZ02017: "S07",
+  MDPXZ02018: "S07",
+  MDPXZ02019: "S08",
+  MDPXZ02020: "S08",
+  MDPXZ02021: "S08",
+  MDPXZ02022: "S09",
 };
+
+/** Q00 / 覆盖物等：答对或点选后才显示 */
+export const CONCAVE_VISIBLE_WHEN_COLLECTED = new Set(["MDPXZ02001", "MDPXZ02002", "MDPXZ02004"]);
 
 export function concaveStepNo(stepId: string | undefined) {
   const n = Number(String(stepId || "").replace(/^S/i, ""));
@@ -325,18 +331,20 @@ export function concaveCueGone(cue: string, stepId: string | undefined, collecte
 
 /** 安装件：该步骤之后即使跳步未点选也保持就位 */
 export const CONCAVE_REVEAL_FROM_STEP: Record<string, string> = {
-  MDPXZ02044: "S11",
-  MDPXZ02044: "S11",
-  MDPXZ02051: "S11",
-  MDPXZ02045: "S11",
-  MDPXZ02044: "S11",
-  MDPXZ02044: "S11",
-  MDPXZ02051: "S12",
-  MDPXZ02044: "S13",
+  MDPXZ02026: "S11",
+  MDPXZ02027: "S11",
+  MDPXZ02028: "S11",
+  MDPXZ02029: "S11",
+  MDPXZ02030: "S11",
+  MDPXZ02025: "S11",
+  MDPXZ02031: "S11",
+  MDPXZ02032: "S12",
+  MDPXZ02033: "S13",
   MDPXZ02034: "S13",
   MDPXZ02035: "S13",
-  MDPXZ02045: "S13",
-  MDPXZ02044: "S14",
+  MDPXZ02036: "S13",
+  MDPXZ02037: "S13",
+  MDPXZ02014: "S14",
 };
 
 export function concaveRevealPlaced(cue: string, stepId: string | undefined, collected: Set<string>) {
@@ -406,7 +414,11 @@ function addConcaveTrainingPicks(
     const plate = makeNameplate(label, Math.min(1.2, Math.max(0.72, size[2] + 0.15)), nameplates);
     plate.position.set(size[0] + 0.04, size[1] + 0.08, 0);
     g.add(plate);
-    if (CONCAVE_HIDE_ON_COLLECT.has(id) || CONCAVE_REVEAL_ON_COLLECT.has(id) || id === "MDPXZ02044" || id === "MDPXZ02044") {
+    if (
+      CONCAVE_HIDE_ON_COLLECT.has(id) ||
+      CONCAVE_REVEAL_ON_COLLECT.has(id) ||
+      CONCAVE_VISIBLE_WHEN_COLLECTED.has(id)
+    ) {
       g.userData.concaveCue = id;
     }
     return g;
@@ -420,7 +432,11 @@ function addConcaveTrainingPicks(
     const plate = makeNameplate(label, Math.min(1.15, Math.max(0.7, size[0] + 0.2)), nameplates);
     plate.position.set(0, size[1] + 0.12, 0.18);
     g.add(plate);
-    if (CONCAVE_HIDE_ON_COLLECT.has(id) || CONCAVE_REVEAL_ON_COLLECT.has(id) || id === "MDPXZ02044" || id === "MDPXZ02044") {
+    if (
+      CONCAVE_HIDE_ON_COLLECT.has(id) ||
+      CONCAVE_REVEAL_ON_COLLECT.has(id) ||
+      CONCAVE_VISIBLE_WHEN_COLLECTED.has(id)
+    ) {
       g.userData.concaveCue = id;
     }
     return g;
@@ -428,42 +444,43 @@ function addConcaveTrainingPicks(
 
   /** 半剖后壳体在 −Z；旧板贴远壁，新板贴 −X 侧，均在开口视野内 */
   const oldA = 270;
-  wallTile("MDPXZ02051", "1#旧衬板", oldA, 1.82, 2.42, [0.16, 0.62, 0.86], pickLiner);
-  wallTile("MDPXZ02044", "1#旧衬板-2", 290, 1.82, 2.42, [0.16, 0.62, 0.78], pickLiner);
-  wallTile("MDPXZ02051", "1#旧衬板-3", 310, 1.82, 2.42, [0.16, 0.62, 0.78], pickLiner);
-  wallTile("MDPXZ02045", "1#旧衬板-4", 250, 1.82, 2.42, [0.16, 0.62, 0.78], pickLiner);
-  wallTile("MDPXZ02044", "1#旧衬板-5", 230, 1.82, 2.42, [0.16, 0.62, 0.78], pickLiner);
-  wallTile("MDPXZ02044", "2#旧衬板层", oldA, 1.64, 3.12, [0.15, 0.52, 0.78], pickLiner);
-  wallTile("MDPXZ02051", "3#旧衬板层", oldA, 1.42, 3.74, [0.14, 0.48, 0.7], pickLiner);
-  wallTile("MDPXZ02045", "4#旧衬板层", oldA, 1.22, 4.32, [0.13, 0.42, 0.6], pickLiner);
-  wallTile("MDPXZ02044", "焊接吊耳", oldA, 1.68, 2.92, [0.1, 0.16, 0.22], materials.safety);
-  wallTile("MDPXZ02051", "一层旧衬板积料", oldA, 1.7, 2.72, [0.1, 0.16, 0.42], materials.darkCast);
-  wallTile("MDPXZ02044", "残留背衬块", oldA, 1.96, 2.55, [0.1, 0.28, 0.32], materials.paintedYellow);
-  wallTile("MDPXZ02044", "壳体内壁背衬", 248, 2.02, 2.48, [0.08, 0.72, 0.55], materials.paintedYellow);
-  wallTile("MDPXZ02044", "封缝接缝区", 248, 1.8, 2.42, [0.08, 0.62, 0.16], materials.green);
-  wallTile("MDPXZ02051", "浇注观察口", 300, 2.05, 2.78, [0.14, 0.22, 0.28], materials.red);
+  wallTile("MDPXZ02011", "1#旧衬板", oldA, 1.82, 2.42, [0.16, 0.62, 0.86], pickLiner);
+  wallTile("MDPXZ02015", "1#旧衬板-2", 290, 1.82, 2.42, [0.16, 0.62, 0.78], pickLiner);
+  wallTile("MDPXZ02016", "1#旧衬板-3", 310, 1.82, 2.42, [0.16, 0.62, 0.78], pickLiner);
+  wallTile("MDPXZ02017", "1#旧衬板-4", 250, 1.82, 2.42, [0.16, 0.62, 0.78], pickLiner);
+  wallTile("MDPXZ02018", "1#旧衬板-5", 230, 1.82, 2.42, [0.16, 0.62, 0.78], pickLiner);
+  wallTile("MDPXZ02019", "2#旧衬板层", oldA, 1.64, 3.12, [0.15, 0.52, 0.78], pickLiner);
+  wallTile("MDPXZ02020", "3#旧衬板层", oldA, 1.42, 3.74, [0.14, 0.48, 0.7], pickLiner);
+  wallTile("MDPXZ02021", "4#旧衬板层", oldA, 1.22, 4.32, [0.13, 0.42, 0.6], pickLiner);
+  wallTile("MDPXZ02014", "焊接吊耳", oldA, 1.68, 2.92, [0.1, 0.16, 0.22], materials.safety);
+  wallTile("MDPXZ02007", "一层旧衬板积料", oldA, 1.7, 2.72, [0.1, 0.16, 0.42], materials.darkCast);
+  wallTile("MDPXZ02008", "残留背衬块", oldA, 1.96, 2.55, [0.1, 0.28, 0.32], materials.paintedYellow);
+  wallTile("MDPXZ02022", "壳体内壁背衬", 248, 2.02, 2.48, [0.08, 0.72, 0.55], materials.paintedYellow);
+  wallTile("MDPXZ02031", "封缝接缝区", 248, 1.8, 2.42, [0.08, 0.62, 0.16], materials.green);
+  wallTile("MDPXZ02032", "浇注观察口", 300, 2.05, 2.78, [0.14, 0.22, 0.28], materials.red);
   const newLiner = cloneMat(materials.machined) as THREE.MeshStandardMaterial;
   newLiner.transparent = true;
   newLiner.opacity = 1;
-  wallTile("MDPXZ02044", "1#新衬板-1", 270, 1.82, 2.42, [0.16, 0.62, 0.86], newLiner);
-  wallTile("MDPXZ02044", "1#新衬板-2", 290, 1.82, 2.42, [0.16, 0.62, 0.78], cloneMat(newLiner));
-  wallTile("MDPXZ02051", "1#新衬板-3", 310, 1.82, 2.42, [0.16, 0.62, 0.78], cloneMat(newLiner));
-  wallTile("MDPXZ02045", "1#新衬板-4", 250, 1.82, 2.42, [0.16, 0.62, 0.78], cloneMat(newLiner));
-  wallTile("MDPXZ02044", "1#新衬板-5", 230, 1.82, 2.42, [0.16, 0.62, 0.78], cloneMat(newLiner));
-  wallTile("MDPXZ02044", "2#新衬板层", 270, 1.64, 3.12, [0.15, 0.52, 0.78], cloneMat(newLiner));
-  wallTile("MDPXZ02034", "3#新衬板层", 270, 1.42, 3.74, [0.14, 0.48, 0.7], cloneMat(newLiner));
-  wallTile("MDPXZ02035", "4#新衬板层", 270, 1.22, 4.32, [0.13, 0.42, 0.6], cloneMat(newLiner));
-  wallTile("MDPXZ02044", "中架体内腔", 185, 2.12, 2.95, [0.06, 0.9, 1.15], materials.paintedBlue);
-  wallTile("MDPXZ02044", "腔顶积料", 270, 1.55, 4.95, [0.22, 0.22, 0.48], materials.cast);
-  wallTile("MDPXZ02044", "环衬板下口", 270, 1.95, 5.02, [0.12, 0.14, 0.95], materials.machined);
-  wallTile("MDPXZ02045", "层间试堆列", 200, 1.68, 2.42, [0.12, 1.72, 0.28], materials.liner);
-  wallTile("MDPXZ02051", "下架体垫板", oldA, 1.55, 0.7, [0.28, 0.12, 0.95], materials.cast);
-  wallTile("MDPXZ02045", "垫板填料排", oldA, 1.55, 0.84, [0.16, 0.1, 0.7], materials.green);
+  wallTile("MDPXZ02026", "1#新衬板-1", 270, 1.82, 2.42, [0.16, 0.62, 0.86], newLiner);
+  wallTile("MDPXZ02027", "1#新衬板-2", 290, 1.82, 2.42, [0.16, 0.62, 0.78], cloneMat(newLiner));
+  wallTile("MDPXZ02028", "1#新衬板-3", 310, 1.82, 2.42, [0.16, 0.62, 0.78], cloneMat(newLiner));
+  wallTile("MDPXZ02029", "1#新衬板-4", 250, 1.82, 2.42, [0.16, 0.62, 0.78], cloneMat(newLiner));
+  wallTile("MDPXZ02030", "1#新衬板-5", 230, 1.82, 2.42, [0.16, 0.62, 0.78], cloneMat(newLiner));
+  wallTile("MDPXZ02035", "2#新衬板层", 270, 1.64, 3.12, [0.15, 0.52, 0.78], cloneMat(newLiner));
+  wallTile("MDPXZ02036", "3#新衬板层", 270, 1.42, 3.74, [0.14, 0.48, 0.7], cloneMat(newLiner));
+  wallTile("MDPXZ02037", "4#新衬板层", 270, 1.22, 4.32, [0.13, 0.42, 0.6], cloneMat(newLiner));
+  wallTile("MDPXZ02023", "中架体内腔", 185, 2.12, 2.95, [0.06, 0.9, 1.15], materials.paintedBlue);
+  wallTile("MDPXZ02006", "腔顶积料", 270, 1.55, 4.95, [0.22, 0.22, 0.48], materials.cast);
+  wallTile("MDPXZ02034", "环衬板下口", 270, 1.95, 5.02, [0.12, 0.14, 0.95], materials.machined);
+  wallTile("MDPXZ02033", "层间试堆列", 200, 1.68, 2.42, [0.12, 1.72, 0.28], materials.liner);
+  wallTile("MDPXZ02024", "下架体垫板", oldA, 1.55, 0.7, [0.28, 0.12, 0.95], materials.cast);
+  wallTile("MDPXZ02025", "垫板填料排", oldA, 1.55, 0.84, [0.16, 0.1, 0.7], materials.green);
 
-  worldPick("MDPXZ02044", "脚手架搭设位", [1.15, 0.12, 0.78], [0.2, 1.88, 2.15], materials.safety);
-  worldPick("MDPXZ02051", "偏心套外露", [0.82, 0.48, 0.82], [0, 0.72, 0.15], materials.machined);
-  worldPick("MDPXZ02044", "横梁吊离空位", [1.6, 0.08, 0.5], [0, 5.58, 0.35], materials.ghost);
-  worldPick("MDPXZ02044", "主轴已吊出", [0.32, 0.2, 0.32], [0, 2.85, 0.12], materials.ghost);
+  worldPick("MDPXZ02003", "脚手架搭设位", [1.15, 0.12, 0.78], [0.2, 1.88, 2.15], materials.safety);
+  worldPick("MDPXZ02005", "偏心套外露", [0.82, 0.48, 0.82], [0, 0.72, 0.15], materials.machined);
+  worldPick("MDPXZ02001", "横梁吊离空位", [1.6, 0.08, 0.5], [0, 5.58, 0.35], materials.ghost);
+  worldPick("MDPXZ02002", "主轴已吊出", [0.32, 0.2, 0.32], [0, 2.85, 0.12], materials.ghost);
+  worldPick("MDPXZ02004", "偏心套覆盖物", [0.9, 0.52, 0.5], [0, 0.68, 0.2], materials.paintedYellow);
 
   return layer;
 }
@@ -889,9 +906,9 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
     { id: "GF008", size: [0.32, 0.08, 0.22], pos: [0.72, 0.1, -0.28], mat: materials.red },
     { id: "GF009", size: [0.22, 0.16, 0.18], pos: [1.05, 0.14, 0.02], mat: std(0xd7e3f4, 0.05, 0.4) },
     { id: "GF010", size: [0.28, 0.22, 0.12], pos: [-0.55, 0.18, 0.02], mat: materials.darkCast },
-    { id: "TGPXZ02010", size: [0.38, 0.12, 0.12], pos: [-0.95, 0.14, 0.48], mat: materials.red },
-    { id: "TGPXZ02013", size: [0.48, 0.08, 0.08], pos: [-0.22, 0.12, 0.48], mat: materials.machined },
-    { id: "TGPXZ02007", size: [0.28, 0.16, 0.16], pos: [0.42, 0.16, 0.48], mat: materials.green },
+    { id: "TGPXZ02009", size: [0.38, 0.12, 0.12], pos: [-0.95, 0.14, 0.48], mat: materials.red },
+    { id: "TGPXZ02012", size: [0.48, 0.08, 0.08], pos: [-0.22, 0.12, 0.48], mat: materials.machined },
+    { id: "TGPXZ02041", size: [0.28, 0.16, 0.16], pos: [0.42, 0.16, 0.48], mat: materials.green },
   ];
   toolSpecs.forEach((t) => {
     box(`ENV_TOOL_${t.id}`, t.size, t.pos, t.mat, tools, t.id, pickables);

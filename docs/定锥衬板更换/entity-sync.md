@@ -21,6 +21,7 @@
 ```powershell
 cd d:\My\dsy\dzw-px\docs\定锥衬板更换
 python renumber_concave_ids.py
+python _gen_concave_pipeline_ids.py
 ```
 
 ```powershell
