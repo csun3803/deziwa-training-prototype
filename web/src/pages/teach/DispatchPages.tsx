@@ -25,6 +25,7 @@ import {
 import { defaultExamRule } from "@/lib/training-plan";
 import { instObjectProgress, planOwnerOptions, taskObjectTitle } from "@/lib/training-plan";
 import { pushAudit } from "@/lib/domain";
+import { EXAM_PERM, hasExamPerm } from "@/lib/exam-perms";
 import { drillHref } from "@/pages/admin/PlanDetailPage";
 import type { DispatchJob } from "@/types/training";
 
@@ -276,6 +277,7 @@ export function DispatchListPage() {
   }, [data, applied]);
 
   const pager = useListPager(rows, JSON.stringify(applied));
+  const canManage = data ? hasExamPerm(data, EXAM_PERM.dispatchManage) : false;
 
   useEffect(() => {
     if (!data) return;
@@ -301,9 +303,11 @@ export function DispatchListPage() {
           setApplied(clean);
         }}
         extra={
-          <button type="button" className="btn btn-primary" onClick={() => setCreateOpen(true)}>
-            新建
-          </button>
+          canManage ? (
+            <button type="button" className="btn btn-primary" onClick={() => setCreateOpen(true)}>
+              新建
+            </button>
+          ) : null
         }
       >
         <FilterSearch label="任务名称" placeholder="任务名称" value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} />
@@ -351,14 +355,18 @@ export function DispatchListPage() {
                         <Link className="btn-link" to={drillHref("/teach/dispatch/" + j.id, { task: ttId })}>
                           完成情况
                         </Link>
-                        {" · "}
-                        <button type="button" className="btn-link" onClick={() => setEditTarget(j)}>
-                          {j.status === "已结束" ? "延期" : "编辑"}
-                        </button>
-                        {" · "}
-                        <button type="button" className="btn-link" onClick={() => setDeleteTarget(j)}>
-                          删除
-                        </button>
+                        {canManage ? (
+                          <>
+                            {" · "}
+                            <button type="button" className="btn-link" onClick={() => setEditTarget(j)}>
+                              {j.status === "已结束" ? "延期" : "编辑"}
+                            </button>
+                            {" · "}
+                            <button type="button" className="btn-link" onClick={() => setDeleteTarget(j)}>
+                              删除
+                            </button>
+                          </>
+                        ) : null}
                       </td>
                     </tr>
                   );

@@ -1102,7 +1102,7 @@ export function PaperPreviewPage() {
 
   return (
     <AppChrome opts={{ crumb: ["试卷管理", "试卷管理", p.title, "预览"], back: `/teach/papers/${id}`, hideHead: true, noSide: true }}>
-      <div className={`course-focus theory-exam-focus${withAnswers ? "" : " is-learner"}`}>
+      <div className="course-focus theory-exam-focus is-learner">
         {sopOnlyPreview ? (
           <div className="page-head">
             <h2 className="course-focus-title">{p.title}</h2>

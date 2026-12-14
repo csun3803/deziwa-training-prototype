@@ -36,6 +36,9 @@ XLSX_OMIT_SHEETS: set[str] = set()
 # 05-模型清单是否补「仅出现在操作链、未写入 course.models」的 modelId（少见）。
 INCLUDE_USAGE_EXTRAS = True
 
+# 人读 md 不写「## 模型清单」（模型台账只在 xlsx 05；见 sop-course-script deliverable-format.md）。
+MD_OMIT_MODEL_CATALOG = True
+
 MODEL_CATALOG_SHEET_NOTE = (
     "【范围】本表为学员在操作过程中需要交互、判分或与步骤绑定的模型（Web/UE 用 modelId 通信）。"
     "开发搭建场景时可能另加仅用于展示腔体外形、氛围、示意等的模型，一般无 pipeline 编号、不在本表。"
@@ -111,7 +114,7 @@ FIELD_MAP: list[tuple[str, str, str, str]] = [
     ("顺序", "order", "同层排序", "通用"),
     ("设备型号", "device", "适用设备", "课程"),
     ("备注", "notes", "课程说明", "课程"),
-    ("阶段随堂测", "quizzes", "阶段结束后小结题；非步骤内闸门题", "阶段"),
+    ("阶段随堂测", "quizzes", "阶段结束后小结题；非步骤内浮层单选题", "阶段"),
     ("手册位置", "manualRef", "PSZ2000-B 检修手册章节/表/控制点", "步骤"),
     ("风险提示", "risk", "每步一条", "步骤"),
     ("点选清单", "checkList", "右栏：标题固定点选清单；demo/practice（named/progress/off）；条目来自操作 targets", "步骤"),
@@ -892,7 +895,7 @@ def build_op_type_guide_rows() -> list[list[str]]:
         ],
         [
             "浮层单选",
-            "步骤内闸门题（A/B/C/D）；可挂考核否决、unlockQuizId 答对后再显露点选体。",
+            "步骤内浮层单选题（A/B/C/D）；可挂考核否决、unlockQuizId 答对后再显露点选体。",
         ],
     ]
 
@@ -1094,7 +1097,7 @@ def phase_span(phases: list) -> str:
 def phase_quiz_policy_line(pack: dict) -> str:
     configured = sum(len(ph.get("quizzes") or []) for ph in pack.get("phases") or [])
     if not configured:
-        return "尚未挂阶段卷（闸门题在步骤操作上）；练习/考核不出阶段卷"
+        return "尚未挂阶段卷（浮层单选题在步骤操作上）；练习/考核不出阶段卷"
     return (
         f"已配置 {configured} 套；仅演示出现阶段末小结卷，不及格可重考、不挡后续步；"
         "练习/考核不出阶段卷"
@@ -1126,23 +1129,26 @@ def write_md(pack: dict) -> None:
             ],
         ),
         "",
-        "## 模型清单",
-        "",
-        "本表为**学员操作过程**中需交互、判分的模型；场景开发中可能另有仅用于展示效果的模型（一般无 pipeline 编号、不列入下表）。",
-        "",
-        md_table(
-            [
-                "模型编号",
-                "模型名称",
-                "CAD物料编码",
-                "作用或呈现效果",
-                "场景说明",
-                "出模/场景绑定",
-            ],
-            pack.get("target_rows") or [],
-        ),
-        "",
     ]
+    if not MD_OMIT_MODEL_CATALOG:
+        lines += [
+            "## 模型清单",
+            "",
+            "本表为**学员操作过程**中需交互、判分的模型；场景开发中可能另有仅用于展示效果的模型（一般无 pipeline 编号、不列入下表）。",
+            "",
+            md_table(
+                [
+                    "模型编号",
+                    "模型名称",
+                    "CAD物料编码",
+                    "作用或呈现效果",
+                    "场景说明",
+                    "出模/场景绑定",
+                ],
+                pack.get("target_rows") or [],
+            ),
+            "",
+        ]
 
     for phase in phases:
         quizzes = phase.get("quizzes") or []

@@ -183,8 +183,8 @@ function build(
     });
     const hydZero = !!flags.hydZero;
     const accZero = !!flags.accZero;
-    const lubeOff = !!flags["MD013"] || !!flags.lubeOff;
-    const airOff = !!flags["MD015"] || !!flags.airOff;
+    const lubeOff = !!flags["MDPXZ01026"] || !!flags.lubeOff;
+    const airOff = !!flags["MDPXZ01028"] || !!flags.airOff;
     model.root.traverse((obj) => {
       const key = obj.userData.gaugeKey as string | undefined;
       if (!key) return;

@@ -26,7 +26,7 @@
 
 - [ ] 公共前置步（隔离、验能、清料）是否与本课打包还是多课复用同一脚本 ID
 - [ ] 阶段边界与解锁：演示阶段卷不及格是否卡阶段（练习/考核不出阶段卷）
-- [ ] 步骤内闸门题 Q vs 阶段随堂测：不混进同一条 operation 链；阶段卷出题口径见 [training-modes.md](training-modes.md)
+- [ ] 步骤内浮层单选题 Q vs 阶段随堂测：不混进同一条 operation 链；阶段卷出题口径见 [training-modes.md](training-modes.md)
 - [ ] 操作链仅用五种 how（见 [reference.md](reference.md)）；人读 **操作类型** 与原型下拉一致；诊断清单 = **场景点选** + `listGen` / `diagnosisList`，不用「浮层确认」新建
 - [ ] 无完工确认类场景点选；`clipNote` 可分镜（[op-design.md](op-design.md)）
 - [ ] 方案已列出拟用的扩展字段（unlock、checkList、veto…），且你已确认；无第六种 how / 未确认字段
@@ -58,7 +58,7 @@
 - [ ] 新课文件名：`sop-course-entity-*.json`、Pack 名、`export_entity_xlsx` 产出目录
 - [ ] `validate_op_how` / `validate_pack_entity` 路径是否仍写死 pxz-annual
 - [ ] `runtime-config-gap.md`：本课步骤是否仍靠 `pxzAnnual.ts` 回落
-- [ ] 是否需同步 `pxzPhaseQuizzes.ts` / 闸门题种子
+- [ ] 是否需同步 `pxzPhaseQuizzes.ts` / 浮层单选题种子
 - [ ] 管理端课程种子 `TeachCourse` 是否新建
 
 ## 协同角色

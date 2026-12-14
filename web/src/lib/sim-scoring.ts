@@ -109,10 +109,14 @@ export function commitCourseScoring(input: CourseScoring): CourseScoring {
   const rules = sanitizeCourseScoringRules(input.rules || []);
   const initialScore = typeof input.initialScore === "number" && input.initialScore > 0 ? input.initialScore : 100;
   const practicePassLine = coercePracticePassLine(input.practicePassLine);
+  const initialScoreArchive = input.initialScoreArchive?.trim();
+  const practicePassArchive = input.practicePassArchive?.trim();
   return {
     initialScore,
     practicePassLine,
     rules: rules.length ? rules : cloneRules(DEFAULT_SCORING_RULES),
+    ...(initialScoreArchive ? { initialScoreArchive } : {}),
+    ...(practicePassArchive ? { practicePassArchive } : {}),
   };
 }
 
@@ -216,7 +220,14 @@ function mergeRules(rows: CourseScoringEntry[]): CourseScoringEntry[] {
     const faultKind = coalesced.faultKind.trim();
     if (!opKind || !faultKind) continue;
     const key = `${opKind}\0${faultKind}`;
-    map.set(key, { opKind, faultKind, points: Math.max(0, coalesced.points) });
+    const prev = map.get(key);
+    const archiveLabel = coalesced.archiveLabel?.trim() || prev?.archiveLabel?.trim();
+    map.set(key, {
+      opKind,
+      faultKind,
+      points: Math.max(0, coalesced.points),
+      ...(archiveLabel ? { archiveLabel } : {}),
+    });
   }
   return [...map.values()];
 }
@@ -259,10 +270,14 @@ export function normalizeCourseScoring(pack?: CoursePack | null): CourseScoring 
   }
   const rules = sanitizeCourseScoringRules(raw.rules || []);
   const practicePassLine = coercePracticePassLine(raw.practicePassLine);
+  const initialScoreArchive = raw.initialScoreArchive?.trim();
+  const practicePassArchive = raw.practicePassArchive?.trim();
   return {
     initialScore: typeof raw.initialScore === "number" && raw.initialScore > 0 ? raw.initialScore : 100,
     rules: rules.length ? rules : cloneRules(DEFAULT_SCORING_RULES),
     practicePassLine,
+    ...(initialScoreArchive ? { initialScoreArchive } : {}),
+    ...(practicePassArchive ? { practicePassArchive } : {}),
   };
 }
 
@@ -282,6 +297,23 @@ export function scoringArchiveLabel(faultKind: string, points: number): string {
   return `${faultKind} −${points}`;
 }
 
+export function ruleArchiveLabel(row: CourseScoringEntry): string {
+  const custom = row.archiveLabel?.trim();
+  if (custom) return custom;
+  return scoringArchiveLabel(row.faultKind, Math.max(0, row.points));
+}
+
+export function defaultInitialScoreArchive(): string {
+  return "练习 / 考核开局";
+}
+
+export function defaultPracticePassArchive(scoring: CourseScoring): string {
+  const configuredPass = scoring.practicePassLine ?? 0;
+  const practiceLine = effectivePracticePassLine(scoring);
+  if (configuredPass > 0 && practiceLine) return "练完且过程分达标方记课程完成";
+  return "未启用（0）";
+}
+
 export type ScoringHit = {
   deduct: number;
   label: string;
@@ -291,11 +323,19 @@ export type ScoringHit = {
 
 export function pickScoring(scoring: CourseScoring, kind: PickScoringKind, opHow: string): ScoringHit {
   const { opKind, faultKind } = resolvePickFault(kind, opHow);
-  const deduct = resolveScoringPoints(scoring, opKind, faultKind);
-  return { deduct, label: scoringArchiveLabel(faultKind, deduct), scoringOpKind: opKind, faultKind };
+  const how = opKind === SEQUENCE_SCORING_OP_KIND ? SEQUENCE_SCORING_OP_KIND : normalizePackHow(opKind);
+  const fault = faultKind.trim();
+  const hit = scoring.rules.find(
+    (r) => (r.opKind === SEQUENCE_SCORING_OP_KIND ? SEQUENCE_SCORING_OP_KIND : normalizePackHow(r.opKind)) === how && r.faultKind === fault,
+  );
+  const deduct = hit ? hit.points : resolveScoringPoints(scoring, opKind, faultKind);
+  const label = hit ? ruleArchiveLabel(hit) : scoringArchiveLabel(faultKind, deduct);
+  return { deduct, label, scoringOpKind: opKind, faultKind };
 }
 
 export function quizWrongScoring(scoring: CourseScoring, quizId: string): ScoringHit {
-  const deduct = resolveScoringPoints(scoring, "浮层单选", "答错");
-  return { deduct, label: `${quizId} 答错 −${deduct}`, scoringOpKind: "浮层单选", faultKind: "答错" };
+  const hit = scoring.rules.find((r) => normalizePackHow(r.opKind) === "浮层单选" && r.faultKind === "答错");
+  const deduct = hit ? hit.points : resolveScoringPoints(scoring, "浮层单选", "答错");
+  const base = hit ? ruleArchiveLabel(hit) : scoringArchiveLabel("答错", deduct);
+  return { deduct, label: `${quizId} ${base}`, scoringOpKind: "浮层单选", faultKind: "答错" };
 }

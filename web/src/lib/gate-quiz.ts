@@ -33,7 +33,7 @@ function packFloatOpForQuiz(lesson: CourseLesson | undefined, step: PxzStep, qui
   });
 }
 
-/** 闸门浮层题：优先课包操作题干；有课包操作链时不回落年度课同名 Q（如定锥 Q03 吊运） */
+/** 浮层单选题：优先课包操作题干；有课包操作链时不回落年度课同名 Q（如定锥 Q03 吊运） */
 export function resolveGateQuiz(quizId: string, step: PxzStep, lesson?: CourseLesson): PxzQuiz | null {
   if (!quizId) return null;
   const op = packFloatOpForQuiz(lesson, step, quizId) || floatOpByQuizId(lesson, step, quizId);
@@ -66,7 +66,7 @@ export function floatQuizVetoLabel(
 }
 
 /**
- * 前置操作均完成后、当前轮到或未过关的下一道浮层闸门题（含 S03 Q17、S10 Q04；不含「入口即答」误判）。
+ * 前置操作均完成后、当前轮到或未过关的下一道浮层单选题（含 S03 Q17、S10 Q04；不含「入口即答」误判）。
  */
 export function pendingGateFloatQuiz(
   lesson: CourseLesson | undefined,

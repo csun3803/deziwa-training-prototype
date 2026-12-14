@@ -21,7 +21,8 @@ python docs\build_sop_docs.py
 | 步数 | S 数量与方案一致或说明偏差原因 |
 | 阶段测 | 方案写的阶段卷已挂 `phases[].quizzes`；题面符合 [training-modes.md](training-modes.md) 出题口径（复习已出现内容、正确项无新知识点、非浮层原题拷贝） |
 | 模型细度 | 未在方案中承诺的对象未擅自增加 MD；承诺的对象已建 label/modelId |
-| 05-模型清单 | 操作链出现的 modelId 均在 05 表；出模/绑定列正确；`ueAsset:false` 热区有 sceneNote；见 [model-catalog.md](model-catalog.md) |
+| 05-模型清单 | 操作链出现的 modelId 均在 **xlsx 05**；出模/绑定列正确；`ueAsset:false` 热区有 sceneNote；见 [model-catalog.md](model-catalog.md) |
+| md 脚本文稿 | **无** `## 模型清单` 整表（模型台账只在 05；操作块内 modelId 列保留） |
 | 编号台账 | 新课已在 registry 占 **DEV + 数字课码**；全局无撞号；JW 单独流水、MD/GF/TG **共用**连续 001…N；见 [model-id-naming.md](model-id-naming.md) |
 | 课程 ID | 与方案一致 |
 | 交互策略 | 方案选的 A/B/C 与 op 分工一致（B 课）；五种 how + 已确认的扩展字段均已落地 |

@@ -14,7 +14,7 @@ import { pickScoring, type PickScoringKind } from "@/lib/sim-scoring";
 import type { CourseLesson, CourseScoring, CourseSimOp } from "@/types/training";
 import { pxzPickLabel } from "@/data/pxzAnnual";
 
-const ISO_TOOL_IDS = new Set(["TG001", "TG002", "TG003"]);
+const ISO_TOOL_IDS = new Set(["TGPXZ01017", "TGPXZ01015", "TGPXZ01016"]);
 
 export type PackPickScore = {
   deduct: number;
@@ -83,7 +83,7 @@ export function applyPackPick(
         ...pickMeta(scoring, "distractor", op, step.id, opId),
       };
     }
-    if (pickId === "TG003") {
+    if (pickId === "TGPXZ01016") {
       return {
         kind: "wrong",
         teachMsg: "开口扳手不能用于电气隔离。",
@@ -94,9 +94,9 @@ export function applyPackPick(
     if (ISO_TOOL_IDS.has(pickId)) {
       const teachMsg =
         opId === "S03.OP2" && !state.flags.hvOpen
-          ? `请先点${pxzPickLabel("MD004")}；未分闸前不要拿验电笔。`
+          ? `请先点${pxzPickLabel("MDPXZ01014")}；未分闸前不要拿验电笔。`
           : opId === "S03.OP4" && !state.flags.hvTested
-            ? `请先点${pxzPickLabel("MD005")}；未验电前不要拿挂锁牌。`
+            ? `请先点${pxzPickLabel("MDPXZ01018")}；未验电前不要拿挂锁牌。`
             : "请点当前可点对象。";
       return { kind: "wrong", teachMsg, ...pickMeta(scoring, "sequenceBlock", op, step.id, opId) };
     }
@@ -131,9 +131,9 @@ export function applyPackPick(
   if (ISO_TOOL_IDS.has(pickId) && op.how !== "拿起工具") {
     const teachMsg =
       step.id === "S03" && !state.flags.hvOpen
-        ? `请先点${pxzPickLabel("MD004")}；未分闸、未验电前不要拿工具。`
+        ? `请先点${pxzPickLabel("MDPXZ01014")}；未分闸、未验电前不要拿工具。`
         : "请点当前可点对象。";
-    const kind: PickScoringKind = pickId === "TG003" && op.how === "拿起工具" ? "toolWrong" : "sequenceBlock";
+    const kind: PickScoringKind = pickId === "TGPXZ01016" && op.how === "拿起工具" ? "toolWrong" : "sequenceBlock";
     return { kind: "wrong", teachMsg, ...pickMeta(scoring, kind, op, step.id, opId) };
   }
 

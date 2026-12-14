@@ -11,6 +11,8 @@ python docs\build_sop_docs.py
 
 机位：**md** 步骤表「默认机位」写 **UE填写**；**xlsx 不设机位列**，在 **00-说明** 统一说明。程序读 JSON `cameraId`。
 
+**模型清单**：只出现在 **xlsx `05-模型清单`**（及 JSON `course.models`），**人读 md 不含 `## 模型清单` 整表**——避免 md 与 05 双份维护；导出默认 `export_entity_xlsx.MD_OMIT_MODEL_CATALOG = True`。操作展开块里仍保留正选/干扰的「模型编号」列。
+
 数据表：**首行冻结 + 自动筛选**（00-说明 除外）。
 
 ---

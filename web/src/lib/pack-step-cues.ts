@@ -53,7 +53,7 @@ export type BarrierHoistCue = {
   next: string | null;
 };
 
-/** S06：Q03 通过后警示牌悬空（读 OP4 targets，闸门读 pack 浮层题 Q03） */
+/** S06：Q03 通过后警示牌悬空（读 OP4 targets，读 pack 浮层单选题 Q03） */
 export function barrierHoistFromPack(
   lesson: CourseLesson | undefined,
   step: PxzStep,

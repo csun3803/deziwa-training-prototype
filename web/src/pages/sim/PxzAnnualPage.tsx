@@ -85,6 +85,7 @@ import {
   packLessonByStep,
   ensureLearnerQuizPin,
   gradeQuizAnswers,
+  quizScorePercent,
   quizAnswerMatch,
   quizIsVisibleToLearners,
   resolveLearnerQuiz,
@@ -93,11 +94,11 @@ import {
   sceneCheckListTitle,
   syntheticPassedQuizReview,
 } from "@/lib/course-editor";
+import { addCourseLearnMinutes, learnerCanEnterCourse, touchCourseLearning } from "@/lib/learner-person-task";
 import { isSceneMultiHow } from "@/lib/sim-pack-how";
 import type { TeachQuiz } from "@/types/training";
 import {
   applyExamFail,
-  examCourseHref,
   examEnterBlock,
   examPassLine,
   maybeFinishRetrain,
@@ -108,18 +109,12 @@ import {
   sessionHref,
   sessionStatus,
   syncLearnerScores,
-  syncPersonObjectProgress,
 } from "@/lib/domain";
+import { syncLearnerCoursePersonTasks } from "@/lib/learner-course-complete";
 import { applyPaperScoreForPlan } from "@/lib/training-plan";
 import { nowStamp } from "@/lib/clone";
 import { getTrainingData } from "@/data/runtime";
-import {
-  markSopSimComplete,
-  sopDemo,
-  sopPractice,
-  setSopDemo,
-  setSopPractice,
-} from "@/lib/sop-sim-session";
+import { sopDemo, sopPractice, setSopDemo, setSopPractice } from "@/lib/sop-sim-session";
 
 type QuizState = { quiz: PxzQuiz; fromPick?: string } | null;
 
@@ -238,6 +233,23 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
   useEffect(() => {
     if (searchStep && (teach || mode === "practice")) setStepId(searchStep);
   }, [searchStep, teach, mode]);
+
+  useEffect(() => {
+    if (!data || !user || mode === "exam") return;
+    const gate = learnerCanEnterCourse(data, user.name, courseId);
+    if (!gate.ok) {
+      void navigate({ to: "/learn" });
+      return;
+    }
+    const t0 = Date.now();
+    commit((d) => touchCourseLearning(d, user.name, courseId));
+    return () => {
+      const sec = (Date.now() - t0) / 1000;
+      if (sec < 30) return;
+      const mins = Math.max(1, Math.round(sec / 60));
+      commit((d) => addCourseLearnMinutes(d, user.name, courseId, mins));
+    };
+  }, [commit, courseId, data, mode, navigate, user]);
   const [doneIds, setDoneIds] = useState<string[]>(() => {
     if (mode === "demo") return savedDemo?.doneIds || [];
     if (mode === "practice") return savedPractice?.doneIds || [];
@@ -431,6 +443,7 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
     teach && !quiz && !phaseQuiz && !confirmOpen
       ? derivedHighlight(step, collected, flags, tool, quizOk, packLesson, simState)
       : null;
+  const concaveWorkStep = isConcave && parseInt(stepId.slice(1), 10) >= 3;
 
   const visual = useMemo(
     () => ({
@@ -449,22 +462,22 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
       showDiagnose: sceneLayers.showDiagnose,
       flags: {
         ...flags,
-        "MD013": collected.includes("MD013") || !!flags["MD013"],
-        "MD014": collected.includes("MD014") || !!flags["MD014"],
-        "MD015": collected.includes("MD015") || !!flags["MD015"],
-        lubeOff: collected.includes("MD013"),
-        airOff: collected.includes("MD015"),
+        "MDPXZ01026": collected.includes("MDPXZ01026") || !!flags["MDPXZ01026"],
+        "MDPXZ01027": collected.includes("MDPXZ01027") || !!flags["MDPXZ01027"],
+        "MDPXZ01028": collected.includes("MDPXZ01028") || !!flags["MDPXZ01028"],
+        lubeOff: collected.includes("MDPXZ01026"),
+        airOff: collected.includes("MDPXZ01028"),
       },
       barrierHoist: barrierHoistFromPack(packLesson, step, simState),
       showNameplates: false,
-      showConcaveLayer: isConcave,
+      showConcaveLayer: concaveWorkStep,
       cavityOpen:
-        isConcave &&
+        concaveWorkStep &&
         (!!quizOk.Q00 || collected.includes("MDPXZ02001") || collected.includes("MDPXZ02002")),
       sceneTargets: (currentPackOp?.targets || []).map((t) => t.modelId).filter(Boolean) as string[],
       stepId,
     }),
-    [view, locateKey, highlight, flash, collected, flags, tool, step, packLesson, simState, sceneLayers, teach, isConcave, quizOk, currentPackOp, stepId],
+    [view, locateKey, highlight, flash, collected, flags, tool, step, packLesson, simState, sceneLayers, teach, concaveWorkStep, quizOk, currentPackOp, stepId],
   );
   const checks = useMemo(
     () => buildDockChecks(packLesson, step, simState, mode),
@@ -481,10 +494,6 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
     }
     if (examSess) {
       const block = examEnterBlock(data, examSess, user.name);
-      if (block?.type === "prereq") {
-        void navigate({ to: examCourseHref(data, block.courseId) });
-        return;
-      }
       if (block?.type === "nomakeup") {
         void navigate({ to: sessionHref(examSess) });
       }
@@ -517,7 +526,7 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
     if (sessEqual(prev, snap) && !(courseComplete && live && !live.session.courseDone[courseId])) return;
     commit((d) => {
       setSopPractice(d.session, courseId, snap);
-      if (courseComplete) markSopSimComplete(d.session, courseId);
+      if (user) syncLearnerCoursePersonTasks(d, user.name, courseId);
     });
   }, [
     mode,
@@ -538,6 +547,7 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
     commit,
     persistSession,
     courseId,
+    user,
   ]);
 
   useEffect(() => {
@@ -560,15 +570,7 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
     if (sessEqual(prev, snap)) return;
     commit((d) => {
       setSopDemo(d.session, courseId, snap);
-      if (user) {
-        const br = learnerCourseProgressBreakdown(d, courseId);
-        const pct = finished ? 100 : br?.pct ?? 0;
-        syncPersonObjectProgress(d, user.name, "课程", courseId, {
-          status: finished ? "已完成" : "进行中",
-          progress: pct,
-          doneAt: finished ? nowStamp() : "",
-        });
-      }
+      if (user) syncLearnerCoursePersonTasks(d, user.name, courseId);
     });
   }, [mode, stepId, doneIds, collected, flags, quizOk, finished, tool, commit, user, persistSession, courseId]);
 
@@ -913,14 +915,16 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
         if (data) {
           commit((d) => {
             if (passed) {
-              markSopSimComplete(d.session, courseId);
               const practiceSnap = sopPractice(d.session, courseId);
               if (persistSession && practiceSnap) {
                 practiceSnap.finished = true;
                 setSopPractice(d.session, courseId, practiceSnap);
               }
               pushArchive(d, `完成${courseTitle}练习，得分 ` + score);
-              if (user && persistSession) maybeFinishRetrain(d, user.name, courseId);
+              if (user && persistSession) {
+                maybeFinishRetrain(d, user.name, courseId);
+                syncLearnerCoursePersonTasks(d, user.name, courseId);
+              }
             } else {
               pushArchive(d, `完成练习流程，得分 ${score}（未达练习及格线 ${practicePassLine}）`);
             }
@@ -1004,7 +1008,7 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
       setHint("");
       return;
     }
-    if (pickId === "TG001" || pickId === "TG002" || pickId === "TG003") return;
+    if (pickId === "TGPXZ01017" || pickId === "TGPXZ01015" || pickId === "TGPXZ01016") return;
 
     const beat = nextBeat(step, flags);
     if (step.sequence?.length && beat && !packDrivesS03) {
@@ -1063,8 +1067,8 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
           if (!teach) penalize("sequenceBlock");
           return;
         }
-        const permits = ["MD023", "MD024"];
-        const ppe = ["MD025", "MD026", "MD027", "MD028"];
+        const permits = ["MDPXZ01035", "MDPXZ01036"];
+        const ppe = ["MDPXZ01038", "MDPXZ01039", "MDPXZ01040", "MDPXZ01041"];
         const permitsDone = permits.every((id) => collected.includes(id));
         if (!permitsDone) {
           if (!permits.includes(pickId)) {
@@ -1080,7 +1084,7 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
       }
       if (step.id === "S10") {
         const seen = (step.collect || []).every((id) => collected.includes(id) || id === pickId);
-        if (pickId === "MD036") {
+        if (pickId === "MDPXZ01050") {
           if (!seen && !(step.collect || []).every((id) => collected.includes(id))) {
             penalize("sequenceBlock");
             flashObj(pickId, teach ? "请先查看衬板与油样。" : "");
@@ -1209,7 +1213,7 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
         return;
       }
       if (!fl.listGen) {
-        pickRef.current("MD036");
+        pickRef.current("MDPXZ01050");
         return;
       }
       if (!fl.listConfirm) return;
@@ -1370,8 +1374,7 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
       }
     }
     const graded = gradeQuizAnswers(items, phaseAns, keyOf);
-    const correct = graded.filter((r) => r.ok).length;
-    const scorePct = items.length ? Math.round((correct / items.length) * 100) : 0;
+    const scorePct = quizScorePercent(items, graded);
     const passed = scorePct >= phaseQuiz.pass;
     const rows = graded.map((r) => ({ item: r.item, ok: r.ok, ans: r.ans }));
     setPhaseReview({
@@ -1519,7 +1522,7 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
                   {slim ? (
                     <path d="M6 3.5 11 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                   ) : (
-                    <path d="MD010 3.5 5 8l5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="MDPXZ01023 3.5 5 8l5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                   )}
                 </svg>
               </button>
@@ -1539,8 +1542,8 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
                   const locked =
                     !s.playable ||
                     phaseLocked ||
-                    (mode === "exam" && s.id !== step.id && !doneIds.includes(s.id)) ||
-                    (mode !== "demo" &&
+                    (mode === "exam" && s.id !== step.id) ||
+                    (mode === "practice" &&
                       s.id !== step.id &&
                       !doneIds.includes(s.id) &&
                       playableList.findIndex((x) => x.id === s.id) > playableList.findIndex((x) => x.id === step.id));
@@ -2095,8 +2098,8 @@ function derivedHighlight(
     return step.collect.find((id) => !collected.includes(id)) || null;
   }
   if (step.id === "S07") {
-    if (!flags.permitOpen) return "MD022";
-    const permits = ["MD023", "MD024"];
+    if (!flags.permitOpen) return "MDPXZ01037";
+    const permits = ["MDPXZ01035", "MDPXZ01036"];
     const missP = permits.find((id) => !collected.includes(id));
     if (missP) return missP;
     return nextCollect(step, collected);
@@ -2104,14 +2107,14 @@ function derivedHighlight(
   if (step.id === "S10") {
     const miss = nextCollect(step, collected);
     if (miss) return miss;
-    if (!flags.listGen) return "MD036";
+    if (!flags.listGen) return "MDPXZ01050";
     return null;
   }
   if (step.collect) return nextCollect(step, collected);
   if (step.quizAfter === "action" && !flags.stopped) return "obj-ctrl";
   const beat = nextBeat(step, flags);
   if (!beat) return null;
-  if (step.id === "S03" && !flags.hvOpen) return "MD004";
+  if (step.id === "S03" && !flags.hvOpen) return "MDPXZ01014";
   if (beat.tool && tool !== beat.tool) return beat.tool;
   return beat.pick;
 }

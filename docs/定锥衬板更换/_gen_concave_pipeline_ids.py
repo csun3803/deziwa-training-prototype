@@ -9,6 +9,15 @@ ENTITY = HERE / "sop-course-entity-concave.json"
 OUT = HERE.parent.parent / "web" / "src" / "data" / "pxzConcavePipelineIds.ts"
 
 VIEW_BY_CAM = {
+    "JWPXZ01001": "tools",
+    "JWPXZ01002": "safety",
+    "JWPXZ01003": "electrical",
+    "JWPXZ01004": "local",
+    "JWPXZ01005": "hydraulic",
+    "JWPXZ01006": "lube",
+    "JWPXZ01007": "overview",
+    "JWPXZ01008": "hopper",
+    "JWPXZ01009": "discharge",
     "JWPXZ02001": "concave-over",
     "JWPXZ02002": "concave-layer",
     "JWPXZ02003": "concave-pour",

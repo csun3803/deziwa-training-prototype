@@ -1,5 +1,10 @@
 import { addDaysYmd, nowStamp, todayYmd, uid } from "@/lib/clone";
-import { normalizeTplTaskType, paperById, refreshSessionStatus } from "@/lib/domain";
+import { learnerUserKey, normalizeTplTaskType, paperById, refreshSessionStatus } from "@/lib/domain";
+import {
+  ensurePersonTaskUserId,
+  initialDispatchCoursePersonStatus,
+  syncDispatchCoursePersonStatuses,
+} from "@/lib/learner-person-task";
 import { paperSimCourseId, paperTheoryCourseId } from "@/lib/paper-course";
 import { paperSelectableInPlan } from "@/lib/paper-editor";
 import { isSopOnlyKind } from "@/lib/paper-kind";
@@ -42,6 +47,32 @@ function applyRuleToSession(sess: ExamSession, rule: PlanExamRule) {
 
 export function isDispatchPlanId(planId?: string) {
   return Boolean(planId && planId.startsWith("dj-"));
+}
+
+/** 任务派发 · 课程：全库同一用户 + 课程仅一条人员任务（培训计划任务不计入） */
+export function dispatchCoursePersonTasksForUser(
+  data: TrainingData,
+  personName: string,
+  courseId: string,
+) {
+  const key = learnerUserKey(data, personName);
+  return data.personTasks.filter((pt) => {
+    if (!isDispatchPlanId(pt.planId)) return false;
+    if (normalizeTplTaskType(pt.type) !== "课程") return false;
+    if (pt.objectId !== courseId) return false;
+    return learnerUserKey(data, pt.person) === key;
+  });
+}
+
+export function dispatchCourseAssignConflict(data: TrainingData, job: DispatchJob) {
+  if (job.kind !== "课程" || !job.objectId) return "";
+  for (const name of job.peopleNames || []) {
+    const others = dispatchCoursePersonTasksForUser(data, name, job.objectId).filter((t) => t.planId !== job.id);
+    if (!others.length) continue;
+    const prev = dispatchJobById(data, others[0].planId);
+    return `学员「${name}」已在任务派发「${prev?.title || others[0].planId}」中学习该课程；请先删除原派发后再派给该学员。`;
+  }
+  return "";
 }
 
 /** 未结束派发：未开始或进行中（用于引用/锁定，与 PRD「有效派发」一致） */
@@ -196,6 +227,8 @@ export function validateDispatchJob(job: DispatchJob, data: TrainingData) {
   } else {
     const course = data.teachCourses.find((c) => c.id === job.objectId);
     if (!course || course.status !== "已发布") return "须选择已发布课程";
+    const dup = dispatchCourseAssignConflict(data, job);
+    if (dup) return dup;
   }
   return "";
 }
@@ -321,6 +354,10 @@ export function updateDispatchJob(data: TrainingData, jobId: string, input: Disp
 export function publishDispatchJob(data: TrainingData, job: DispatchJob) {
   const err = validateDispatchJob(job, data);
   if (err) return err;
+  if (job.kind === "课程") {
+    const dup = dispatchCourseAssignConflict(data, job);
+    if (dup) return dup;
+  }
   const due = job.end || addDaysYmd(30);
   const ttId = dispatchTplTaskId(job.id);
   const type = job.kind === "考试" ? "试卷" : "课程";
@@ -350,33 +387,83 @@ export function publishDispatchJob(data: TrainingData, job: DispatchJob) {
     if (data.personTasks.some((x) => x.planId === job.id && x.person === name && x.tplTaskId === ttId)) return;
     const kind = normalizeTplTaskType(type);
     const same = data.personTasks.filter((x) => x.person === name && x.objectId === job.objectId && normalizeTplTaskType(x.type) === kind);
-    const inProg = same.find((x) => x.status === "进行中" || x.status === "逾期");
+    const inherited = same.find((x) => isDispatchPlanId(x.planId)) || same.find((x) => x.status === "进行中" || x.status === "逾期");
     const examHit = same.find((x) => x.scoreRef);
-    data.personTasks.push({
+    const taskDue = inherited?.due && (!due || inherited.due < due) ? inherited.due : due;
+    const status =
+      job.kind === "考试"
+        ? inherited?.status === "进行中" || inherited?.status === "逾期"
+          ? inherited.status
+          : "未开始"
+        : initialDispatchCoursePersonStatus(data, job, name, taskDue, inherited);
+    const row = {
       id: uid("pt"),
       person: name,
+      userId: learnerUserKey(data, name),
       planId: job.id,
       tplTaskId: ttId,
       type,
       objectId: job.objectId,
       itemId: "",
       countEval: false,
-      status: inProg ? inProg.status : "未开始",
-      progress: inProg ? inProg.progress : 0,
-      due: inProg?.due && (!due || inProg.due < due) ? inProg.due : due,
-      doneAt: "",
+      status,
+      progress: inherited ? inherited.progress : 0,
+      due: taskDue,
+      doneAt: inherited?.doneAt || "",
+      learnComplete: inherited?.learnComplete || "未完成",
+      practiceMet: inherited?.practiceMet ?? false,
+      totalLearnMinutes: inherited?.totalLearnMinutes,
+      lastLearnAt: inherited?.lastLearnAt,
       scoreRef: job.kind === "考试" ? job.sessionId || "" : examHit?.scoreRef || "",
       waiveReason: "",
-    });
+    };
+    data.personTasks.push(row);
+    ensurePersonTaskUserId(data, row);
   });
 
   syncDispatchJobStatus(job);
+  if (job.kind === "课程") syncDispatchCoursePersonStatuses(data);
   job.publishedAt = job.publishedAt || nowStamp();
   return "";
 }
 
 export function dispatchObjectOptions(data: TrainingData, kind: "课程" | "考试") {
   return kind === "考试" ? publishedPapers(data) : publishedCourses(data);
+}
+
+/** 结束进行中任务：考试类同步收口场次窗口并刷新名册逾期 */
+export function endDispatchJob(data: TrainingData, jobId: string) {
+  const job = dispatchJobById(data, jobId);
+  if (!job) return "未找到任务";
+  if (job.status === "已结束") return "任务已结束";
+  syncDispatchJobStatus(job);
+  if (job.status !== "进行中") return "仅进行中的任务可结束";
+
+  job.status = "已结束";
+
+  if (job.kind === "考试") {
+    const paper = paperById(data, job.objectId);
+    const sess = dispatchPaperSession(data, job);
+    if (paper && sess) {
+      const today = todayYmd();
+      if (!job.end || job.end > today) job.end = today;
+      const rule = buildDispatchExamRule(job, paper, data);
+      rule.end = job.end;
+      job.examRule = { ...(job.examRule || rule), ...rule, end: job.end };
+      applyRuleToSession(sess, rule);
+      refreshSessionStatus(data, sess);
+    }
+  }
+
+  const due = job.end || addDaysYmd(30);
+  data.personTasks
+    .filter((t) => t.planId === job.id)
+    .forEach((t) => {
+      t.due = due;
+    });
+
+  if (job.kind === "课程") syncDispatchCoursePersonStatuses(data);
+  return "";
 }
 
 /** 删除派发任务及关联人员任务、场次；学员端课/考卡片随之消失 */

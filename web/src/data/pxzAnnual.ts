@@ -135,16 +135,16 @@ export const PXZ_QUIZZES: Record<string, PxzQuiz> = {
 };
 
 export const PXZ_TOOL_ITEMS: { id: string; name: string; distract?: boolean }[] = [
-  { id: "GF001", name: "横梁液压顶升 G00612B" },
-  { id: "GF002", name: "维修车" },
-  { id: "GF003", name: "主轴服务平台 GF01022" },
-  { id: "GF004", name: "液压扭矩扳手" },
-  { id: "GF005", name: "安装丝杠 G0065B-31" },
-  { id: "GF006", name: "千分尺" },
-  { id: "GF007", name: "千分表" },
-  { id: "GF008", name: "电焊机", distract: true },
-  { id: "GF009", name: "管道扳手", distract: true },
-  { id: "GF010", name: "手电钻", distract: true },
+  { id: "GFPXZ01001", name: "横梁液压顶升 G00612B" },
+  { id: "GFPXZ01002", name: "维修车" },
+  { id: "GFPXZ01003", name: "主轴服务平台 GFPXZ0101022" },
+  { id: "GFPXZ01004", name: "液压扭矩扳手" },
+  { id: "GFPXZ01005", name: "安装丝杠 G0065B-31" },
+  { id: "GFPXZ01006", name: "千分尺" },
+  { id: "GFPXZ01007", name: "千分表" },
+  { id: "GFPXZ01008", name: "电焊机", distract: true },
+  { id: "GFPXZ01009", name: "管道扳手", distract: true },
+  { id: "GFPXZ01010", name: "手电钻", distract: true },
 ];
 
 export const PXZ_STEPS: PxzStep[] = [
@@ -156,8 +156,8 @@ export const PXZ_STEPS: PxzStep[] = [
     risk: "维修车、顶升工装等须核对额定载荷并已标定，否则下放油缸等大件时可能失稳坠物。",
     view: "tools",
     playable: true,
-    collect: ["GF001", "GF002", "GF003", "GF004", "GF005", "GF006", "GF007"],
-    distract: ["GF008", "GF009", "GF010"],
+    collect: ["GFPXZ01001", "GFPXZ01002", "GFPXZ01003", "GFPXZ01004", "GFPXZ01005", "GFPXZ01006", "GFPXZ01007"],
+    distract: ["GFPXZ01008", "GFPXZ01009", "GFPXZ01010"],
     quiz: PXZ_QUIZZES.Q01,
     quizAfter: "collect",
   },
@@ -169,7 +169,7 @@ export const PXZ_STEPS: PxzStep[] = [
     risk: "给料、皮带未停稳就开工，破碎腔内余料可能继续落入或滑落，伤人损设备。",
     view: "safety",
     playable: true,
-    collect: ["MD001", "MD002", "MD003"],
+    collect: ["MDPXZ01011", "MDPXZ01012", "MDPXZ01013"],
     quiz: PXZ_QUIZZES.Q16,
     quizAfter: "collect",
   },
@@ -182,15 +182,15 @@ export const PXZ_STEPS: PxzStep[] = [
     view: "electrical",
     playable: true,
     tools: [
-      { id: "TG001", name: "挂锁与禁止合闸牌", ok: true },
-      { id: "TG002", name: "验电笔", ok: true },
-      { id: "TG003", name: "开口扳手" },
+      { id: "TGPXZ01017", name: "挂锁与禁止合闸牌", ok: true },
+      { id: "TGPXZ01015", name: "验电笔", ok: true },
+      { id: "TGPXZ01016", name: "开口扳手" },
     ],
     sequence: [
-      { pick: "MD004", flag: "hvOpen", view: "electrical" },
-      { pick: "MD005", tool: "TG002", flag: "hvTested", view: "electrical" },
-      { pick: "MD006", tool: "TG001", flag: "hvLocked", require: "hvTested", view: "electrical" },
-      { pick: "MD007", flag: "ctrlLoop", view: "local" },
+      { pick: "MDPXZ01014", flag: "hvOpen", view: "electrical" },
+      { pick: "MDPXZ01018", tool: "TGPXZ01015", flag: "hvTested", view: "electrical" },
+      { pick: "MDPXZ01019", tool: "TGPXZ01017", flag: "hvLocked", require: "hvTested", view: "electrical" },
+      { pick: "MDPXZ01020", flag: "ctrlLoop", view: "local" },
     ],
     quiz: PXZ_QUIZZES.Q17,
   },
@@ -203,11 +203,11 @@ export const PXZ_STEPS: PxzStep[] = [
     view: "hydraulic",
     playable: true,
     sequence: [
-      { pick: "MD008", flag: "pumpOff" },
-      { pick: "MD009", flag: "valveClosed" },
-      { pick: "MD010", flag: "hydZero" },
-      { pick: "MD011", flag: "accAsked", quiz: "Q02" },
-      { pick: "MD012", flag: "accZero", require: "accAsked" },
+      { pick: "MDPXZ01021", flag: "pumpOff" },
+      { pick: "MDPXZ01022", flag: "valveClosed" },
+      { pick: "MDPXZ01023", flag: "hydZero" },
+      { pick: "MDPXZ01024", flag: "accAsked", quiz: "Q02" },
+      { pick: "MDPXZ01025", flag: "accZero", require: "accAsked" },
     ],
     quiz: PXZ_QUIZZES.Q02,
   },
@@ -219,7 +219,7 @@ export const PXZ_STEPS: PxzStep[] = [
     risk: "气路残压未排净或润滑泵误启动，拆卸时介质可能喷出、部件可能突然动作。",
     view: "lube",
     playable: true,
-    collect: ["MD013", "MD014", "MD015"],
+    collect: ["MDPXZ01026", "MDPXZ01027", "MDPXZ01028"],
   },
   {
     id: "S06",
@@ -230,10 +230,10 @@ export const PXZ_STEPS: PxzStep[] = [
     view: "local",
     playable: true,
     sequence: [
-      { pick: "MD016", flag: "localMode", view: "local" },
-      { pick: "MD017", flag: "tryStart", require: "localMode", quiz: "Q03", view: "local" },
+      { pick: "MDPXZ01029", flag: "localMode", view: "local" },
+      { pick: "MDPXZ01030", flag: "tryStart", require: "localMode", quiz: "Q03", view: "local" },
     ],
-    collect: ["MD018", "MD019", "MD020", "MD021"],
+    collect: ["MDPXZ01031", "MDPXZ01032", "MDPXZ01033", "MDPXZ01034"],
     quiz: PXZ_QUIZZES.Q03,
   },
   {
@@ -244,8 +244,8 @@ export const PXZ_STEPS: PxzStep[] = [
     risk: "本步须办起重与高处作业许可：无持证指挥不得吊运；高处未防坠有坠落伤人的风险。",
     view: "overview",
     playable: true,
-    sequence: [{ pick: "MD022", flag: "permitOpen", view: "overview" }],
-    collect: ["MD023", "MD024", "MD025", "MD026", "MD027", "MD028"],
+    sequence: [{ pick: "MDPXZ01037", flag: "permitOpen", view: "overview" }],
+    collect: ["MDPXZ01035", "MDPXZ01036", "MDPXZ01038", "MDPXZ01039", "MDPXZ01040", "MDPXZ01041"],
   },
   {
     id: "S08",
@@ -256,9 +256,9 @@ export const PXZ_STEPS: PxzStep[] = [
     view: "hopper",
     playable: true,
     sequence: [
-      { pick: "MD029", flag: "hopperClear", view: "hopper" },
-      { pick: "MD030", flag: "cavityClear", view: "hopper" },
-      { pick: "MD031", flag: "armClear", view: "hopper" },
+      { pick: "MDPXZ01042", flag: "hopperClear", view: "hopper" },
+      { pick: "MDPXZ01043", flag: "cavityClear", view: "hopper" },
+      { pick: "MDPXZ01045", flag: "armClear", view: "hopper" },
     ],
   },
   {
@@ -270,8 +270,8 @@ export const PXZ_STEPS: PxzStep[] = [
     view: "discharge",
     playable: true,
     sequence: [
-      { pick: "MD032", flag: "dischargeClear", view: "discharge" },
-      { pick: "MD033", flag: "beltLocked", view: "discharge" },
+      { pick: "MDPXZ01046", flag: "dischargeClear", view: "discharge" },
+      { pick: "MDPXZ01047", flag: "beltLocked", view: "discharge" },
     ],
   },
   {
@@ -282,7 +282,7 @@ export const PXZ_STEPS: PxzStep[] = [
     risk: "定锥衬板磨损超限时，不可保留横梁、进腔切割更换；应另行组织拆横梁后按规程更换。",
     view: "hopper",
     playable: true,
-    collect: ["MD034", "MD035"],
+    collect: ["MDPXZ01048", "MDPXZ01049"],
     quiz: PXZ_QUIZZES.Q04,
   },
   { id: "S11", title: "回转吊与吊索", phase: "拆横梁主轴", hint: "", risk: "", view: "overview", playable: false },
@@ -400,9 +400,9 @@ export function currentOpId(
   }
   if (step.id === "S03") {
     if (!flags.hvOpen) return "S03.OP1";
-    if (!flags.hvTested && tool !== "TG002") return "S03.OP2";
+    if (!flags.hvTested && tool !== "TGPXZ01015") return "S03.OP2";
     if (!flags.hvTested) return "S03.OP3";
-    if (!flags.hvLocked && tool !== "TG001") return "S03.OP4";
+    if (!flags.hvLocked && tool !== "TGPXZ01017") return "S03.OP4";
     if (!flags.hvLocked) return "S03.OP5";
     if (!flags.ctrlLoop) return "S03.OP6";
     if (!quizOk.Q17) return "S03.OP7";
@@ -430,9 +430,9 @@ export function currentOpId(
   }
   if (step.id === "S07") {
     if (!flags.permitOpen) return "S07.OP1";
-    const permits = ["MD023", "MD024"];
+    const permits = ["MDPXZ01035", "MDPXZ01036"];
     if (!permits.every((id) => collected.includes(id))) return "S07.OP2";
-    const ppe = ["MD025", "MD026", "MD027", "MD028"];
+    const ppe = ["MDPXZ01038", "MDPXZ01039", "MDPXZ01040", "MDPXZ01041"];
     if (!ppe.every((id) => collected.includes(id))) return "S07.OP3";
     return null;
   }
@@ -448,8 +448,8 @@ export function currentOpId(
     return null;
   }
   if (step.id === "S10") {
-    if (!collected.includes("MD034")) return "S10.OP1";
-    if (!collected.includes("MD035")) return "S10.OP2";
+    if (!collected.includes("MDPXZ01048")) return "S10.OP1";
+    if (!collected.includes("MDPXZ01049")) return "S10.OP2";
     if (!flags.listGen) return "S10.OP3";
     if (!flags.listConfirm) return "S10.OP3";
     if (!quizOk.Q04) return "S10.OP5";

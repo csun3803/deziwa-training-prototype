@@ -10,7 +10,6 @@ import { COURSES, TOOLS } from "@/data/seed";
 import { useTrainingData, useUser } from "@/hooks/useTrainingData";
 import {
   applyExamFail,
-  examCourseHref,
   examEnterBlock,
   examPassLine,
   maybeFinishRetrain,
@@ -72,10 +71,6 @@ function SagSimPage({ id }: { id: string }) {
       }
       if (examSess) {
         const block = examEnterBlock(data, examSess, user.name);
-        if (block?.type === "prereq") {
-          void navigate({ to: examCourseHref(data, block.courseId) });
-          return;
-        }
         if (block?.type === "nomakeup") {
           void navigate({ to: sessionHref(examSess) });
         }

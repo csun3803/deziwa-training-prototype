@@ -27,10 +27,10 @@ course
 | 课包 how（= 人读「操作类型」= 原型下拉） | JSON | 要点 |
 |---|---|---|
 | **场景点选** | `action` + `pick` | 单次点热点；可挂 `bindFlag`（如 `listGen`）、`diagnosisList` + `diagnosisDwellSec`（诊断清单，仍属场景点选） |
-| **场景多选题** | `question` + `scene_select` | 乱序点齐全部 `targets`；`distractors` 可选；常配步骤 `checkList`。有顺序要求拆操作链多步。**新写用此名**；存量 how「场景点选题」为别名 |
+| **场景多选题** | `question` + `scene_select` | 乱序点齐全部 `targets`；`distractors` 可选；常配**本操作** `checkList`。有顺序要求拆操作链多步。**新写用此名**；存量 how「场景点选题」为别名 |
 | **拿起工具** | `action` + `hold_tool` | 点场景工具台；右栏「当前持有」只读 |
 | **持工具点选** | `action` + `use_tool` | `requireToolId` 未满足则拦截 |
-| **浮层单选** | `question` + `choice`（或 `judge`） | 步骤内闸门题；可 `examVeto` / `quizId` |
+| **浮层单选** | `question` + `choice`（或 `judge`） | 步骤内浮层单选题；可 `examVeto` / `quizId` |
 
 人读 md/xlsx **禁止**再列「类型」「做法」两栏（勿把 `kind` 与 how 拆开）。详见 [op-design.md](op-design.md)、[deliverable-format.md](deliverable-format.md)。
 
@@ -42,7 +42,7 @@ course
 
 ### `checkList`（点选清单）
 
-仅用于 **场景多选题** 步：右栏展示须点齐的正选 `targets`。`demo: named` 预列逐项名称；`practice`（练习与考核共用）多为 `progress`，点一项清单出现一项。标题用全课 `checkListTitleDefault`。详见 [training-modes.md](training-modes.md)。
+仅用于 **场景多选题** **操作**（`CourseSimOp.checkList`）：右栏展示须点齐的正选 `targets`。`demo: named` 预列逐项名称；`practice`（练习与考核共用）多为 `progress`，点一项清单出现一项。标题用全课 `checkListTitleDefault`。详见 [training-modes.md](training-modes.md)。
 
 ### 扩展字段（须先入总体方案、请你确认）
 
@@ -52,7 +52,7 @@ course
 |---|---|
 | `unlockQuizId` + `onPass.revealModelIds` | 浮层答对后再显露点选体（如 S02 Q16） |
 | `sceneReveal` / `sceneProps` | 工装托盘、停机确认层等 |
-| `checkList` | 场景多选题步：演示 named / 练习·考核 progress |
+| `checkList` | 场景多选题操作：演示 named / 练习·考核 progress |
 | `distractors` | 场景多选题干扰项 |
 | `diagnosisList` / `diagnosisDwellSec` / `bindFlag: listGen` | 生成诊断清单（S10） |
 | `veto`（布尔）/ 课包 `examVeto` | 是否否决题；无编码 |

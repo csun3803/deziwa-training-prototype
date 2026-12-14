@@ -136,7 +136,7 @@ python docs\build_sop_docs.py
 
 ## 易遗漏项（方案与自查都要想到）
 
-见 [decision-checklist.md](decision-checklist.md) — 电气配合步骤、公共前置复用、runtime 硬编码、阶段测 vs 闸门题、干扰项来源、免责表述、输入文件版本、新课校验脚本路径等。
+见 [decision-checklist.md](decision-checklist.md) — 电气配合步骤、公共前置复用、runtime 硬编码、阶段随堂测 vs 步骤内浮层单选题、干扰项来源、免责表述、输入文件版本、新课校验脚本路径等。
 
 ## 两类实训课程
 

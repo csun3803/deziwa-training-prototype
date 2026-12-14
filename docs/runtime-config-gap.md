@@ -10,7 +10,7 @@
 | 仿真状态 | `PXZ_STEPS` | collect、sequence、view 仍硬编码 |
 | 阶段边界 | `phase-quiz.ts` `coursePhases()` | 读 pack `phaseId`；无 pack 回落 `PXZ_PHASES` |
 
-## 闸门浮层题（已接课包）
+## 浮层单选题（已接课包）
 
 | 项 | 位置 | 说明 |
 |---|---|---|
@@ -36,7 +36,7 @@
 
 | 项 | 位置 | 说明 |
 |---|---|---|
-| 闸门题兜底 | `PXZ_QUIZZES` | 课包缺题干时回落；否决码合并 |
+| 浮层单选题兜底 | `PXZ_QUIZZES` | 课包缺题干时回落；否决码合并 |
 | S10 清单确认 | `diagnosisConfirmFromPack` | 读 pack `diagnosisList` / `confirmLabel` |
 
 ## 三维壳层

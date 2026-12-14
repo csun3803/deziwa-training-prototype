@@ -1,6 +1,6 @@
 # 05-模型清单 · Web/UE 编号与出模分工
 
-人读 **Excel 05-模型清单**、md「模型清单」表与 JSON `course.models` 共用本约定。导出逻辑见 `docs/旋回破碎机年度检修/export_entity_xlsx.py` 的 `build_model_catalog_rows`。
+人读 **Excel 05-模型清单** 与 JSON `course.models` 共用本约定（**md 脚本文稿不写整表模型清单**，见 [deliverable-format.md](deliverable-format.md)）。导出逻辑见 `docs/旋回破碎机年度检修/export_entity_xlsx.py` 的 `build_model_catalog_rows`。
 
 **编号怎么起名**：v2 格式 **`{族2}{设备3字母}{课码2}{流水3}`**（10 位，例 `MDPXZ02003`、`JWPXZ02001`）；族前缀 = MD/GF/TG/JW。**JW 单独**流水；**MD/GF/TG 共用**连续流水。台账 `docs/pipeline-id-registry.md`，说明 [model-id-naming.md](model-id-naming.md)。
 

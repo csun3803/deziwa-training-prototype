@@ -1,5 +1,11 @@
 import { QUIZ, SOP, USERS } from "@/data/seed";
-import { ensureCoursePack, ensureCourseQuizzes, quizIsVisibleToLearners, resolveLearnerQuiz } from "@/lib/course-editor";
+import {
+  courseVisibleToLearners,
+  ensureCoursePack,
+  ensureCourseQuizzes,
+  quizIsVisibleToLearners,
+  resolveLearnerQuiz,
+} from "@/lib/course-editor";
 import { cloneQuestion, questionsForPaper } from "@/data/runtime";
 import { addDaysYmd, hitAll, nowStamp, todayYmd, toRoute, uniq } from "@/lib/clone";
 import { isSubjectiveQ } from "@/lib/paper-editor";
@@ -37,6 +43,13 @@ export { nowStamp } from "@/lib/clone";
 export function userOf(data: TrainingData): User | null {
   if (!data.session.userId) return null;
   return (USERS as Record<string, User>)[data.session.userId] || null;
+}
+
+/** 原型：人员任务外键对齐用户ID 时用 account；无 account 则退回姓名 */
+export function learnerUserKey(data: TrainingData, personName: string) {
+  const p = data.people.find((x) => x.name === personName);
+  if (p?.account?.trim()) return p.account.trim();
+  return personName;
 }
 
 export function sysParamValue(data: TrainingData, id: string, fallback: string) {
@@ -216,7 +229,7 @@ export function learnerCourses(data: TrainingData) {
   return ids
     .map((id) => {
       const teach = data.teachCourses.find((c) => c.id === id);
-      if (!teach || teach.status !== "已发布") return null;
+      if (!teach || !courseVisibleToLearners(teach)) return null;
       return learnerCourse(data, id);
     })
     .filter((c): c is LearnerCourse => Boolean(c));
@@ -224,10 +237,7 @@ export function learnerCourses(data: TrainingData) {
 
 export function courseProgress(data: TrainingData, id: string) {
   const breakdown = learnerCourseProgressBreakdown(data, id);
-  if (breakdown) {
-    if (isSopPackSim(id) && sopSimFinished(data.session, id)) return 100;
-    return breakdown.pct;
-  }
+  if (breakdown) return breakdown.pct;
   const s = data.session;
   if (id === "safe") return s.quiz.safe ? 100 : s.courseDone.safe ? 60 : 0;
   if (id === "cogn") return s.sim.done.cogn ? 100 : s.courseDone.cogn ? 40 : 0;
@@ -244,14 +254,7 @@ export function courseLessonDone(data: TrainingData, courseId: string, globalInd
   if (courseId === "cogn") return !!data.session.sim.done.cogn;
   if (courseId === "safe") return !!data.session.quiz.safe;
   if (isSopPackSim(courseId)) {
-    if (
-      sopPractice(data.session, courseId)?.finished ||
-      sopDemo(data.session, courseId)?.finished ||
-      data.session.courseDone[courseId] ||
-      (courseId === "pxz-annual" && data.session.sim.done.pxz)
-    ) {
-      return true;
-    }
+    if (data.session.courseDone[courseId]) return true;
     const demo = sopDemo(data.session, courseId);
     const teach = data.teachCourses.find((c) => c.id === courseId);
     const pack = teach?.pack;
@@ -514,7 +517,7 @@ export function learnerExamNeedsEnterConfirm(
   block: ReturnType<typeof examEnterBlock>,
 ) {
   if (done) return false;
-  if (block?.type === "prereq" || block?.type === "nomakeup") return false;
+  if (block?.type === "nomakeup") return false;
   if (sessionSt === "待开考" || sessionSt === "已结束" || sessionSt === "已取消") return false;
   return true;
 }
@@ -732,12 +735,7 @@ export function retrainStatusLabel(status: string) {
 
 export function examEnterBlock(data: TrainingData, ex: ExamSession, name: string) {
   const row = (ex.rows || []).find((r) => r.name === name);
-  if (!row || row.score == null) {
-    const miss = examMissingPrereqs(data, ex, name, true);
-    if (miss.length) {
-      return { type: "prereq" as const, text: "请先完成：" + miss.map((id) => teachCourseTitle(data, id)).join("、"), courseId: miss[0] };
-    }
-  }
+  // 本期考试无前置课 / 列表「未开放」（学员端·考试 PRD §2.4、全局 PRD）
   if (!row || row.score == null) return null;
   if (row.score >= examPassLine(ex)) return null;
   if (LEARNER_EXAM_MAKEUP_ENABLED) {
@@ -807,7 +805,7 @@ export function applyExamFail(_data: TrainingData, _ex: ExamSession, _name: stri
 export type LearnerExamFilterKey =
   | "all"
   | "wait"
-  | "prereq"
+  | "review"
   | "pending"
   | "makeup"
   | "pass"
@@ -824,7 +822,7 @@ export function learnerExamFilterKey(data: TrainingData, ex: ExamSession, name: 
   const block = examEnterBlock(data, ex, name);
   const canMakeup = examRowCanMakeup(ex, row, score, passLine, data);
   if (st === "待开考") return "wait";
-  if (block?.type === "prereq") return "prereq";
+  if (row && row.score != null && row.reviewed === false) return "review";
   if (canMakeup) return "makeup";
   if (row?.status === "不及格" || row?.passed === false) return "fail";
   if (done && pass) return "pass";
@@ -851,7 +849,16 @@ export function syncPersonObjectProgress(
   person: string,
   type: string,
   objectId: string,
-  part: { status?: string; progress?: number; doneAt?: string; scoreRef?: string },
+  part: {
+    status?: string;
+    progress?: number;
+    doneAt?: string;
+    scoreRef?: string;
+    learnComplete?: import("@/types/training").LearnCompleteState;
+    practiceMet?: boolean;
+    lastLearnAt?: string;
+    totalLearnMinutes?: number;
+  },
   opts?: { onlyOpen?: boolean; planId?: string },
 ) {
   if (!person || !objectId) return;
@@ -865,6 +872,10 @@ export function syncPersonObjectProgress(
     if (part.progress != null) t.progress = part.progress;
     if (part.doneAt != null) t.doneAt = part.doneAt;
     if (part.scoreRef != null) t.scoreRef = part.scoreRef;
+    if (part.learnComplete != null) t.learnComplete = part.learnComplete;
+    if (part.practiceMet != null) t.practiceMet = part.practiceMet;
+    if (part.lastLearnAt != null) t.lastLearnAt = part.lastLearnAt;
+    if (part.totalLearnMinutes != null) t.totalLearnMinutes = part.totalLearnMinutes;
   });
 }
 

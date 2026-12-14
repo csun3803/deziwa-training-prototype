@@ -7,7 +7,6 @@ import { StatusTag } from "@/components/common/StatusTag";
 import { useTrainingData } from "@/hooks/useTrainingData";
 import { hitKw, uid, uniqVals } from "@/lib/clone";
 import {
-  applyTypeToQuizQuestion,
   canEditCourseContent,
   canEditQuiz,
   courseContentLocked,
@@ -19,13 +18,13 @@ import {
   quizIssues,
   quizQuestionFromBank,
   quizStatusLabel,
-  QUIZ_EDITOR_TYPES,
   QUIZ_SECTION_TITLES,
   insertQuizQuestionsByType,
   quizSectionTitleForType,
+  quizEvenScores,
+  quizTotalPoints,
 } from "@/lib/course-editor";
 import { defaultBankIdForCourse, optionLetter, remapAnswerIndex } from "@/lib/paper-editor";
-import { JUDGE_OPTIONS } from "@/lib/question-bank";
 import { pushAudit, teachQuizzes, theoryBanks } from "@/lib/domain";
 import type { Question, TeachCourse, TeachQuiz, TeachQuizQuestion, TrainingData } from "@/types/training";
 
@@ -60,7 +59,6 @@ export function QuizSettingsModal({
         </label>
       ) : null}
       {!theory ? <p className="muted">三维练习在学员端完成。</p> : null}
-          {locked ? <p className="muted">已发布未进修订、或课程未开放编辑时不可改设置。</p> : null}
     </Modal>
   );
 }
@@ -70,7 +68,7 @@ function quizBankPool(data: TrainingData, bankId?: string) {
   const out: Question[] = [];
   banks.forEach((b) =>
     (b.questions || []).forEach((q) => {
-      if (q.type === "单选" || q.type === "判断" || q.type === "多选") out.push(q);
+      if (q.type === "单选") out.push(q);
     }),
   );
   return out;
@@ -124,16 +122,10 @@ function QuizPreviewModal({ quiz, onClose }: { quiz: TeachQuiz; onClose: () => v
                 {i + 1}. {item.q} <span className="tag tag-mute">{item.type}</span>
               </h3>
               {(item.options || []).map((o, j) => {
-                const keys =
-                  item.type === "多选"
-                    ? Array.isArray(item.a)
-                      ? item.a
-                      : []
-                    : [typeof item.a === "number" ? item.a : 0];
-                const on = keys.indexOf(j) >= 0;
+                const on = j === (typeof item.a === "number" ? item.a : 0);
                 return (
                   <label key={j} className={on ? "paper-opt is-key" : ""} style={{ display: "block", marginBottom: 6 }}>
-                    <input type={item.type === "多选" ? "checkbox" : "radio"} disabled checked={on} /> {optionLetter(j)}. {o}
+                    <input type="radio" disabled checked={on} /> {optionLetter(j)}. {o}
                   </label>
                 );
               })}
@@ -296,11 +288,6 @@ export function QuizEditorPage() {
             </div>
             {barAct(true)}
           </div>
-          {quiz.revising ? (
-            <div className="paper-ed-muted" style={{ padding: "0 1.25rem", marginTop: 8 }}>
-              修订中：学员端仍展示上一版；发布本草稿后，未进入过该测的学员将看到新版。
-            </div>
-          ) : null}
           {locked ? (
             <div className="paper-ed-alert">{lockMsg}</div>
           ) : null}
@@ -348,7 +335,7 @@ export function QuizEditorPage() {
               return true;
             }}
           >
-            <p>进入草稿后可改题；学员端继续展示当前已发布内容。发布新版后，尚未进入过该测的学员将看到新版。</p>
+            {null}
           </Modal>
         ) : null}
       </AppChrome>
@@ -366,11 +353,6 @@ export function QuizEditorPage() {
           </div>
           {barAct(false)}
         </div>
-        {quiz.revising ? (
-          <div className="paper-ed-muted" style={{ padding: "0 1.25rem", marginTop: 8 }}>
-            修订中：学员端仍展示上一版；发布本草稿后，未进入过该测的学员将看到新版。
-          </div>
-        ) : null}
         {locked ? (
           <div className="paper-ed-alert">{lockMsg}</div>
         ) : issues.length ? (
@@ -385,18 +367,26 @@ export function QuizEditorPage() {
               <span>
                 题数 <b className="num">{questions.length}</b>
               </span>
+              <span>
+                卷面 <b className="num">{quizTotalPoints(questions)}</b> 分
+              </span>
               {locked ? null : (
-                <button
-                  type="button"
-                  className="btn btn-sm"
-                  onClick={() => {
-                    const blank = newBlankQuizQuestion();
-                    patchQuiz((row) => row.questions.push(blank));
-                    setQid(blank.id!);
-                  }}
-                >
-                  新建
-                </button>
+                <>
+                  <button type="button" className="btn btn-sm" onClick={() => patchQuiz((row) => quizEvenScores(row.questions))}>
+                    均分
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => {
+                      const blank = newBlankQuizQuestion();
+                      patchQuiz((row) => row.questions.push(blank));
+                      setQid(blank.id!);
+                    }}
+                  >
+                    新建
+                  </button>
+                </>
               )}
             </div>
             <div className="paper-tree-list">
@@ -428,6 +418,7 @@ export function QuizEditorPage() {
                               {questions.findIndex((x) => x.id === item.id) + 1}
                             </b>
                             <span>{item.q.trim() || "（未填写题干）"}</span>
+                            <em className="num">{Number(item.score) || 0}</em>
                           </div>
                         ))
                       : null}
@@ -442,28 +433,25 @@ export function QuizEditorPage() {
             ) : (
               <>
                 <div className="paper-q-head">
-                  <span className="tag tag-info">{q.type}</span>
+                  <span className="tag tag-info">单选</span>
                   <span className="muted">第 {qi + 1} 题</span>
+                  <label className="paper-score-lab">
+                    分值{" "}
+                    <input
+                      className="field num"
+                      value={Number(q.score) || 0}
+                      readOnly={locked}
+                      onChange={(ev) => {
+                        const v = Math.max(0, Number(ev.target.value) || 0);
+                        patchQuiz((row) => {
+                          const cur = row.questions[qi];
+                          if (cur) cur.score = v;
+                        });
+                      }}
+                    />
+                  </label>
                   {locked ? null : (
                     <>
-                      <select
-                        className="field"
-                        style={{ width: 96 }}
-                        value={q.type}
-                        onChange={(ev) => {
-                          const type = ev.target.value;
-                          patchQuiz((row) => {
-                            const cur = row.questions[qi];
-                            if (cur) applyTypeToQuizQuestion(cur, type);
-                          });
-                        }}
-                      >
-                        {QUIZ_EDITOR_TYPES.map((t) => (
-                          <option key={t} value={t}>
-                            {t}
-                          </option>
-                        ))}
-                      </select>
                       <div className="paper-q-ops" style={{ marginLeft: "auto" }}>
                         <button
                           type="button"
@@ -539,25 +527,17 @@ export function QuizEditorPage() {
                 </label>
                 <div className="paper-opt-list">
                   {(q.options || []).map((text, i) => {
-                    const keys =
-                      q.type === "多选"
-                        ? Array.isArray(q.a)
-                          ? q.a
-                          : []
-                        : [typeof q.a === "number" ? q.a : 0];
-                    const on = keys.indexOf(i) >= 0;
+                    const on = i === (typeof q.a === "number" ? q.a : 0);
                     return (
                       <div
                         key={i}
                         className={`paper-opt${on ? " is-key" : ""}`}
-                        draggable={!locked && q.type !== "判断"}
+                        draggable={!locked}
                         onDragStart={(ev) => {
-                          if (q.type === "判断") return;
                           ev.dataTransfer.setData("text/plain", `o:${i}`);
                         }}
                         onDragOver={(ev) => ev.preventDefault()}
                         onDrop={(ev) => {
-                          if (q.type === "判断") return;
                           ev.preventDefault();
                           const raw = ev.dataTransfer.getData("text/plain");
                           if (!raw.startsWith("o:")) return;
@@ -581,29 +561,14 @@ export function QuizEditorPage() {
                           onClick={() => {
                             patchQuiz((row) => {
                               const cur = row.questions[qi];
-                              if (!cur) return;
-                              if (cur.type === "多选") {
-                                const curA = Array.isArray(cur.a) ? cur.a.slice() : [];
-                                const at = curA.indexOf(i);
-                                if (at >= 0) curA.splice(at, 1);
-                                else curA.push(i);
-                                cur.a = curA.sort((a, b) => a - b);
-                              } else {
-                                cur.a = i;
-                              }
+                              if (cur) cur.a = i;
                             });
                           }}
                         >
                           {optionLetter(i)}
                         </button>
-                        {locked || q.type === "判断" ? (
-                          <input
-                            className="field"
-                            disabled={q.type === "判断"}
-                            readOnly={q.type !== "判断"}
-                            tabIndex={-1}
-                            value={q.type === "判断" ? JUDGE_OPTIONS[i] ?? text : text}
-                          />
+                        {locked ? (
+                          <input className="field" readOnly tabIndex={-1} value={text} />
                         ) : (
                           <input
                             className="field"
@@ -621,7 +586,7 @@ export function QuizEditorPage() {
                     );
                   })}
                 </div>
-                {locked || q.type === "判断" ? null : (
+                {locked ? null : (
                   <button
                     type="button"
                     className="btn btn-sm"
@@ -821,7 +786,7 @@ export function QuizEditorPage() {
             return true;
           }}
         >
-          <p>进入草稿后可改题；学员端继续展示当前已发布内容。发布新版后，尚未进入过该测的学员将看到新版。</p>
+          {null}
         </Modal>
       ) : null}
     </AppChrome>

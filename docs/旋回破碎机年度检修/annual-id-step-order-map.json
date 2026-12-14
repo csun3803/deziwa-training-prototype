@@ -1,0 +1,360 @@
+{
+  "course": "SOP-PXZ-ANNUAL",
+  "cc": "01",
+  "mapping": [
+    {
+      "old": "JW001",
+      "new": "JWPXZ01001",
+      "family": "JW",
+      "label": "工装区"
+    },
+    {
+      "old": "JW002",
+      "new": "JWPXZ01002",
+      "family": "JW",
+      "label": "控制室侧"
+    },
+    {
+      "old": "JW003",
+      "new": "JWPXZ01003",
+      "family": "JW",
+      "label": "高压柜"
+    },
+    {
+      "old": "JW004",
+      "new": "JWPXZ01004",
+      "family": "JW",
+      "label": "就地盘"
+    },
+    {
+      "old": "JW005",
+      "new": "JWPXZ01005",
+      "family": "JW",
+      "label": "液压站"
+    },
+    {
+      "old": "JW006",
+      "new": "JWPXZ01006",
+      "family": "JW",
+      "label": "润滑与气源"
+    },
+    {
+      "old": "JW007",
+      "new": "JWPXZ01007",
+      "family": "JW",
+      "label": "厂区全景"
+    },
+    {
+      "old": "JW008",
+      "new": "JWPXZ01008",
+      "family": "JW",
+      "label": "受料斗 / 腔上"
+    },
+    {
+      "old": "JW009",
+      "new": "JWPXZ01009",
+      "family": "JW",
+      "label": "出料仓"
+    },
+    {
+      "old": "GF001",
+      "new": "GFPXZ01001",
+      "family": "GF",
+      "label": "横梁液压顶升 G00612B"
+    },
+    {
+      "old": "GF002",
+      "new": "GFPXZ01002",
+      "family": "GF",
+      "label": "维修车"
+    },
+    {
+      "old": "GF003",
+      "new": "GFPXZ01003",
+      "family": "GF",
+      "label": "主轴服务平台 G1022"
+    },
+    {
+      "old": "GF004",
+      "new": "GFPXZ01004",
+      "family": "GF",
+      "label": "液压扭矩扳手"
+    },
+    {
+      "old": "GF005",
+      "new": "GFPXZ01005",
+      "family": "GF",
+      "label": "安装丝杠 G0065B-31"
+    },
+    {
+      "old": "GF006",
+      "new": "GFPXZ01006",
+      "family": "GF",
+      "label": "千分尺"
+    },
+    {
+      "old": "GF007",
+      "new": "GFPXZ01007",
+      "family": "GF",
+      "label": "千分表"
+    },
+    {
+      "old": "GF008",
+      "new": "GFPXZ01008",
+      "family": "GF",
+      "label": "电焊机"
+    },
+    {
+      "old": "GF009",
+      "new": "GFPXZ01009",
+      "family": "GF",
+      "label": "管道扳手"
+    },
+    {
+      "old": "GF010",
+      "new": "GFPXZ01010",
+      "family": "GF",
+      "label": "手电钻"
+    },
+    {
+      "old": "MD001",
+      "new": "MDPXZ01011",
+      "family": "MD",
+      "label": "破碎机（确认已停）"
+    },
+    {
+      "old": "MD002",
+      "new": "MDPXZ01012",
+      "family": "MD",
+      "label": "皮带机（确认已停）"
+    },
+    {
+      "old": "MD003",
+      "new": "MDPXZ01013",
+      "family": "MD",
+      "label": "给料设备（确认已停）"
+    },
+    {
+      "old": "MD004",
+      "new": "MDPXZ01014",
+      "family": "MD",
+      "label": "高压柜分闸"
+    },
+    {
+      "old": "TG002",
+      "new": "TGPXZ01015",
+      "family": "TG",
+      "label": "验电笔"
+    },
+    {
+      "old": "TG003",
+      "new": "TGPXZ01016",
+      "family": "TG",
+      "label": "开口扳手"
+    },
+    {
+      "old": "TG001",
+      "new": "TGPXZ01017",
+      "family": "TG",
+      "label": "挂锁与禁止合闸牌"
+    },
+    {
+      "old": "MD005",
+      "new": "MDPXZ01018",
+      "family": "MD",
+      "label": "验电孔"
+    },
+    {
+      "old": "MD006",
+      "new": "MDPXZ01019",
+      "family": "MD",
+      "label": "挂锁点"
+    },
+    {
+      "old": "MD007",
+      "new": "MDPXZ01020",
+      "family": "MD",
+      "label": "就地盘控制电源"
+    },
+    {
+      "old": "MD008",
+      "new": "MDPXZ01021",
+      "family": "MD",
+      "label": "液压泵停"
+    },
+    {
+      "old": "MD009",
+      "new": "MDPXZ01022",
+      "family": "MD",
+      "label": "液压截止阀"
+    },
+    {
+      "old": "MD010",
+      "new": "MDPXZ01023",
+      "family": "MD",
+      "label": "泵站泄压阀"
+    },
+    {
+      "old": "MD011",
+      "new": "MDPXZ01024",
+      "family": "MD",
+      "label": "蓄能平衡缸"
+    },
+    {
+      "old": "MD012",
+      "new": "MDPXZ01025",
+      "family": "MD",
+      "label": "蓄能器泄压阀"
+    },
+    {
+      "old": "MD013",
+      "new": "MDPXZ01026",
+      "family": "MD",
+      "label": "润滑站"
+    },
+    {
+      "old": "MD014",
+      "new": "MDPXZ01027",
+      "family": "MD",
+      "label": "干油系统"
+    },
+    {
+      "old": "MD015",
+      "new": "MDPXZ01028",
+      "family": "MD",
+      "label": "气源阀"
+    },
+    {
+      "old": "MD016",
+      "new": "MDPXZ01029",
+      "family": "MD",
+      "label": "就地模式"
+    },
+    {
+      "old": "MD017",
+      "new": "MDPXZ01030",
+      "family": "MD",
+      "label": "试启动"
+    },
+    {
+      "old": "MD018",
+      "new": "MDPXZ01031",
+      "family": "MD",
+      "label": "西南角警示牌"
+    },
+    {
+      "old": "MD019",
+      "new": "MDPXZ01032",
+      "family": "MD",
+      "label": "东南角警示牌"
+    },
+    {
+      "old": "MD020",
+      "new": "MDPXZ01033",
+      "family": "MD",
+      "label": "东北角警示牌"
+    },
+    {
+      "old": "MD021",
+      "new": "MDPXZ01034",
+      "family": "MD",
+      "label": "西北角警示牌"
+    },
+    {
+      "old": "MD023",
+      "new": "MDPXZ01035",
+      "family": "MD",
+      "label": "起重许可"
+    },
+    {
+      "old": "MD024",
+      "new": "MDPXZ01036",
+      "family": "MD",
+      "label": "高处许可"
+    },
+    {
+      "old": "MD022",
+      "new": "MDPXZ01037",
+      "family": "MD",
+      "label": "许可箱"
+    },
+    {
+      "old": "MD025",
+      "new": "MDPXZ01038",
+      "family": "MD",
+      "label": "安全帽"
+    },
+    {
+      "old": "MD026",
+      "new": "MDPXZ01039",
+      "family": "MD",
+      "label": "安全鞋"
+    },
+    {
+      "old": "MD027",
+      "new": "MDPXZ01040",
+      "family": "MD",
+      "label": "防护眼镜"
+    },
+    {
+      "old": "MD028",
+      "new": "MDPXZ01041",
+      "family": "MD",
+      "label": "手套"
+    },
+    {
+      "old": "MD029",
+      "new": "MDPXZ01042",
+      "family": "MD",
+      "label": "受料斗积料"
+    },
+    {
+      "old": "MD030",
+      "new": "MDPXZ01043",
+      "family": "MD",
+      "label": "破碎腔积料"
+    },
+    {
+      "old": "MD037",
+      "new": "MDPXZ01044",
+      "family": "MD",
+      "label": "横梁臂吊耳"
+    },
+    {
+      "old": "MD031",
+      "new": "MDPXZ01045",
+      "family": "MD",
+      "label": "臂衬板积料"
+    },
+    {
+      "old": "MD032",
+      "new": "MDPXZ01046",
+      "family": "MD",
+      "label": "出料仓物料"
+    },
+    {
+      "old": "MD033",
+      "new": "MDPXZ01047",
+      "family": "MD",
+      "label": "皮带锁定"
+    },
+    {
+      "old": "MD034",
+      "new": "MDPXZ01048",
+      "family": "MD",
+      "label": "定锥衬板"
+    },
+    {
+      "old": "MD035",
+      "new": "MDPXZ01049",
+      "family": "MD",
+      "label": "油样瓶"
+    },
+    {
+      "old": "MD036",
+      "new": "MDPXZ01050",
+      "family": "MD",
+      "label": "生成清单"
+    }
+  ]
+}

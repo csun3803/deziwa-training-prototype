@@ -779,43 +779,21 @@ export function migratePxzConcaveQuizzes(c: TeachCourse, data?: TrainingData) {
 }
 
 export const QUIZ_STATUSES = ["草稿", "已发布"] as const;
-export const QUIZ_EDITOR_TYPES = ["单选", "多选", "判断"] as const;
+/** 随堂测仅支持单选题 */
+export const QUIZ_EDITOR_TYPES = ["单选"] as const;
 
-export const QUIZ_SECTION_TITLES = ["单选题", "多选题", "判断题"] as const;
+export const QUIZ_SECTION_TITLES = ["单选题"] as const;
 
-export function quizSectionTitleForType(type: string) {
-  if (type === "单选") return "单选题";
-  if (type === "多选") return "多选题";
-  if (type === "判断") return "判断题";
-  return type || "题目";
+export function quizSectionTitleForType(_type: string) {
+  return "单选题";
 }
 
-/** 随堂测按题型章节：插入到该章节末尾 */
+/** 随堂测仅单选：插入到卷末 */
 export function insertQuizQuestionsByType(questions: TeachQuizQuestion[], items: TeachQuizQuestion[]) {
   const next = questions.slice();
-  const order = QUIZ_EDITOR_TYPES as readonly string[];
   items.forEach((item) => {
-    const t = item.type;
-    let insertAt = next.length;
-    for (let i = next.length - 1; i >= 0; i--) {
-      if (next[i].type === t) {
-        insertAt = i + 1;
-        break;
-      }
-    }
-    if (insertAt === next.length) {
-      const ti = order.indexOf(t as (typeof order)[number]);
-      if (ti >= 0) {
-        for (let j = 0; j < next.length; j++) {
-          const ji = order.indexOf(next[j].type as (typeof order)[number]);
-          if (ji >= 0 && ji > ti) {
-            insertAt = j;
-            break;
-          }
-        }
-      }
-    }
-    next.splice(insertAt, 0, item);
+    item.type = "单选";
+    next.push(item);
   });
   return next;
 }
@@ -876,7 +854,14 @@ export function courseLockHint(data: TrainingData, c: TeachCourse) {
 }
 
 export function canEditCourseContent(c: TeachCourse) {
-  return c.status === "草稿" || !!c.revising;
+  return c.status === "草稿" || c.status === "修订中";
+}
+
+/** 学员课程中心是否展示（派发到人且课可见时） */
+export function courseVisibleToLearners(c: TeachCourse) {
+  if (c.status === "已发布" || c.status === "修订中") return true;
+  if (c.status === "草稿" && (c.history?.length ?? 0) > 0) return true;
+  return false;
 }
 
 export function quizContentSnapshot(quiz: TeachQuiz): TeachQuizLive {
@@ -951,12 +936,12 @@ export function quizStatusLabel(quiz: TeachQuiz) {
 export function beginCourseReviseCurrent(data: TrainingData, c: TeachCourse) {
   if (c.status !== "已发布") return false;
   if (courseContentLocked(data, c)) return false;
-  c.revising = true;
+  c.status = "修订中";
   return true;
 }
 
 export function finishCourseRevise(c: TeachCourse) {
-  c.revising = false;
+  c.status = "已发布";
 }
 
 export function courseVerSnapshotForInst(data: TrainingData, inst: PlanInstance) {
@@ -1025,7 +1010,6 @@ export function takenCourseVerKeys(c: TeachCourse) {
 
 export function beginCourseUpgrade(c: TeachCourse) {
   if (c.status !== "已发布") return;
-  c.revising = false;
   ensureCourseHistory(c);
   const key = courseVerKey(c.ver);
   if (c.ver && !c.history!.some((h) => courseVerKey(h.ver) === key)) {
@@ -1056,7 +1040,6 @@ export function applyCourseHistory(c: TeachCourse, snap: TeachCourseVersion) {
 export function publishCourseVersion(c: TeachCourse, ver: string) {
   c.ver = ver;
   c.status = "已发布";
-  c.revising = false;
 }
 
 function defaultPackForCourse(data: TrainingData, c: TeachCourse): CoursePack {
@@ -1105,8 +1088,8 @@ function buildDefaultQuizzes(c: TeachCourse): TeachQuiz[] {
             {
               id: uid("tqq"),
               q: `「${ch}」相关关键步骤可否跳过？`,
-              type: "判断",
-              options: ["是", "否"],
+              type: "单选",
+              options: ["可以，时间紧时允许", "不可以，须按检修方案逐步确认", "仅班组长口头同意即可", "先开工后补记录"],
               a: 1,
             },
           ],
@@ -1166,29 +1149,20 @@ function optionLabel(i: number) {
 
 export function normalizeQuizQuestion(item: TeachQuizQuestion, _hint?: { chapter?: string }) {
   if (!item.id) item.id = uid("tqq");
-  if (item.type === "关键安全") item.type = "单选";
-  if (item.type !== "单选" && item.type !== "判断" && item.type !== "多选") item.type = "单选";
-
-  item.q = item.q?.trim() || "（未填写题干）";
-
   if (item.type === "判断") {
+    item.type = "单选";
     item.options = judgeOptionsCopy();
     item.a = normalizeJudgeAnswer(item.a);
-    return;
+  } else if (item.type === "多选") {
+    item.type = "单选";
+    const optLen = (item.options || []).length;
+    const keys = Array.isArray(item.a) ? item.a.filter((i) => i >= 0 && i < optLen) : [];
+    item.a = keys.length ? keys[0] : typeof item.a === "number" ? item.a : 0;
+  } else {
+    item.type = "单选";
   }
 
-  if (item.type === "多选") {
-    let opts = (item.options || []).map((o) => o.trim());
-    if (opts.length < 2) opts = defaultOptionsForType("单选").slice();
-    while (opts.length < 4) opts.push("");
-    item.options = opts.map((o, i) => o || optionLabel(i));
-    const optLen = item.options?.length || 0;
-    let keys = Array.isArray(item.a) ? item.a.filter((i) => i >= 0 && i < optLen) : [];
-    if (!keys.length && typeof item.a === "number" && item.a >= 0) keys = [item.a];
-    if (!keys.length) keys = [0];
-    item.a = [...new Set(keys)].sort((x, y) => x - y);
-    return;
-  }
+  item.q = item.q?.trim() || "（未填写题干）";
 
   let opts = (item.options || []).map((o) => o.trim());
   if (opts.length < 2) opts = defaultOptionsForType("单选").slice();
@@ -1203,6 +1177,7 @@ export function normalizeQuiz(quiz: TeachQuiz, course?: TeachCourse) {
   (quiz.questions || []).forEach((item, i) => {
     normalizeQuizQuestion(item, { chapter: course?.chapters?.[i] || chapter });
   });
+  fillQuizQuestionScores(quiz.questions || []);
 }
 
 export function ensureQuizQuestionIds(quiz: TeachQuiz) {
@@ -1228,6 +1203,11 @@ export function sortTeachCoursesCrusherFirst(courses: TeachCourse[]): TeachCours
 
 export function migrateCourseContent(target: TrainingData) {
   target.teachCourses.forEach((c) => {
+    const legacy = c as TeachCourse & { revising?: boolean };
+    if (legacy.revising) {
+      if (c.status === "已发布") c.status = "修订中";
+      delete legacy.revising;
+    }
     ensureCoursePack(target, c);
     migratePxzAnnualPack(c);
     migratePxzConcavePack(c);
@@ -1422,11 +1402,68 @@ export function draftFromQuizQuestion(item?: TeachQuizQuestion): QuestionDraft {
 }
 
 export function isQuizObjectiveType(type: string) {
-  return type === "单选" || type === "判断" || type === "多选";
+  return type === "单选";
 }
 
 export function newBlankQuizQuestion(): TeachQuizQuestion {
-  return { id: uid("tqq"), q: "", type: "单选", options: ["", "", "", ""], a: 0, explain: "" };
+  return { id: uid("tqq"), q: "", type: "单选", options: ["", "", "", ""], a: 0, score: 0, explain: "" };
+}
+
+/** 单题分值；未设或为 0 时在 fillQuizQuestionScores 中均分卷面 */
+export function quizQuestionPoints(q: TeachQuizQuestion) {
+  return Math.max(0, Number(q.score) || 0);
+}
+
+/** 与试卷 fillTheoryQuestionScores 一致：无分值时把 100 分均分到各题 */
+export function fillQuizQuestionScores(questions: TeachQuizQuestion[]) {
+  if (!questions.length) return;
+  const sum = questions.reduce((acc, q) => acc + quizQuestionPoints(q), 0);
+  if (sum > 0) return;
+  quizEvenScores(questions);
+}
+
+/** 卷面 100 分均分到各题（编辑页「均分」） */
+export function quizEvenScores(questions: TeachQuizQuestion[]) {
+  const n = questions.length;
+  if (!n) return;
+  const even = Math.floor(100 / n);
+  const rem = 100 - even * n;
+  questions.forEach((q, i) => {
+    q.score = even + (i < rem ? 1 : 0);
+  });
+}
+
+export function quizTotalPoints(questions: TeachQuizQuestion[]) {
+  const filled = questions.map((q) => ({ ...q }));
+  fillQuizQuestionScores(filled);
+  return filled.reduce((acc, q) => acc + quizQuestionPoints(q), 0);
+}
+
+/** 按答对分值合计 / 卷面分值合计折百分（0–100） */
+export function quizScorePercent(
+  questions: TeachQuizQuestion[],
+  graded: { ok: boolean; item: TeachQuizQuestion }[],
+) {
+  const byId = new Map<string, TeachQuizQuestion>();
+  const filled = questions.map((q) => ({ ...q }));
+  fillQuizQuestionScores(filled);
+  filled.forEach((q) => {
+    if (q.id) byId.set(q.id, q);
+  });
+  let total = 0;
+  let got = 0;
+  graded.forEach((r, i) => {
+    const item = (r.item.id && byId.get(r.item.id)) || filled[i] || r.item;
+    const pts = quizQuestionPoints(item);
+    if (pts <= 0) return;
+    total += pts;
+    if (r.ok) got += pts;
+  });
+  if (total <= 0) {
+    const correct = graded.filter((r) => r.ok).length;
+    return questions.length ? Math.round((correct / questions.length) * 100) : 0;
+  }
+  return Math.round((got / total) * 100);
 }
 
 export function gradeQuizAnswers(
@@ -1462,7 +1499,9 @@ export function quizIssues(quiz: TeachQuiz): string[] {
   const issues: string[] = [];
   if (quiz.kind === "sim") return issues;
   if (!quiz.questions.length) issues.push("至少添加一题");
-  quiz.questions.forEach((q, i) => {
+  const qs = (quiz.questions || []).map((q) => ({ ...q }));
+  fillQuizQuestionScores(qs);
+  qs.forEach((q, i) => {
     const n = i + 1;
     if (!q.q.trim()) issues.push(`第 ${n} 题题干为空`);
     if (!isQuizObjectiveType(q.type)) {
@@ -1471,59 +1510,27 @@ export function quizIssues(quiz: TeachQuiz): string[] {
     }
     const options = (q.options || []).map((o) => o.trim()).filter(Boolean);
     if (options.length < 2) issues.push(`第 ${n} 题至少两个选项`);
-    if (q.type === "多选") {
-      const keys = Array.isArray(q.a) ? q.a : [];
-      if (!keys.length) issues.push(`第 ${n} 题未设正确答案`);
-      else if (keys.some((i) => i < 0 || i >= options.length)) issues.push(`第 ${n} 题答案选项无效`);
-    } else {
-      const a = typeof q.a === "number" ? q.a : -1;
-      if (a < 0 || a >= options.length) issues.push(`第 ${n} 题未设正确答案`);
-    }
+    const a = typeof q.a === "number" ? q.a : -1;
+    if (a < 0 || a >= options.length) issues.push(`第 ${n} 题未设正确答案`);
+    if (quizQuestionPoints(q) <= 0) issues.push(`第 ${n} 题分值须大于 0`);
   });
   return issues;
 }
 
 export function quizQuestionFromBank(q: Question): TeachQuizQuestion | null {
-  if (q.type === "简答" || q.type === "关键安全" || q.type === "扣分") return null;
-  const type = q.type === "判断" ? "判断" : q.type === "单选" ? "单选" : q.type === "多选" ? "多选" : null;
-  if (!type) return null;
-  const options = q.options?.length ? q.options.slice() : defaultOptionsForType(type);
-  if (type === "判断") {
-    return {
-      id: uid("tqq"),
-      bankQid: q.id,
-      q: q.q,
-      type,
-      options: judgeOptionsCopy(),
-      a: normalizeJudgeAnswer(q.a),
-      explain: q.explain?.trim() || q.refAnswer?.trim() || "",
-    };
-  }
-  const opts = options.map((o) => o.trim()).filter(Boolean);
+  if (q.type !== "单选") return null;
+  const opts = (q.options || []).map((o) => o.trim()).filter(Boolean);
   if (opts.length < 2) return null;
-  if (type === "多选") {
-    const keys = Array.isArray(q.a) ? q.a.filter((i) => i >= 0 && i < opts.length) : [];
-    if (!keys.length && typeof q.a === "number") keys.push(q.a);
-    if (!keys.length) return null;
-    return {
-      id: uid("tqq"),
-      bankQid: q.id,
-      q: q.q,
-      type,
-      options: opts,
-      a: [...new Set(keys)].sort((x, y) => x - y),
-      explain: q.explain?.trim() || q.refAnswer?.trim() || "",
-    };
-  }
   const a = typeof q.a === "number" ? q.a : 0;
   return {
     id: uid("tqq"),
     bankQid: q.id,
     q: q.q,
-    type,
+    type: "单选",
     options: opts,
     a: a >= 0 && a < opts.length ? a : 0,
     explain: q.explain?.trim() || q.refAnswer?.trim() || "",
+    score: Math.max(0, Number(q.score) || 0) || undefined,
   };
 }
 
@@ -1543,7 +1550,10 @@ export function quizQuestionFromDraft(draft: QuestionDraft): { ok: true; item: T
     if (options.length < 2) return { ok: false, error: "至少填写两个选项" };
     const a = typeof draft.a === "number" ? draft.a : 0;
     if (a < 0 || a >= options.length) return { ok: false, error: "请选择正确答案" };
-    return { ok: true, item: { q, type, options, a, explain: explain || undefined } };
+    return {
+      ok: true,
+      item: { q, type, options, a, score: 0, explain: explain || undefined },
+    };
   }
   if (type === "多选") {
     const options = draft.options.map((o) => o.trim()).filter(Boolean);

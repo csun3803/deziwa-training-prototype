@@ -17,7 +17,7 @@
 |---|---|---|
 | 步骤 / OP 实体 | `docs/sop-course-entity-s01-s10.json` | `docs/sop-course-entity-*.json` |
 | 课包（sections、operations、scoring） | `web/src/data/pxzAnnualPack.ts` | `web/src/data/<slug>Pack.ts` |
-| 闸门题兜底（可选） | `web/src/data/pxzQuizBank.ts` | 同课 `*QuizBank.ts` 或 pack 内嵌 stem |
+| 浮层单选题兜底（可选） | `web/src/data/pxzQuizBank.ts` | 同课 `*QuizBank.ts` 或 pack 内嵌 stem |
 | 步骤 overlay（无 pack 回落） | `web/src/data/pxzAnnual.ts` | 仅旋回类引擎需要；见 `docs/runtime-config-gap.md` |
 | 机位 / 模型主数据 | `web/src/data/pxzPipelineIds.ts` | 新课三维编号表 |
 

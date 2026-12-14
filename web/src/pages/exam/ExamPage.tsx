@@ -10,8 +10,6 @@ import { Modal } from "@/components/common/Modal";
 import { useTrainingData, useUser } from "@/hooks/useTrainingData";
 import {
   applyExamFail,
-  examCourseHref,
-  examEnterBlock,
   examTaskDone,
   examFailHint,
   examPassLine,
@@ -44,6 +42,7 @@ export function ExamPage() {
   const navigate = useNavigate();
   const [left, setLeft] = useState<number | null>(null);
   const [submitAsk, setSubmitAsk] = useState(false);
+  const [exitAsk, setExitAsk] = useState(false);
   const [resultOpen, setResultOpen] = useState(false);
   const tick = useRef<number | null>(null);
 
@@ -62,35 +61,35 @@ export function ExamPage() {
       void navigate({ to: "/learn", search: { tab: "exam" } });
       return;
     }
-    const block = examEnterBlock(data, ex, user.name);
-    if (block?.type === "prereq") {
-      void navigate({ to: examCourseHref(data, block.courseId) });
-    }
   }, [data, user, ex, navigate]);
 
-  const doSubmit = useCallback(() => {
-    if (!data || !ex || !user) return;
-    const passLine = examPassLine(ex);
-    commit((d) => {
-      const r = examRec(d, ex.id);
-      const sess = d.sessions.find((x) => x.id === ex.id) || ex;
-      const qs = examQuestions(sess, d);
-      r.score = gradeTheoryExamScore(qs, r.ans || {});
-      r.makeupOpen = false;
-      const at = nowStamp();
-      persistTheoryExamRow(d, sess, user.name, { score: r.score, ans: r.ans || {}, questions: qs });
-      syncPlanFromExamSubmit(d, sess, user.name, r.score, { doneAt: at });
-      syncLearnerScores(d);
-      pushArchive(d, `${ex.title} ${r.score} 分`);
-      if (r.score < passLine) applyExamFail(d, d.sessions.find((x) => x.id === ex.id) || ex, user.name);
-    });
-    setSubmitAsk(false);
-    setResultOpen(true);
-    if (tick.current) {
-      clearInterval(tick.current);
-      tick.current = null;
-    }
-  }, [commit, data, ex, user]);
+  const doSubmit = useCallback(
+    (opts?: { showResult?: boolean }) => {
+      if (!data || !ex || !user) return;
+      const passLine = examPassLine(ex);
+      commit((d) => {
+        const r = examRec(d, ex.id);
+        const sess = d.sessions.find((x) => x.id === ex.id) || ex;
+        const qs = examQuestions(sess, d);
+        r.score = gradeTheoryExamScore(qs, r.ans || {});
+        r.makeupOpen = false;
+        const at = nowStamp();
+        persistTheoryExamRow(d, sess, user.name, { score: r.score, ans: r.ans || {}, questions: qs });
+        syncPlanFromExamSubmit(d, sess, user.name, r.score, { doneAt: at });
+        syncLearnerScores(d);
+        pushArchive(d, `${ex.title} ${r.score} 分`);
+        if (r.score < passLine) applyExamFail(d, d.sessions.find((x) => x.id === ex.id) || ex, user.name);
+      });
+      setSubmitAsk(false);
+      setExitAsk(false);
+      if (opts?.showResult !== false) setResultOpen(true);
+      if (tick.current) {
+        clearInterval(tick.current);
+        tick.current = null;
+      }
+    },
+    [commit, data, ex, user],
+  );
 
   const submitRef = useRef(doSubmit);
   submitRef.current = doSubmit;
@@ -132,7 +131,14 @@ export function ExamPage() {
   const minutes = (ex.snapshot && ex.snapshot.minutes) || ex.minutes || 20;
   const mm = String(Math.floor((left ?? minutes * 60) / 60)).padStart(2, "0");
   const ss = String((left ?? 0) % 60).padStart(2, "0");
-  const opts = { hideHead: true, noSide: true, back: "/learn?tab=exam", title: ex.title };
+  const chromeOpts = submitted
+    ? { hideHead: true, noSide: true, back: "/learn?tab=exam", title: ex.title }
+    : {
+        hideHead: true,
+        noSide: true,
+        title: ex.title,
+        onBack: () => setExitAsk(true),
+      };
   const unanswered = theoryUnansweredCount(questions, rec.ans || {});
   const reviewRows = submitted ? theoryReviewRows(questions, rec.ans || {}) : [];
   const ans = rec.ans || {};
@@ -152,7 +158,7 @@ export function ExamPage() {
   if (st === "待开考" || (st === "已结束" && !submitted)) {
     const wait = st === "待开考" ? "待开考" : "逾期";
     return (
-      <AppChrome opts={opts}>
+      <AppChrome opts={{ hideHead: true, noSide: true, back: "/learn?tab=exam", title: ex.title }}>
         <div className="course-focus">
           <div className="page-head">
             <div>
@@ -169,7 +175,7 @@ export function ExamPage() {
   }
 
   return (
-    <AppChrome opts={opts}>
+    <AppChrome opts={chromeOpts}>
       <div className="course-focus theory-exam-focus is-learner">
         <TheoryExamShell
           title={ex.title}
@@ -234,6 +240,20 @@ export function ExamPage() {
           }}
         >
           <p>还有 {unanswered} 题未作答，确定交卷？</p>
+        </Modal>
+      ) : null}
+      {exitAsk ? (
+        <Modal
+          title="离开将自动交卷"
+          okLabel="确认交卷并离开"
+          onClose={() => setExitAsk(false)}
+          onConfirm={() => {
+            doSubmit({ showResult: false });
+            void navigate({ to: "/learn", search: { tab: "exam" } });
+            return true;
+          }}
+        >
+          <p>考试中途退出将按当前作答自动交卷，未作答题不计分。</p>
         </Modal>
       ) : null}
       {submitted && gradeBreakdown ? (

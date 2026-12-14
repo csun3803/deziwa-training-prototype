@@ -24,18 +24,18 @@ export const SINGLE_OP_FLAG: Record<string, string> = {
 };
 
 export const SINGLE_OP_COLLECT: Record<string, string> = {
-  "S10.OP1": "MD034",
-  "S10.OP2": "MD035",
+  "S10.OP1": "MDPXZ01048",
+  "S10.OP2": "MDPXZ01049",
 };
 
 function s03ToolOpComplete(opId: string, state: SimRuntimeState): boolean {
   switch (opId) {
     case "S03.OP2":
-      return state.tool === "TG002" || !!state.flags.hvTested;
+      return state.tool === "TGPXZ01015" || !!state.flags.hvTested;
     case "S03.OP3":
       return !!state.flags.hvTested;
     case "S03.OP4":
-      return state.tool === "TG001" || !!state.flags.hvLocked;
+      return state.tool === "TGPXZ01017" || !!state.flags.hvLocked;
     case "S03.OP5":
       return !!state.flags.hvLocked;
     default:
@@ -63,11 +63,11 @@ const QUIZ_BY_DONE_PREFIX: [string, string][] = [
 
 /** 课程包未填 targets 时的正选 modelId（与 pxzAnnual 场景一致） */
 const COLLECT_FALLBACK: Record<string, string[]> = {
-  "S02.OP2": ["MD001", "MD002", "MD003"],
-  "S05.OP1": ["MD013", "MD014", "MD015"],
-  "S06.OP4": ["MD018", "MD019", "MD020", "MD021"],
-  "S07.OP2": ["MD023", "MD024"],
-  "S07.OP3": ["MD025", "MD026", "MD027", "MD028"],
+  "S02.OP2": ["MDPXZ01011", "MDPXZ01012", "MDPXZ01013"],
+  "S05.OP1": ["MDPXZ01026", "MDPXZ01027", "MDPXZ01028"],
+  "S06.OP4": ["MDPXZ01031", "MDPXZ01032", "MDPXZ01033", "MDPXZ01034"],
+  "S07.OP2": ["MDPXZ01035", "MDPXZ01036"],
+  "S07.OP3": ["MDPXZ01038", "MDPXZ01039", "MDPXZ01040", "MDPXZ01041"],
 };
 
 export function resolveOpId(stepId: string, op: CourseSimOp, index: number) {
@@ -271,9 +271,9 @@ function legacyDockChecks(step: PxzStep, state: SimRuntimeState): DockCheckRow[]
   }
   if (step.id === "S05") {
     return [
-      { label: "润滑", done: collected.includes("MD013") },
-      { label: "干油", done: collected.includes("MD014") },
-      { label: "气源", done: collected.includes("MD015") },
+      { label: "润滑", done: collected.includes("MDPXZ01026") },
+      { label: "干油", done: collected.includes("MDPXZ01027") },
+      { label: "气源", done: collected.includes("MDPXZ01028") },
     ];
   }
   if (step.id === "S06") {
@@ -287,8 +287,8 @@ function legacyDockChecks(step: PxzStep, state: SimRuntimeState): DockCheckRow[]
     ];
   }
   if (step.id === "S07") {
-    const permits = ["MD023", "MD024"].every((id) => collected.includes(id));
-    const ppe = ["MD025", "MD026", "MD027", "MD028"].every((id) => collected.includes(id));
+    const permits = ["MDPXZ01035", "MDPXZ01036"].every((id) => collected.includes(id));
+    const ppe = ["MDPXZ01038", "MDPXZ01039", "MDPXZ01040", "MDPXZ01041"].every((id) => collected.includes(id));
     return [
       { label: "许可箱", done: !!flags.permitOpen },
       { label: "作业许可", done: permits },
@@ -310,8 +310,8 @@ function legacyDockChecks(step: PxzStep, state: SimRuntimeState): DockCheckRow[]
   }
   if (step.id === "S10") {
     return [
-      { label: "查看衬板", done: collected.includes("MD034") },
-      { label: "油样", done: collected.includes("MD035") },
+      { label: "查看衬板", done: collected.includes("MDPXZ01048") },
+      { label: "油样", done: collected.includes("MDPXZ01049") },
       { label: "生成清单", done: !!flags.listGen },
       { label: "诊断清单", done: !!flags.listConfirm },
       { label: "Q04 衬板处置", done: !!quizOk.Q04 },

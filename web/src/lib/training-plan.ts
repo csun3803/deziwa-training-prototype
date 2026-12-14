@@ -239,6 +239,17 @@ export function examRulesForInst(data: TrainingData, inst: PlanInstance): PlanEx
   });
 }
 
+/** 考试中心行副文案 · 任务派发名（优先 sessionId 反查） */
+export function learnerExamDispatchLabel(data: TrainingData, ex: ExamSession) {
+  const bySession = (data.dispatchJobs || []).find((j) => j.sessionId === ex.id);
+  if (bySession?.title) return bySession.title;
+  if (ex.tplId?.startsWith("dj-")) {
+    const dj = (data.dispatchJobs || []).find((j) => j.id === ex.tplId);
+    if (dj?.title) return dj.title;
+  }
+  return "";
+}
+
 export function passLineForPlanPaper(data: TrainingData, planId: string, paperId: string) {
   const inst = data.planInstances.find((p) => p.id === planId);
   if (!inst) {

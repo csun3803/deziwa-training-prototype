@@ -170,19 +170,19 @@ function createIsoToolBench(
   lock.name = "ENV_ISO_Lock";
   lock.position.set(0.04, 0.96, 0.68);
   bench.add(lock);
-  box("ENV_ISO_LockBody", [0.2, 0.22, 0.12], [0, 0.02, 0], materials.paintedYellow, lock, "TG001", pickables);
+  box("ENV_ISO_LockBody", [0.2, 0.22, 0.12], [0, 0.02, 0], materials.paintedYellow, lock, "TGPXZ01017", pickables);
   const shackle = mesh(
     "ENV_ISO_LockShackle",
     new THREE.TorusGeometry(0.07, 0.018, 8, 18, Math.PI),
     materials.machined,
     lock,
-    "TG001",
+    "TGPXZ01017",
     pickables,
   );
   shackle.position.set(0, 0.14, 0);
   shackle.rotation.z = Math.PI;
-  box("ENV_ISO_Tag", [0.08, 0.22, 0.32], [0.16, 0.04, 0], materials.red, lock, "TG001", pickables);
-  tagGroup(lock, "TG001", pickables);
+  box("ENV_ISO_Tag", [0.08, 0.22, 0.32], [0.16, 0.04, 0], materials.red, lock, "TGPXZ01017", pickables);
+  tagGroup(lock, "TGPXZ01017", pickables);
   const lockLabel = makeNameplate("挂锁牌", 0.7, nameplates);
   lockLabel.position.set(0.28, 0.22, 0);
   lock.add(lockLabel);
@@ -191,11 +191,11 @@ function createIsoToolBench(
   tester.name = "ENV_ISO_Tester";
   tester.position.set(0.04, 0.94, 0);
   bench.add(tester);
-  const pen = cylinder("ENV_ISO_TesterBody", 0.032, 0.038, 0.46, [0, 0.1, 0], materials.paintedYellow, tester, "TG002", pickables, 12);
+  const pen = cylinder("ENV_ISO_TesterBody", 0.032, 0.038, 0.46, [0, 0.1, 0], materials.paintedYellow, tester, "TGPXZ01015", pickables, 12);
   pen.rotation.z = 0.62;
-  const tip = cylinder("ENV_ISO_TesterTip", 0.012, 0.022, 0.12, [0.16, 0.24, 0], materials.red, tester, "TG002", pickables, 10);
+  const tip = cylinder("ENV_ISO_TesterTip", 0.012, 0.022, 0.12, [0.16, 0.24, 0], materials.red, tester, "TGPXZ01015", pickables, 10);
   tip.rotation.z = 0.62;
-  tagGroup(tester, "TG002", pickables);
+  tagGroup(tester, "TGPXZ01015", pickables);
   const testerLabel = makeNameplate("验电笔", 0.62, nameplates);
   testerLabel.position.set(0.28, 0.32, 0);
   tester.add(testerLabel);
@@ -204,10 +204,10 @@ function createIsoToolBench(
   wrench.name = "ENV_ISO_Wrench";
   wrench.position.set(0.04, 0.9, -0.68);
   bench.add(wrench);
-  box("ENV_ISO_WrenchBar", [0.42, 0.06, 0.08], [0, 0, 0], materials.machined, wrench, "TG003", pickables);
-  box("ENV_ISO_WrenchJawA", [0.1, 0.06, 0.16], [0.18, 0, 0.05], materials.machined, wrench, "TG003", pickables);
-  box("ENV_ISO_WrenchJawB", [0.1, 0.06, 0.16], [0.18, 0, -0.05], materials.machined, wrench, "TG003", pickables);
-  tagGroup(wrench, "TG003", pickables);
+  box("ENV_ISO_WrenchBar", [0.42, 0.06, 0.08], [0, 0, 0], materials.machined, wrench, "TGPXZ01016", pickables);
+  box("ENV_ISO_WrenchJawA", [0.1, 0.06, 0.16], [0.18, 0, 0.05], materials.machined, wrench, "TGPXZ01016", pickables);
+  box("ENV_ISO_WrenchJawB", [0.1, 0.06, 0.16], [0.18, 0, -0.05], materials.machined, wrench, "TGPXZ01016", pickables);
+  tagGroup(wrench, "TGPXZ01016", pickables);
   const wrenchLabel = makeNameplate("开口扳手", 0.8, nameplates);
   wrenchLabel.position.set(0.3, 0.2, 0);
   wrench.add(wrenchLabel);
@@ -805,10 +805,10 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   const barrierHoistMarkers: BarrierHoistMarker[] = [];
   const hoistDelta = 2.45;
   const barrierCorners: Array<{ id: string; pos: XYZ }> = [
-    { id: "MD018", pos: [-6.85, 0, -4.85] },
-    { id: "MD019", pos: [6.85, 0, -4.85] },
-    { id: "MD020", pos: [6.85, 0, 4.85] },
-    { id: "MD021", pos: [-6.85, 0, 4.85] },
+    { id: "MDPXZ01031", pos: [-6.85, 0, -4.85] },
+    { id: "MDPXZ01032", pos: [6.85, 0, -4.85] },
+    { id: "MDPXZ01033", pos: [6.85, 0, 4.85] },
+    { id: "MDPXZ01034", pos: [-6.85, 0, 4.85] },
   ];
   for (const corner of barrierCorners) {
     const g = createSign(`ENV_BARRIER_${corner.id}`, materials.red, corner.pos, root, corner.id, pickables);
@@ -835,14 +835,14 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   root.add(hv);
   box("ENV_HV_Cabinet", [0.85, 2.15, 0.62], [0, 1.08, 0], materials.darkCast, hv);
   box("ENV_HV_Door", [0.04, 1.7, 0.5], [0.44, 1.1, 0], materials.paintedBlue, hv);
-  const hvSwitch = box("ENV_HV_Switch", [0.18, 0.42, 0.14], [0.58, 1.25, 0.12], materials.red, hv, "MD004", pickables);
+  const hvSwitch = box("ENV_HV_Switch", [0.18, 0.42, 0.14], [0.58, 1.25, 0.12], materials.red, hv, "MDPXZ01014", pickables);
   hvSwitch.rotation.z = -0.2;
   const hvLamp = mesh("ENV_HV_Lamp", new THREE.SphereGeometry(0.06, 12, 12), new THREE.MeshBasicMaterial({ color: 0xf97066 }), hv);
   hvLamp.position.set(0.2, 2.05, 0.28);
   lamps.hv = hvLamp;
-  cylinder("ENV_HV_Test", 0.08, 0.08, 0.12, [0.58, 0.55, 0.12], materials.machined, hv, "MD005", pickables, 12);
-  box("ENV_HV_LockPoint", [0.16, 0.22, 0.12], [0.58, 1.62, -0.18], materials.safety, hv, "MD006", pickables);
-  const lockPlate = box("ENV_HV_Tag", [0.42, 0.28, 0.04], [0.82, 1.62, -0.18], materials.red, hv, "MD006", pickables);
+  cylinder("ENV_HV_Test", 0.08, 0.08, 0.12, [0.58, 0.55, 0.12], materials.machined, hv, "MDPXZ01018", pickables, 12);
+  box("ENV_HV_LockPoint", [0.16, 0.22, 0.12], [0.58, 1.62, -0.18], materials.safety, hv, "MDPXZ01019", pickables);
+  const lockPlate = box("ENV_HV_Tag", [0.42, 0.28, 0.04], [0.82, 1.62, -0.18], materials.red, hv, "MDPXZ01019", pickables);
   lockPlate.visible = false;
   const isoToolBench = createIsoToolBench(hv, materials, pickables, nameplates);
   isoToolBench.visible = false;
@@ -852,10 +852,10 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   local.userData.hideInConcave = true;
   root.add(local);
   box("ENV_LOCAL_Panel", [0.72, 1.05, 0.28], [0, 0.52, 0], materials.paintedBlue, local);
-  box("ENV_LOCAL_Power", [0.22, 0.16, 0.12], [0, 0.28, 0.2], materials.red, local, "MD007", pickables);
-  const modeKnob = cylinder("ENV_LOCAL_Mode", 0.1, 0.1, 0.1, [-0.18, 0.72, 0.22], materials.safety, local, "MD016", pickables, 16);
+  box("ENV_LOCAL_Power", [0.22, 0.16, 0.12], [0, 0.28, 0.2], materials.red, local, "MDPXZ01020", pickables);
+  const modeKnob = cylinder("ENV_LOCAL_Mode", 0.1, 0.1, 0.1, [-0.18, 0.72, 0.22], materials.safety, local, "MDPXZ01029", pickables, 16);
   modeKnob.rotation.x = Math.PI / 2;
-  box("ENV_LOCAL_Start", [0.18, 0.12, 0.1], [0.18, 0.55, 0.22], materials.green, local, "MD017", pickables);
+  box("ENV_LOCAL_Start", [0.18, 0.12, 0.1], [0.18, 0.55, 0.22], materials.green, local, "MDPXZ01030", pickables);
   const localLamp = mesh("ENV_LOCAL_Lamp", new THREE.SphereGeometry(0.05, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf97066 }), local);
   localLamp.position.set(0, 0.95, 0.16);
   lamps.local = localLamp;
@@ -866,12 +866,12 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   root.add(hydSkid);
   box("ENV_HYD_Skid", [2.4, 0.16, 1.35], [0, 0.08, 0], materials.darkCast, hydSkid);
   box("ENV_HYD_Pump", [0.72, 0.7, 0.55], [-0.62, 0.5, 0.1], materials.paintedYellow, hydSkid);
-  box("ENV_HYD_PumpStop", [0.16, 0.16, 0.1], [-0.5, 0.62, 0.38], materials.red, hydSkid, "MD008", pickables);
-  cylinder("ENV_HYD_Valve", 0.09, 0.09, 0.28, [-0.08, 0.52, 0.18], materials.machined, hydSkid, "MD009", pickables, 12);
-  cylinder("ENV_HYD_Bleed", 0.08, 0.08, 0.22, [0.22, 0.48, 0.22], materials.red, hydSkid, "MD010", pickables, 12);
-  const acc = cylinder("ENV_HYD_Acc", 0.28, 0.28, 0.95, [0.78, 0.62, 0], materials.paintedBlue, hydSkid, "MD011", pickables, 24);
-  acc.userData.pickId = "MD011";
-  cylinder("ENV_HYD_AccValve", 0.07, 0.07, 0.2, [0.78, 0.28, 0.28], materials.red, hydSkid, "MD012", pickables, 12);
+  box("ENV_HYD_PumpStop", [0.16, 0.16, 0.1], [-0.5, 0.62, 0.38], materials.red, hydSkid, "MDPXZ01021", pickables);
+  cylinder("ENV_HYD_Valve", 0.09, 0.09, 0.28, [-0.08, 0.52, 0.18], materials.machined, hydSkid, "MDPXZ01022", pickables, 12);
+  cylinder("ENV_HYD_Bleed", 0.08, 0.08, 0.22, [0.22, 0.48, 0.22], materials.red, hydSkid, "MDPXZ01023", pickables, 12);
+  const acc = cylinder("ENV_HYD_Acc", 0.28, 0.28, 0.95, [0.78, 0.62, 0], materials.paintedBlue, hydSkid, "MDPXZ01024", pickables, 24);
+  acc.userData.pickId = "MDPXZ01024";
+  cylinder("ENV_HYD_AccValve", 0.07, 0.07, 0.2, [0.78, 0.28, 0.28], materials.red, hydSkid, "MDPXZ01025", pickables, 12);
   const hydG = addGauge("ENV_HYD_Gauge", [0.22, 0.95, 0.42], hydSkid, materials.machined, materials.red, null, pickables, "hyd");
   gauges.push(hydG);
   const accG = addGauge("ENV_ACC_Gauge", [1.05, 0.95, 0.28], hydSkid, materials.machined, materials.red, null, pickables, "acc");
@@ -882,11 +882,11 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   lubeSkid.userData.hideInConcave = true;
   root.add(lubeSkid);
   box("ENV_LUBE_Skid", [2.6, 0.14, 1.2], [0, 0.07, 0], materials.darkCast, lubeSkid);
-  box("ENV_LUBE_Tank", [0.7, 0.85, 0.55], [-0.75, 0.52, 0], materials.paintedTeal, lubeSkid, "MD013", pickables);
-  box("ENV_GREASE_Box", [0.55, 0.55, 0.45], [0.05, 0.38, 0], materials.paintedYellow, lubeSkid, "MD014", pickables);
-  cylinder("ENV_AIR_Valve", 0.12, 0.12, 0.55, [0.78, 0.42, 0], materials.machined, lubeSkid, "MD015", pickables, 16);
-  gauges.push(addGauge("ENV_LUBE_Gauge", [-0.75, 1.05, 0.32], lubeSkid, materials.machined, materials.red, "MD013", pickables, "lube"));
-  gauges.push(addGauge("ENV_AIR_Gauge", [0.78, 0.85, 0.28], lubeSkid, materials.machined, materials.red, "MD015", pickables, "air"));
+  box("ENV_LUBE_Tank", [0.7, 0.85, 0.55], [-0.75, 0.52, 0], materials.paintedTeal, lubeSkid, "MDPXZ01026", pickables);
+  box("ENV_GREASE_Box", [0.55, 0.55, 0.45], [0.05, 0.38, 0], materials.paintedYellow, lubeSkid, "MDPXZ01027", pickables);
+  cylinder("ENV_AIR_Valve", 0.12, 0.12, 0.55, [0.78, 0.42, 0], materials.machined, lubeSkid, "MDPXZ01028", pickables, 16);
+  gauges.push(addGauge("ENV_LUBE_Gauge", [-0.75, 1.05, 0.32], lubeSkid, materials.machined, materials.red, "MDPXZ01026", pickables, "lube"));
+  gauges.push(addGauge("ENV_AIR_Gauge", [0.78, 0.85, 0.28], lubeSkid, materials.machined, materials.red, "MDPXZ01028", pickables, "air"));
 
   const tools = new THREE.Group();
   tools.name = "ENV_TOOL_PalletRoot";
@@ -896,16 +896,16 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   const pallet = box("ENV_TOOL_Pallet", [2.4, 0.08, 1.15], [0, 0.04, 0], materials.cast, tools);
   pallet.userData.pickId = undefined;
   const toolSpecs: Array<{ id: string; size: XYZ; pos: XYZ; mat: THREE.Material }> = [
-    { id: "GF001", size: [0.42, 0.28, 0.28], pos: [-0.85, 0.22, 0.22], mat: materials.paintedYellow },
-    { id: "GF002", size: [0.48, 0.18, 0.32], pos: [-0.28, 0.16, 0.22], mat: materials.paintedBlue },
-    { id: "GF003", size: [0.36, 0.32, 0.28], pos: [0.28, 0.24, 0.22], mat: materials.safety },
-    { id: "GF004", size: [0.38, 0.1, 0.12], pos: [0.82, 0.12, 0.28], mat: materials.machined },
-    { id: "GF005", size: [0.08, 0.42, 0.08], pos: [-0.85, 0.28, -0.28], mat: materials.green },
-    { id: "GF006", size: [0.22, 0.12, 0.16], pos: [-0.28, 0.14, -0.28], mat: materials.machined },
-    { id: "GF007", size: [0.16, 0.18, 0.16], pos: [0.22, 0.16, -0.28], mat: materials.green },
-    { id: "GF008", size: [0.32, 0.08, 0.22], pos: [0.72, 0.1, -0.28], mat: materials.red },
-    { id: "GF009", size: [0.22, 0.16, 0.18], pos: [1.05, 0.14, 0.02], mat: std(0xd7e3f4, 0.05, 0.4) },
-    { id: "GF010", size: [0.28, 0.22, 0.12], pos: [-0.55, 0.18, 0.02], mat: materials.darkCast },
+    { id: "GFPXZ01001", size: [0.42, 0.28, 0.28], pos: [-0.85, 0.22, 0.22], mat: materials.paintedYellow },
+    { id: "GFPXZ01002", size: [0.48, 0.18, 0.32], pos: [-0.28, 0.16, 0.22], mat: materials.paintedBlue },
+    { id: "GFPXZ01003", size: [0.36, 0.32, 0.28], pos: [0.28, 0.24, 0.22], mat: materials.safety },
+    { id: "GFPXZ01004", size: [0.38, 0.1, 0.12], pos: [0.82, 0.12, 0.28], mat: materials.machined },
+    { id: "GFPXZ01005", size: [0.08, 0.42, 0.08], pos: [-0.85, 0.28, -0.28], mat: materials.green },
+    { id: "GFPXZ01006", size: [0.22, 0.12, 0.16], pos: [-0.28, 0.14, -0.28], mat: materials.machined },
+    { id: "GFPXZ01007", size: [0.16, 0.18, 0.16], pos: [0.22, 0.16, -0.28], mat: materials.green },
+    { id: "GFPXZ01008", size: [0.32, 0.08, 0.22], pos: [0.72, 0.1, -0.28], mat: materials.red },
+    { id: "GFPXZ01009", size: [0.22, 0.16, 0.18], pos: [1.05, 0.14, 0.02], mat: std(0xd7e3f4, 0.05, 0.4) },
+    { id: "GFPXZ01010", size: [0.28, 0.22, 0.12], pos: [-0.55, 0.18, 0.02], mat: materials.darkCast },
     { id: "TGPXZ02009", size: [0.38, 0.12, 0.12], pos: [-0.95, 0.14, 0.48], mat: materials.red },
     { id: "TGPXZ02012", size: [0.48, 0.08, 0.08], pos: [-0.22, 0.12, 0.48], mat: materials.machined },
     { id: "TGPXZ02041", size: [0.28, 0.16, 0.16], pos: [0.42, 0.16, 0.48], mat: materials.green },
@@ -928,44 +928,44 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
     plate.position.set(0, size[1] + 0.12, 0);
     g.add(plate);
   }
-  stopMarker("破碎机", "MD001", [0.2, 0, 3.2], [1.6, 0.85, 1.2], materials.paintedBlue);
-  stopMarker("皮带机", "MD002", [7.2, 0, 0.6], [2.8, 0.42, 0.55], materials.darkCast);
-  stopMarker("给料", "MD003", [-1.2, 0, 5.4], [1.4, 1.0, 1.1], materials.paintedYellow);
+  stopMarker("破碎机", "MDPXZ01011", [0.2, 0, 3.2], [1.6, 0.85, 1.2], materials.paintedBlue);
+  stopMarker("皮带机", "MDPXZ01012", [7.2, 0, 0.6], [2.8, 0.42, 0.55], materials.darkCast);
+  stopMarker("给料", "MDPXZ01013", [-1.2, 0, 5.4], [1.4, 1.0, 1.1], materials.paintedYellow);
 
   const permitLayer = new THREE.Group();
   permitLayer.name = "ENV_PERMIT_Layer";
   permitLayer.visible = false;
   root.add(permitLayer);
-  box("ENV_PERMIT_Box", [0.55, 0.7, 0.4], [-8.2, 0.55, 2.4], materials.paintedYellow, permitLayer, "MD022", pickables);
-  box("ENV_PERMIT_Lift", [0.42, 0.08, 0.28], [-8.85, 1.15, 2.15], materials.green, permitLayer, "MD023", pickables);
-  box("ENV_PERMIT_Height", [0.42, 0.08, 0.28], [-8.85, 0.95, 2.15], materials.safety, permitLayer, "MD024", pickables);
-  box("ENV_PPE_Helmet", [0.22, 0.14, 0.22], [-7.55, 0.22, 2.55], materials.paintedYellow, permitLayer, "MD025", pickables);
-  box("ENV_PPE_Shoes", [0.28, 0.1, 0.16], [-7.2, 0.16, 2.55], materials.darkCast, permitLayer, "MD026", pickables);
-  box("ENV_PPE_Glasses", [0.18, 0.08, 0.12], [-6.9, 0.18, 2.7], materials.machined, permitLayer, "MD027", pickables);
-  box("ENV_PPE_Gloves", [0.16, 0.08, 0.16], [-6.65, 0.16, 2.45], materials.green, permitLayer, "MD028", pickables);
+  box("ENV_PERMIT_Box", [0.55, 0.7, 0.4], [-8.2, 0.55, 2.4], materials.paintedYellow, permitLayer, "MDPXZ01037", pickables);
+  box("ENV_PERMIT_Lift", [0.42, 0.08, 0.28], [-8.85, 1.15, 2.15], materials.green, permitLayer, "MDPXZ01035", pickables);
+  box("ENV_PERMIT_Height", [0.42, 0.08, 0.28], [-8.85, 0.95, 2.15], materials.safety, permitLayer, "MDPXZ01036", pickables);
+  box("ENV_PPE_Helmet", [0.22, 0.14, 0.22], [-7.55, 0.22, 2.55], materials.paintedYellow, permitLayer, "MDPXZ01038", pickables);
+  box("ENV_PPE_Shoes", [0.28, 0.1, 0.16], [-7.2, 0.16, 2.55], materials.darkCast, permitLayer, "MDPXZ01039", pickables);
+  box("ENV_PPE_Glasses", [0.18, 0.08, 0.12], [-6.9, 0.18, 2.7], materials.machined, permitLayer, "MDPXZ01040", pickables);
+  box("ENV_PPE_Gloves", [0.16, 0.08, 0.16], [-6.65, 0.16, 2.45], materials.green, permitLayer, "MDPXZ01041", pickables);
 
   const hopperClearLayer = new THREE.Group();
   hopperClearLayer.name = "ENV_HOPPER_Clear";
   hopperClearLayer.visible = false;
   root.add(hopperClearLayer);
-  box("ENV_FEED_Hopper", [1.4, 0.35, 1.4], [0, 8.35, 0], materials.cast, hopperClearLayer, "MD029", pickables);
-  box("ENV_FEED_Cavity", [1.1, 0.45, 1.1], [0, 5.6, 0], materials.paintedYellow, hopperClearLayer, "MD030", pickables);
-  box("ENV_FEED_Arm", [0.55, 0.28, 0.55], [0, 7.15, 0.85], materials.red, hopperClearLayer, "MD031", pickables);
+  box("ENV_FEED_Hopper", [1.4, 0.35, 1.4], [0, 8.35, 0], materials.cast, hopperClearLayer, "MDPXZ01042", pickables);
+  box("ENV_FEED_Cavity", [1.1, 0.45, 1.1], [0, 5.6, 0], materials.paintedYellow, hopperClearLayer, "MDPXZ01043", pickables);
+  box("ENV_FEED_Arm", [0.55, 0.28, 0.55], [0, 7.15, 0.85], materials.red, hopperClearLayer, "MDPXZ01045", pickables);
 
   const dischargeLayer = new THREE.Group();
   dischargeLayer.name = "ENV_DISCHARGE_Layer";
   dischargeLayer.visible = false;
   root.add(dischargeLayer);
-  box("ENV_DISCHARGE_Pile", [1.8, 0.55, 1.4], [0.2, 0.45, 2.55], materials.cast, dischargeLayer, "MD032", pickables);
-  box("ENV_BELT_Lock", [0.28, 0.22, 0.22], [7.2, 0.55, 0.6], materials.safety, dischargeLayer, "MD033", pickables);
+  box("ENV_DISCHARGE_Pile", [1.8, 0.55, 1.4], [0.2, 0.45, 2.55], materials.cast, dischargeLayer, "MDPXZ01046", pickables);
+  box("ENV_BELT_Lock", [0.28, 0.22, 0.22], [7.2, 0.55, 0.6], materials.safety, dischargeLayer, "MDPXZ01047", pickables);
 
   const diagnoseLayer = new THREE.Group();
   diagnoseLayer.name = "ENV_DIAG_Layer";
   diagnoseLayer.visible = false;
   root.add(diagnoseLayer);
-  box("ENV_DIAG_Liner", [1.05, 0.22, 1.05], [0, 4.85, 0], materials.paintedBlue, diagnoseLayer, "MD034", pickables);
-  cylinder("ENV_DIAG_Oil", 0.09, 0.09, 0.28, [1.35, 3.2, 1.1], materials.green, diagnoseLayer, "MD035", pickables, 12);
-  box("ENV_DIAG_GenList", [0.7, 0.42, 0.08], [2.4, 3.6, 1.6], materials.safety, diagnoseLayer, "MD036", pickables);
+  box("ENV_DIAG_Liner", [1.05, 0.22, 1.05], [0, 4.85, 0], materials.paintedBlue, diagnoseLayer, "MDPXZ01048", pickables);
+  cylinder("ENV_DIAG_Oil", 0.09, 0.09, 0.28, [1.35, 3.2, 1.1], materials.green, diagnoseLayer, "MDPXZ01049", pickables, 12);
+  box("ENV_DIAG_GenList", [0.7, 0.42, 0.08], [2.4, 3.6, 1.6], materials.safety, diagnoseLayer, "MDPXZ01050", pickables);
 
   const concaveLayer = addConcaveTrainingPicks(root, materials, pickables, nameplates);
 

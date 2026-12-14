@@ -1,7 +1,12 @@
 # Dependencies & build
 web/node_modules/
 web/dist/
+web/dist-github-pages/
 **/node_modules/
+
+# Local delivery archives (not for git)
+dzw-px-local-full.zip
+dzw-px-web-dist*.zip
 
 # Python
 **/__pycache__/

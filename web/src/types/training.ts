@@ -175,8 +175,6 @@ export interface TeachCourse {
   pack?: CoursePack;
   quizzes?: TeachQuiz[];
   history?: TeachCourseVersion[];
-  /** 已发布课程就地修订（不升版本号） */
-  revising?: boolean;
 }
 
 /** 右栏核对清单展示：逐项名称 / 仅进度 n/总数 / 不显示 */
@@ -199,6 +197,8 @@ export interface CourseScoringEntry {
   opKind: string;
   faultKind: string;
   points: number;
+  /** 学习档案扣分摘要；空则按「扣分类型 −分值」生成 */
+  archiveLabel?: string;
 }
 
 /** 三维实训课包过程分规则；练习与考核共用 */
@@ -207,6 +207,10 @@ export interface CourseScoring {
   rules: CourseScoringEntry[];
   /** 练习完成及格线；0 或未配置表示不启用 */
   practicePassLine?: number;
+  /** 过程分起始行档案摘要；空则「练习 / 考核开局」 */
+  initialScoreArchive?: string;
+  /** 练习及格线行档案摘要；空则按是否启用生成 */
+  practicePassArchive?: string;
 }
 
 export interface CourseSimOp {
@@ -234,13 +238,13 @@ export interface CourseSimOp {
   options?: string[];
   answer?: number;
   explain?: string;
-  /** 浮层选择题对应闸门题 Q 编号 */
+  /** 浮层选择题对应浮层单选题 Q 编号 */
   quizId?: string;
   /** 正选对象；场景多选乱序点齐时同时作为右栏「逐项名称」清单来源 */
   targets?: CourseSimTarget[];
   /** 场景点选题干扰项；点中闪红、不计入完成、可扣分 */
   distractors?: CourseSimTarget[];
-  /** 须先答对的闸门题（通常为上一条浮层题），通过后才显示/可点 targets */
+  /** 须先答对的浮层单选题（通常为上一条浮层题），通过后才显示/可点 targets */
   unlockQuizId?: string;
   /** 演示/练习/考核右栏「操作提示」（对应实体 prompt） */
   prompt?: string;
@@ -333,6 +337,8 @@ export interface TeachQuizQuestion {
   options?: string[];
   a?: number | number[];
   bankQid?: string;
+  /** 题目分值（与试卷题目 score 一致；卷面合计用于折百分） */
+  score?: number;
   /** 作答后展示的解析 */
   explain?: string;
 }
@@ -629,9 +635,13 @@ export interface DispatchJob {
   examRule?: PlanExamRule;
 }
 
+export type LearnCompleteState = "未完成" | "已完成";
+
 export interface PersonTask {
   id: string;
   person: string;
+  /** 用户ID（原型多为 people.account）；与 PRD 外键对齐 */
+  userId?: string;
   planId: string;
   tplTaskId: string;
   type: string;
@@ -644,6 +654,12 @@ export interface PersonTask {
   doneAt: string;
   /** 课程最近一次学习/续学时间点（原型 seed；未学为空） */
   lastLearnAt?: string;
+  /** 累计学习时长（分钟） */
+  totalLearnMinutes?: number;
+  /** 演示路径学习完成（与练习达标分列） */
+  learnComplete?: LearnCompleteState;
+  /** 练习是否达标 */
+  practiceMet?: boolean;
   scoreRef: string;
   waiveReason: string;
 }

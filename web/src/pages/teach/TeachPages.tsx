@@ -1,6 +1,6 @@
 import { Link as RouterLink, Navigate, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { AppLink as Link } from "@/components/common/AppLink";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppChrome } from "@/components/chrome/AppChrome";
 import { FilterBar, FilterSearch, FilterSelect, emptyRow } from "@/components/common/FilterBar";
 import { SysPager } from "@/components/common/SysPager";
@@ -45,6 +45,8 @@ import {
   nextPackModelId,
   sortTeachCoursesCrusherFirst,
 } from "@/lib/course-editor";
+import { courseFileKindFromName, formatCourseFileSize } from "@/lib/course-files";
+import { courseHoursFieldValue, formatCourseHoursStored } from "@/lib/learner-learn-record";
 import { fileKindMark } from "@/lib/format";
 import { postLabelFromPick, postPickFromLabel } from "@/lib/question-bank";
 import type {
@@ -57,8 +59,11 @@ import type {
   TeachQuiz,
 } from "@/types/training";
 import { openRetrain, pushAudit, retrainLabel, teachPack, teachQuizzes } from "@/lib/domain";
-import { commitCourseScoring, normalizeCourseScoring } from "@/lib/sim-scoring";
-import { CourseScoringEditModal, CourseScoringSummary } from "@/pages/teach/CourseScoringPanel";
+import {
+  CourseScoringPanel,
+  courseScoringDraftFromPack,
+  saveCourseScoringDraft,
+} from "@/pages/teach/CourseScoringPanel";
 
 type ListModal = { kind: "create" } | { kind: "delete"; id: string };
 
@@ -72,7 +77,6 @@ type TeachCourseModal =
   | { kind: "lesson-delete"; si: number; li: number }
   | { kind: "quiz-add" }
   | { kind: "quiz-delete"; qid: string }
-  | { kind: "file-add" }
   | { kind: "file-delete"; fi: number }
   | { kind: "publish-block" }
   | { kind: "publish" }
@@ -83,8 +87,7 @@ type TeachCourseModal =
   | { kind: "model-delete"; mi: number }
   | { kind: "camera-add" }
   | { kind: "camera-edit"; ci: number }
-  | { kind: "camera-delete"; ci: number }
-  | { kind: "scoring-edit" };
+  | { kind: "camera-delete"; ci: number };
 
 export function TeachCoursesPage() {
   const navigate = useNavigate();
@@ -239,7 +242,7 @@ function CreateCourseModal({
   const { commit } = useTrainingData();
   const [title, setTitle] = useState("");
   const [type, setType] = useState((TEACH_COURSE_CREATE_TYPES as string[])[0]);
-  const [hours, setHours] = useState("1.0 h");
+  const [hours, setHours] = useState("1.0");
   const [postPick, setPostPick] = useState<Record<string, boolean>>(() => postPickFromLabel("机修", postOptions));
   return (
     <Modal
@@ -249,9 +252,10 @@ function CreateCourseModal({
         if (!title.trim()) return false;
         const posts = postLabelFromPick(postPick);
         if (!posts) return false;
+        const hoursStored = formatCourseHoursStored(hours);
         let newId = "";
         commit((d) => {
-          const row = newCourseRow(d, { title, type, posts, hours });
+          const row = newCourseRow(d, { title, type, posts, hours: hoursStored });
           newId = row.id;
           d.teachCourses.unshift(row);
           pushAudit(d, "课程管理", "新建课程", row.title);
@@ -273,8 +277,8 @@ function CreateCourseModal({
         </select>
       </label>
       <label className="field-lab">
-        学时
-        <input className="field" value={hours} onChange={(e) => setHours(e.target.value)} placeholder="1.0 h" />
+        学时（h）
+        <input className="field num" value={hours} onChange={(e) => setHours(e.target.value)} placeholder="1.0" inputMode="decimal" />
       </label>
       <p className="pane-label">岗位</p>
       <div className="people-checks">
@@ -323,6 +327,8 @@ export function TeachCoursePage() {
   const { data, commit } = useTrainingData();
   const user = useUser();
   const [modal, setModal] = useState<TeachCourseModal | null>(null);
+  const [scoringEditing, setScoringEditing] = useState(false);
+  const [scoringDraft, setScoringDraft] = useState<ReturnType<typeof courseScoringDraftFromPack> | null>(null);
   const [quizKw, setQuizKw] = useState("");
   const [fileKw, setFileKw] = useState("");
   const [recordDraft, setRecordDraft] = useState({ kw: "", post: "全部", plan: "全部" });
@@ -330,6 +336,7 @@ export function TeachCoursePage() {
   const [publishIssues, setPublishIssues] = useState<string[]>([]);
   const [publishVer, setPublishVer] = useState("");
   const [publishError, setPublishError] = useState("");
+  const courseFilePickRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!data) return;
     const tab = search.tab ?? "info";
@@ -412,6 +419,7 @@ export function TeachCoursePage() {
   const postOptions = store.dicts.find((d) => d.id === "d-post")?.items || [...POST_OPTS];
   const simCourse = course.type === "三维实训";
   const isDraft = course.status === "草稿";
+  const isRevising = course.status === "修订中";
   const editable = canEditCourseContent(course);
   const published = course.status === "已发布";
   const contentLocked = courseContentLocked(store, course);
@@ -420,6 +428,13 @@ export function TeachCoursePage() {
   const packModels = pack.models || [];
   const packCameras = pack.cameras || [];
   const infoSection = view === "info" ? courseInfoSection(search, simCourse) : "base";
+
+  useEffect(() => {
+    if (infoSection !== "scoring") {
+      setScoringEditing(false);
+      setScoringDraft(null);
+    }
+  }, [infoSection]);
 
   const nav = navIds.map((n) => (
     <Link
@@ -444,6 +459,25 @@ export function TeachCoursePage() {
       renumberLessons(row.pack, row.id, row.type);
     });
   };
+
+  function addCourseFilesFromPicker(fileList: FileList | null) {
+    if (!fileList?.length) return;
+    const stamp = todayYmd().slice(5) + " " + new Date().toTimeString().slice(0, 5);
+    const by = user?.name || "管理员";
+    patchCourse((_row, p) => {
+      Array.from(fileList).forEach((file) => {
+        p.files.push({
+          name: file.name,
+          size: formatCourseFileSize(file.size),
+          by,
+          date: stamp,
+          kind: courseFileKindFromName(file.name),
+          url: URL.createObjectURL(file),
+        });
+      });
+    });
+    if (courseFilePickRef.current) courseFilePickRef.current.value = "";
+  }
 
   function openPublish() {
     const issues = coursePublishIssues(course);
@@ -522,9 +556,45 @@ export function TeachCoursePage() {
           ) : null}
           {editable && infoSection === "scoring" && simCourse ? (
             <div className="pane-actions">
-              <button type="button" className="btn btn-sm" onClick={() => setModal({ kind: "scoring-edit" })}>
-                编辑
-              </button>
+              {scoringEditing ? (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => {
+                      setScoringEditing(false);
+                      setScoringDraft(null);
+                    }}
+                  >
+                    取消
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-primary"
+                    onClick={() => {
+                      if (!scoringDraft) return;
+                      patchCourse((_row, p) => {
+                        p.scoring = saveCourseScoringDraft(scoringDraft);
+                      });
+                      setScoringEditing(false);
+                      setScoringDraft(null);
+                    }}
+                  >
+                    保存
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => {
+                    setScoringDraft(courseScoringDraftFromPack(pack));
+                    setScoringEditing(true);
+                  }}
+                >
+                  编辑
+                </button>
+              )}
             </div>
           ) : null}
         </div>
@@ -663,7 +733,14 @@ export function TeachCoursePage() {
             </table>
           </div>
         ) : null}
-        {infoSection === "scoring" && simCourse ? <CourseScoringSummary pack={pack} /> : null}
+        {infoSection === "scoring" && simCourse ? (
+          <CourseScoringPanel
+            pack={pack}
+            editing={scoringEditing}
+            draft={scoringDraft}
+            onDraftChange={setScoringDraft}
+          />
+        ) : null}
         {infoSection === "history" ? (
           <div className="table-wrap">
             <table>
@@ -874,9 +951,6 @@ export function TeachCoursePage() {
             </button>
           ) : null}
           <span className="muted-count">当前共 {quizzes.length} 套</span>
-          <span className="muted" style={{ marginLeft: 8 }}>
-            已发布点编题页「编辑」进草稿修订；学员已进入过的仍看旧题，未进入的发布后用新题。
-          </span>
           <input
             className="field search"
             placeholder="测试名称"
@@ -922,7 +996,7 @@ export function TeachCoursePage() {
         <div className="course-pane-head">
           <span>全部文件</span>
           {editable ? (
-            <button type="button" className="btn btn-sm btn-primary" onClick={() => setModal({ kind: "file-add" })}>
+            <button type="button" className="btn btn-sm btn-primary" onClick={() => courseFilePickRef.current?.click()}>
               新增资料
             </button>
           ) : null}
@@ -1105,6 +1179,13 @@ export function TeachCoursePage() {
 
   return (
     <AppChrome opts={{ crumb: ["课程管理", course.title], hideHead: true, noSide: true }}>
+      <input
+        ref={courseFilePickRef}
+        type="file"
+        hidden
+        multiple
+        onChange={(e) => addCourseFilesFromPicker(e.target.files)}
+      />
       <div className="paper-ed is-bank-off">
         <div className="paper-ed-bar">
           <div className="paper-ed-bar-title">
@@ -1117,14 +1198,14 @@ export function TeachCoursePage() {
                 发布
               </button>
             ) : null}
-            {course.revising ? (
+            {isRevising ? (
               <button type="button" className="btn btn-sm btn-primary" onClick={endRevise}>
                 完成修订
               </button>
             ) : null}
             {published ? (
               <>
-                <button type="button" className="btn btn-sm" disabled={course.revising} onClick={doUpgrade}>
+                <button type="button" className="btn btn-sm" onClick={doUpgrade}>
                   升版
                 </button>
                 <button
@@ -1146,7 +1227,7 @@ export function TeachCoursePage() {
         {contentLocked && published && !editable ? (
           <p className="paper-ed-alert is-lock">{lockHint}</p>
         ) : null}
-        {course.revising ? (
+        {isRevising ? (
           <p className="paper-ed-alert">
             正在修订当前版 <span className="num">{course.ver || "—"}</span>，变更即时保存；完成后点「完成修订」。
           </p>
@@ -1432,7 +1513,6 @@ export function TeachCoursePage() {
 
       {modal?.kind === "quiz-add" ? (
         <QuizAddModal
-          sopOnly={course.type === "三维实训"}
           onClose={() => setModal(null)}
           onConfirm={(form) => {
             if (!form.title.trim()) return false;
@@ -1445,7 +1525,7 @@ export function TeachCoursePage() {
                 status: "草稿",
                 pass: form.pass,
                 minutes: form.minutes,
-                kind: form.sim ? "sim" : "paper",
+                kind: "paper",
                 questions: [],
               };
               list.push(item);
@@ -1478,20 +1558,6 @@ export function TeachCoursePage() {
         >
           <p>删除后不可恢复。</p>
         </Modal>
-      ) : null}
-
-      {modal?.kind === "file-add" ? (
-        <FileAddModal
-          onClose={() => setModal(null)}
-          onConfirm={(name, kind) => {
-            if (!name.trim()) return false;
-            const stamp = todayYmd().slice(5) + " " + new Date().toTimeString().slice(0, 5);
-            patchCourse((_row, p) => {
-              p.files.push({ name: name.trim(), size: "—", by: user?.name || "管理员", date: stamp, kind });
-            });
-            return true;
-          }}
-        />
       ) : null}
 
       {modal?.kind === "file-delete" ? (
@@ -1587,20 +1653,6 @@ export function TeachCoursePage() {
               };
               p.cameras = list;
             });
-            return true;
-          }}
-        />
-      ) : null}
-
-      {modal?.kind === "scoring-edit" && simCourse ? (
-        <CourseScoringEditModal
-          initial={normalizeCourseScoring(pack)}
-          onClose={() => setModal(null)}
-          onConfirm={(scoring) => {
-            patchCourse((_row, p) => {
-              p.scoring = commitCourseScoring(scoring);
-            });
-            setModal(null);
             return true;
           }}
         />
@@ -1823,25 +1875,29 @@ function CourseInfoModal({
 }) {
   const [title, setTitle] = useState(course.title);
   const [type, setType] = useState(course.type);
-  const [hours, setHours] = useState(course.hours);
+  const [hours, setHours] = useState(() => courseHoursFieldValue(course.hours));
   const [postPick, setPostPick] = useState(() => postPickFromLabel(course.posts, postOptions));
   return (
-    <Modal title="编辑课程信息" onClose={onClose} onConfirm={() => onSave({ title, type, posts: postLabelFromPick(postPick), hours }) ?? true}>
+    <Modal
+      title="编辑课程信息"
+      onClose={onClose}
+      onConfirm={() => onSave({ title, type, posts: postLabelFromPick(postPick), hours: formatCourseHoursStored(hours) }) ?? true}
+    >
       <label className="field-lab">
         课程名称
         <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} />
       </label>
       <label className="field-lab">
         类型
-        <select className="field" value={type} disabled={course.status === "已发布"} onChange={(e) => setType(e.target.value)}>
+        <select className="field" value={type} disabled={course.status === "已发布" || course.status === "修订中"} onChange={(e) => setType(e.target.value)}>
           {(TEACH_COURSE_TYPES as string[]).map((t) => (
             <option key={t}>{t}</option>
           ))}
         </select>
       </label>
       <label className="field-lab">
-        学时
-        <input className="field" value={hours} onChange={(e) => setHours(e.target.value)} />
+        学时（h）
+        <input className="field num" value={hours} onChange={(e) => setHours(e.target.value)} placeholder="2.0" inputMode="decimal" />
       </label>
       <p className="pane-label">岗位</p>
       <div className="people-checks">
@@ -2116,73 +2172,27 @@ function StepEditModal({
 }
 
 function QuizAddModal({
-  sopOnly,
   onClose,
   onConfirm,
 }: {
-  sopOnly: boolean;
   onClose: () => void;
-  onConfirm: (form: { title: string; pass: number; minutes: number; sim: boolean }) => boolean | void;
+  onConfirm: (form: { title: string; pass: number; minutes: number }) => boolean | void;
 }) {
   const [title, setTitle] = useState("");
   const [pass, setPass] = useState("60");
-  const [sim, setSim] = useState(false);
   return (
     <Modal
       title="新增测试"
       onClose={onClose}
-      onConfirm={() => onConfirm({ title, pass: Number(pass) || 60, minutes: 0, sim }) ?? true}
+      onConfirm={() => onConfirm({ title, pass: Number(pass) || 60, minutes: 0 }) ?? true}
     >
       <label className="field-lab">
         测试名称
         <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="如衬板结构随堂测" />
       </label>
-      {sopOnly ? (
-        <label className="field-lab">
-          <input type="checkbox" checked={sim} onChange={(e) => setSim(e.target.checked)} /> 三维随堂练习
-        </label>
-      ) : null}
-      {!sim ? (
-        <label className="field-lab">
-          及格线
-          <input className="field" value={pass} onChange={(e) => setPass(e.target.value)} />
-        </label>
-      ) : null}
-      <p className="muted">新建为草稿，编题页发布后对学员生效。</p>
-    </Modal>
-  );
-}
-
-function FileAddModal({
-  onClose,
-  onConfirm,
-}: {
-  onClose: () => void;
-  onConfirm: (name: string, kind: string) => boolean | void;
-}) {
-  const [name, setName] = useState("");
-  const [kind, setKind] = useState("pdf");
-  return (
-    <Modal title="新增资料" onClose={onClose} onConfirm={() => onConfirm(name, kind) ?? true}>
       <label className="field-lab">
-        文件名
-        <input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="如作业票样例.pdf" />
-      </label>
-      <label className="field-lab">
-        类型
-        <select className="field" value={kind} onChange={(e) => setKind(e.target.value)}>
-          {[
-            ["pdf", "PDF"],
-            ["ppt", "PPT"],
-            ["doc", "文档"],
-            ["xls", "表格"],
-            ["folder", "文件夹"],
-          ].map(([v, label]) => (
-            <option key={v} value={v}>
-              {label}
-            </option>
-          ))}
-        </select>
+        及格线
+        <input className="field" value={pass} onChange={(e) => setPass(e.target.value)} />
       </label>
     </Modal>
   );

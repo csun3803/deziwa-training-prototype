@@ -7,13 +7,13 @@ import { CoverArt } from "@/components/chrome/CoverArt";
 import { StatusTag } from "@/components/common/StatusTag";
 import { useTrainingData, useUser } from "@/hooks/useTrainingData";
 import { COURSE_NAV, QUIZ } from "@/data/seed";
-import { nowStamp, uniq } from "@/lib/clone";
+import { nowStamp } from "@/lib/clone";
 import { fileKindMark } from "@/lib/format";
 import { QuizReviewBlock, type QuizReviewRow } from "@/components/course/QuizReviewBlock";
 import {
   ensureLearnerQuizPin,
   gradeQuizAnswers,
-  planTitleForCourse,
+  quizScorePercent,
   quizAnswerMatch,
   quizIsVisibleToLearners,
   resolveLearnerQuiz,
@@ -30,11 +30,11 @@ import {
   maybeFinishRetrain,
   openRetrain,
   pushArchive,
-  syncPersonObjectProgress,
   quizPassLine,
   retrainsOf,
   toRoute,
 } from "@/lib/domain";
+import { syncLearnerCoursePersonTasks } from "@/lib/learner-course-complete";
 import {
   learnerChapterFlatUnits,
   learnerCourseProgressBreakdown,
@@ -51,6 +51,11 @@ import {
   courseLearnStatus,
   formatLearnDuration,
 } from "@/lib/learner-learn-record";
+import {
+  addCourseLearnMinutes,
+  learnerCanEnterCourse,
+  touchCourseLearning,
+} from "@/lib/learner-person-task";
 import { effectivePracticePassLine, normalizeCourseScoring } from "@/lib/sim-scoring";
 import {
   courseFileCanDownload,
@@ -132,24 +137,29 @@ export function CoursePage() {
   useEffect(() => {
     if (!data || !id || !user) return;
     const pct = courseProgress(data, id);
-    if (pct <= 0) return;
+    if (pct <= 0 && !isSopPackSim(id)) return;
     commit((d) => {
       maybeFinishRetrain(d, user.name, id);
-      if (pct >= 100) d.session.courseDone[id] = true;
-      syncPersonObjectProgress(
-        d,
-        user.name,
-        "课程",
-        id,
-        {
-          status: pct >= 100 ? "已完成" : "进行中",
-          progress: pct,
-          ...(pct >= 100 ? { doneAt: nowStamp() } : {}),
-        },
-        { onlyOpen: pct < 100 },
-      );
+      syncLearnerCoursePersonTasks(d, user.name, id);
     });
-  }, [commit, id, user, data.session.quizById, data.session.quizRecById, data.session.pxzPractice, data.session.sim]);
+  }, [commit, id, user, data.session.quizById, data.session.quizRecById, data.session.pxzPractice, data.session.pxzDemo, data.session.sim]);
+
+  useEffect(() => {
+    if (!data || !id || !user) return;
+    const gate = learnerCanEnterCourse(data, user.name, id);
+    if (!gate.ok) {
+      void navigate({ to: "/learn" });
+      return;
+    }
+    const t0 = Date.now();
+    commit((d) => touchCourseLearning(d, user.name, id));
+    return () => {
+      const sec = (Date.now() - t0) / 1000;
+      if (sec < 30) return;
+      const mins = Math.max(1, Math.round(sec / 60));
+      commit((d) => addCourseLearnMinutes(d, user.name, id, mins));
+    };
+  }, [commit, data, id, navigate, user]);
 
   if (!data) return null;
   const store = data;
@@ -340,8 +350,7 @@ export function CoursePage() {
       }
     }
     const graded = gradeQuizAnswers(questions, answers, keyOf);
-    const correct = graded.filter((r) => r.ok).length;
-    const score = questions.length ? Math.round((correct / questions.length) * 100) : 0;
+    const score = quizScorePercent(questions, graded);
     const passed = score >= quizPass;
     const rows: QuizReviewRow[] = graded.map((r) => ({ item: r.item, ok: r.ok, ans: r.ans }));
     setQuizReview({ score, passed, rows });
@@ -356,13 +365,7 @@ export function CoursePage() {
       if ((QUIZ as Record<string, unknown>)[id]) d.session.quiz[id] = true;
       if (user) {
         maybeFinishRetrain(d, user.name, id);
-        if (courseProgress(d, id) >= 100) {
-          syncPersonObjectProgress(d, user.name, "课程", id, {
-            status: "已完成",
-            progress: 100,
-            doneAt: nowStamp(),
-          });
-        }
+        syncLearnerCoursePersonTasks(d, user.name, id);
       }
       pushArchive(d, "完成《" + course.title + "》随堂测试 " + score + " 分");
     });
@@ -522,7 +525,6 @@ export function CoursePage() {
     );
   } else if (view === "quiz") {
     const pxzDoneIds = sopDemo(data.session, id)?.doneIds || [];
-    const pxzFinished = sopSimFinished(data.session, id);
     const quizSi =
       quizFocus != null
         ? coursePack.sections.findIndex((s) => sectionBoundQuiz(teachCourse, s, quizList)?.id === quizFocus.id)
@@ -537,7 +539,6 @@ export function CoursePage() {
           (isSopPackSim(id) &&
             quizFocus.kind !== "sim" &&
             !!quizFocus.phaseId &&
-            !pxzFinished &&
             !phaseStepsDone(pxzDoneIds, quizFocus.phaseId, teachCourse))),
     );
     if (focusLocked) {
@@ -781,12 +782,9 @@ export function CoursePage() {
   } else {
     const breakdown = chapterProgress;
     const ringPct = breakdown?.pct ?? courseProgress(data, id);
-    const recordStatus = courseLearnStatus(ringPct);
-    const planTasks = user
-      ? data.personTasks.filter((t) => t.person === user.name && t.type === "课程" && t.objectId === id)
-      : [];
+    const recordStatus = user ? courseLearnStatus(data, user.name, id, ringPct) : "待学习";
     const lastLearn = user ? courseLastLearnAt(data, user.name, id) : "";
-    const learnedMin = courseLearnedMinutes(data, id, ringPct, teachCourse?.hours || c.hours);
+    const learnedMin = user ? courseLearnedMinutes(data, user.name, id) : 0;
 
     const all = user ? retrainsOf(data, user.name).filter((r) => r.courseId === id) : [];
     const open = user ? openRetrain(data, user.name, id) : null;
@@ -831,28 +829,6 @@ export function CoursePage() {
               <dd className="num">{lastLearn || "—"}</dd>
             </dl>
           </section>
-
-          {planTasks.length ? (
-            <section className="record-card">
-              <h3>培训任务</h3>
-              {uniq(planTasks.map((t) => t.planId)).map((planId, pi) => {
-                const rows = planTasks.filter((t) => t.planId === planId);
-                const roll = rows.reduce((best, t) => (t.progress > best.progress ? t : best), rows[0]!);
-                return (
-                  <dl key={planId} className={`meta-list meta-list--plan${pi ? " record-plan-gap" : ""}`}>
-                    <dt>计划</dt>
-                    <dd>{planTitleForCourse(data, planId)}</dd>
-                    <dt>状态</dt>
-                    <dd>
-                      <StatusTag label={roll.status} />
-                    </dd>
-                    <dt>截止</dt>
-                    <dd className="num">{roll.due || "—"}</dd>
-                  </dl>
-                );
-              })}
-            </section>
-          ) : null}
 
           {open || all.length ? (
             <section className="record-card">

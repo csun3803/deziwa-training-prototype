@@ -15,7 +15,7 @@ export const TODOS = [
   { title: "2026-11 机修岗理论考试", sub: "11 月班次 · 16 题四题型 · 窗口内待考", tone: "urgent", href: "#/exam?sid=ex-theory-11" },
   { title: "机修岗理论达标考", sub: "入岗班次 · 可补考", tone: "week", href: "#/exam?sid=ex-safe-open" },
   { title: "旋回破碎机年度主要机械检修", sub: "实训待完成 · S01–S10", tone: "urgent", href: "#/sim/pxz-annual" },
-  { title: "定锥衬板更换", sub: "实训待完成 · S01–S14", tone: "urgent", href: "#/sim/pxz-concave" },
+  { title: "定锥衬板更换", sub: "实训待完成 · S01–S16", tone: "urgent", href: "#/sim/pxz-concave" },
   { title: "半自磨机衬板更换 SOP", sub: "实训待完成", tone: "urgent", href: "#/sim/liner" },
   { title: "球磨机故障排查", sub: "实训未完成，剩余 2 步", tone: "week", href: "#/course/cogn" },
   { title: "月度安全柜坊复训", sub: "年度必修，已逾期 1 天", tone: "urgent", href: "#/course/safe" },
@@ -60,7 +60,7 @@ export const COURSES = [
   { id: "cogn", type: "cogn", title: "半自磨机结构认知", kind: "设备认知", hours: "1.5 h", org: "机电部", points: 4, desc: "认整机、衬板、进料端、传动与高风险作业区。" },
   { id: "liner", type: "sop", title: "半自磨机衬板更换 SOP", kind: "三维实训", hours: "2.0 h", org: "机电部", points: 6, desc: "停电挂牌、泄压、拆螺栓、吊装、检查、复位。练考同一脚本。" },
   { id: "pxz-annual", type: "sop", title: "旋回破碎机年度主要机械检修", kind: "三维实训", hours: "2.0 h", org: "机电部", points: 6, desc: "PXZ50-65 年度部分解体 S01–S10：工具核对、停机隔离、泄压验能、许可清料。练习阶段末随堂测过关后解锁下阶段；考核不出阶段卷。" },
-  { id: "pxz-concave", type: "sop", title: "定锥衬板更换", kind: "三维实训", hours: "2.0 h", org: "机电部", points: 6, desc: "PSZ2000-B 定锥衬板更换 S01–S14：作业准备、拆除、安装背衬。演示阶段末随堂测；练习/考核不出阶段卷。" },
+  { id: "pxz-concave", type: "sop", title: "定锥衬板更换", kind: "三维实训", hours: "2.5 h", org: "机电部", points: 6, desc: "PSZ2000-B 定锥衬板更换 S01–S16：现场开工 + 作业准备、拆除、安装背衬。演示阶段末随堂测；练习/考核不出阶段卷。" },
   { id: "safe", type: "web", title: "机修岗位安全知识", kind: "理论", hours: "1.0 h", org: "安环部", points: 4, desc: "机械伤害、触电、介质与吊装作业要点。" }
 ];
 
@@ -68,7 +68,7 @@ export const CHAPTERS = {
   cogn: ["工艺位置与物料走向", "筒体与衬板结构", "传动与润滑点", "检修与吊装区域"],
   liner: ["作业前安全条件", "拆装顺序与工具", "吊装与就位", "复位与试车条件"],
   "pxz-annual": ["技术准备", "隔离验能", "许可清料"],
-  "pxz-concave": ["作业准备", "拆除", "安装背衬"],
+  "pxz-concave": ["现场开工", "作业准备", "拆除", "安装背衬"],
   safe: ["机械伤害", "电气隔离", "介质与粉尘", "高处与吊装"]
 };
 
@@ -252,7 +252,7 @@ export const TEACH_COURSE_CREATE_TYPES = TEACH_COURSE_TYPES;
 
 export const TEACH_COURSES = [
   { id: "pxz-annual", title: "旋回破碎机年度主要机械检修", type: "三维实训", ver: "v0.2", status: "已发布", posts: "机修", hours: "2.0 h", chapters: ["技术准备", "隔离验能", "许可清料"] },
-  { id: "pxz-concave", title: "定锥衬板更换", type: "三维实训", ver: "v0.1", status: "已发布", posts: "机修", hours: "2.0 h", chapters: ["作业准备", "拆除", "安装背衬"] },
+  { id: "pxz-concave", title: "定锥衬板更换", type: "三维实训", ver: "v0.3", status: "已发布", posts: "机修", hours: "2.5 h", chapters: ["现场开工", "作业准备", "拆除", "安装背衬"] },
   { id: "crush-cogn", title: "破碎机结构认知", type: "设备认知", ver: "v1.0", status: "已发布", posts: "机修 / 设备操作", hours: "1.5 h", chapters: ["颚板与动颚", "飞轮与防护", "给料口风险"] },
   { id: "cogn", title: "半自磨机结构认知", type: "设备认知", ver: "v1.2", status: "已发布", posts: "机修 / 设备操作", hours: "1.5 h", chapters: ["工艺位置与物料走向", "筒体与衬板结构", "传动与润滑点", "检修与吊装区域"] },
   { id: "liner", title: "半自磨机衬板更换 SOP", type: "三维实训", ver: "v1.2", status: "已发布", posts: "机修", hours: "2.0 h", chapters: ["停电挂牌", "泄压确认", "拆衬板螺栓", "吊装衬板", "检查更换", "复位试车"] },
@@ -618,7 +618,7 @@ export const DISPATCH_JOBS = [
 
 export const DISPATCH_PERSON_TASKS = [
   { id: "pt-dj-pxz-g", person: "刚工", planId: "dj-demo-pxz-course", tplTaskId: "dt-dj-demo-pxz-course", type: "课程", objectId: "pxz-annual", itemId: "", countEval: false, status: "进行中", progress: 38, due: "2026-12-20", doneAt: "", lastLearnAt: "2026-11-28 15:20", scoreRef: "", waiveReason: "" },
-  { id: "pt-dj-pxz-k", person: "卡比拉", planId: "dj-demo-pxz-course", tplTaskId: "dt-dj-demo-pxz-course", type: "课程", objectId: "pxz-annual", itemId: "", countEval: false, status: "未开始", progress: 0, due: "2026-12-20", doneAt: "", scoreRef: "", waiveReason: "" },
+  { id: "pt-dj-pxz-k", person: "卡比拉", planId: "dj-demo-pxz-course", tplTaskId: "dt-dj-demo-pxz-course", type: "课程", objectId: "pxz-annual", itemId: "", countEval: false, status: "待学习", progress: 0, due: "2026-12-20", doneAt: "", learnComplete: "未完成", practiceMet: false, scoreRef: "", waiveReason: "" },
   { id: "pt-dj-pxz-a", person: "阿明", planId: "dj-demo-pxz-course", tplTaskId: "dt-dj-demo-pxz-course", type: "课程", objectId: "pxz-annual", itemId: "", countEval: false, status: "逾期", progress: 12, due: "2026-12-01", doneAt: "", lastLearnAt: "2026-11-15 08:50", scoreRef: "", waiveReason: "" },
   { id: "pt-dj-mx-g", person: "刚工", planId: "dj-demo-mx-exam", tplTaskId: "dt-dj-demo-mx-exam", type: "试卷", objectId: "paper-mx", itemId: "", countEval: false, status: "待批阅", progress: 100, due: "2026-12-15", doneAt: "2026-12-03 10:18", scoreRef: "ex-dispatch-dj-demo-mx-exam", waiveReason: "" },
   { id: "pt-dj-mx-m", person: "穆萨", planId: "dj-demo-mx-exam", tplTaskId: "dt-dj-demo-mx-exam", type: "试卷", objectId: "paper-mx", itemId: "", countEval: false, status: "已完成", progress: 100, due: "2026-12-15", doneAt: "2026-12-02 09:40", scoreRef: "ex-dispatch-dj-demo-mx-exam", waiveReason: "" },

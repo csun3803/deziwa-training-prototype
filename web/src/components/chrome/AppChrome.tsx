@@ -12,6 +12,8 @@ export interface ChromeOpts {
   noSide?: boolean;
   hideHead?: boolean;
   back?: string;
+  /** 若提供，顶栏「返回」为按钮并调用此回调（用于考试中途离开交卷等） */
+  onBack?: () => void;
   title?: string;
   crumb?: string[];
   badge?: ReactNode;
@@ -37,12 +39,30 @@ function searchRecord(search: unknown): Record<string, string> {
   return out;
 }
 
-function FocusHead({ back, title, badge, actions }: { back: string; title?: string; badge?: ReactNode; actions?: ReactNode }) {
+function FocusHead({
+  back,
+  onBack,
+  title,
+  badge,
+  actions,
+}: {
+  back?: string;
+  onBack?: () => void;
+  title?: string;
+  badge?: ReactNode;
+  actions?: ReactNode;
+}) {
   return (
     <div className="focus-head">
-      <Link className="btn-back" to={back} aria-label="返回">
-        返回
-      </Link>
+      {onBack ? (
+        <button type="button" className="btn-back" onClick={onBack} aria-label="返回">
+          返回
+        </button>
+      ) : back ? (
+        <Link className="btn-back" to={back} aria-label="返回">
+          返回
+        </Link>
+      ) : null}
       <div className="focus-head-main">
         {title ? <strong className="focus-title">{title}</strong> : null}
         {badge}
@@ -200,6 +220,7 @@ export function AppChrome({ children, opts }: { children?: ReactNode; opts?: Chr
   const pathname = location.pathname;
   const hideHead = opts?.hideHead;
   const back = opts?.back;
+  const onBack = opts?.onBack;
   const title = opts?.title;
   const badge = opts?.badge;
   const actions = opts?.actions;
@@ -224,7 +245,7 @@ export function AppChrome({ children, opts }: { children?: ReactNode; opts?: Chr
             <LearnerRail />
           </aside>
           <div className="workspace">
-            {back ? <FocusHead back={back} title={title} badge={badge} actions={actions} /> : null}
+            {back || onBack ? <FocusHead back={back} onBack={onBack} title={title} badge={badge} actions={actions} /> : null}
             {hideHead || back ? null : <div className="main-head">{crumb ? <Crumb items={crumb} /> : null}</div>}
             <main className="main" id="main">
               {children ?? <Outlet />}

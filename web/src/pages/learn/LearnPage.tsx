@@ -8,7 +8,6 @@ import { StatusTag } from "@/components/common/StatusTag";
 import { useTrainingData, useUser } from "@/hooks/useTrainingData";
 import {
   courseProgress,
-  examCourseHref,
   examEnterBlock,
   examAttemptPassed,
   examPassLine,
@@ -29,7 +28,7 @@ import {
 import { isSopOnlyKind, normalizePaperKind } from "@/lib/paper-kind";
 import type { ExamSession } from "@/types/training";
 import { learnerCourseCardMeta, learnerPlanOpenTodos, sortLearnerCourseList } from "@/lib/learner-plan-access";
-import { learnerObjectRemind } from "@/lib/plan-remind";
+import { learnerExamDispatchLabel } from "@/lib/training-plan";
 import { ArchiveBoard } from "@/pages/archive/ArchivePage";
 
 export function LearnPage() {
@@ -40,7 +39,7 @@ export function LearnPage() {
   const isTodo = search.tab === "todo";
   const isArchive = search.tab === "archive";
   const [kw, setKw] = useState("");
-  const [exf, setExf] = useState<"all" | "wait" | "prereq" | "pending" | "pass" | "fail" | "miss">("all");
+  const [exf, setExf] = useState<"all" | "wait" | "review" | "pending" | "pass" | "fail" | "miss">("all");
   const [enterAsk, setEnterAsk] = useState<ExamSession | null>(null);
   const navigate = useNavigate();
 
@@ -121,7 +120,7 @@ export function LearnPage() {
                 [
                   ["all", "全部"],
                   ["wait", "待开考"],
-                  ["prereq", "未开放"],
+                  ["review", "待批阅"],
                   ["pending", "待考"],
                   ["pass", "已通过"],
                   ["fail", "不及格"],
@@ -145,25 +144,23 @@ export function LearnPage() {
               const n = examQuestionCount(t, data);
               const block = examEnterBlock(data, t, user.name);
               const filterKey = learnerExamFilterKey(data, t, user.name);
-              const planTitle = t.tplId ? data.planInstances.find((p) => p.id === t.tplId)?.title : "";
+              const dispatchLabel = learnerExamDispatchLabel(data, t);
               let sub = n
                 ? `${n} 题 · 及格 ${passLine} · ${t.minutes || 20} 分钟`
                 : `及格 ${passLine} · ${t.kind === "实训" || t.kind === "实操" ? "培训机房" : (t.minutes || 20) + " 分钟"}`;
-              if (planTitle) sub = planTitle + " · " + sub;
-              if (block?.type === "prereq") sub = block.text;
-              else if (done && score != null && !pass) sub = "点击查看答题情况。";
-              let tag = <StatusTag label={st} />;
+              if (dispatchLabel) sub = `${dispatchLabel} · ${sub}`;
+              else if (done && score != null && !pass && row?.reviewed !== false) sub = "点击查看答题情况。";
+              let tag = <StatusTag label="待考" />;
               if (st === "待开考") tag = <StatusTag label="待开考" />;
-              else if (block?.type === "prereq") tag = <StatusTag label="未开放" />;
-              else if (row?.status === "不及格" || (done && score != null && !pass) || row?.passed === false)
+              else if (row && row.score != null && row.reviewed === false) tag = <StatusTag label="待批阅" />;
+              else if (row?.status === "不及格" || (done && score != null && !pass && row?.reviewed !== false) || row?.passed === false)
                 tag = <StatusTag label="不及格" />;
               else if (done && pass) tag = <span className="tag tag-ok num">{score} 分</span>;
               else if (st === "已结束" && !done) tag = <StatusTag label="逾期" />;
               else if (!done) tag = <StatusTag label="待考" />;
               else if (done && score != null) tag = <span className={`tag tag-${pass ? "ok" : "warn"} num`}>{score} 分</span>;
               const overdueBlock = st === "已结束" && !done;
-              const href =
-                block?.type === "prereq" ? examCourseHref(data, block.courseId) : sessionHref(t);
+              const href = sessionHref(t);
               const confirmEnter = learnerExamNeedsEnterConfirm(st, done, block);
               if (exf !== "all" && exf !== filterKey) return null;
               const inner = (
@@ -265,7 +262,6 @@ export function LearnPage() {
               const pct = courseProgress(data, c.id);
               const done = Math.round((pct / 100) * c.points);
               const rt = openRetrain(data, user.name, c.id);
-              const dueR = learnerObjectRemind(data, user.name, c.id);
               const card = learnerCourseCardMeta(data, user.name, c.id);
               const hint = [card.planHint, card.blockText].filter(Boolean).join(" · ");
               const body = (
@@ -274,9 +270,7 @@ export function LearnPage() {
                     <CoverArt id={c.id} />
                     {rt ? (
                       <span className="cover-badge">{retrainLabel(rt)}</span>
-                    ) : dueR ? (
-                      <span className="cover-badge">{dueR.kind === "逾期" ? "逾期" : "临期"}</span>
-                    ) : card.status && card.status !== "未开始" ? (
+                    ) : card.status ? (
                       <span className="cover-badge">{card.status}</span>
                     ) : null}
                     <div className="cover-meter">

@@ -7,247 +7,247 @@
     "notes": "内容与演示/练习/考核共用；模式只改呈现与评分，不复制实体。本文件范围 S01–S10。",
     "cameras": [
       {
-        "cameraId": "JW001",
+        "cameraId": "JWPXZ01001",
         "label": "工装区"
       },
       {
-        "cameraId": "JW002",
+        "cameraId": "JWPXZ01002",
         "label": "控制室侧"
       },
       {
-        "cameraId": "JW003",
+        "cameraId": "JWPXZ01003",
         "label": "高压柜"
       },
       {
-        "cameraId": "JW004",
+        "cameraId": "JWPXZ01004",
         "label": "就地盘"
       },
       {
-        "cameraId": "JW005",
+        "cameraId": "JWPXZ01005",
         "label": "液压站"
       },
       {
-        "cameraId": "JW006",
+        "cameraId": "JWPXZ01006",
         "label": "润滑与气源"
       },
       {
-        "cameraId": "JW007",
+        "cameraId": "JWPXZ01007",
         "label": "厂区全景"
       },
       {
-        "cameraId": "JW008",
+        "cameraId": "JWPXZ01008",
         "label": "受料斗 / 腔上"
       },
       {
-        "cameraId": "JW009",
+        "cameraId": "JWPXZ01009",
         "label": "出料仓"
       }
     ],
     "models": [
       {
-        "modelId": "GF001",
+        "modelId": "GFPXZ01001",
         "label": "横梁液压顶升 G00612B"
       },
       {
-        "modelId": "GF002",
+        "modelId": "GFPXZ01002",
         "label": "维修车"
       },
       {
-        "modelId": "GF003",
+        "modelId": "GFPXZ01003",
         "label": "主轴服务平台 G1022"
       },
       {
-        "modelId": "GF004",
+        "modelId": "GFPXZ01004",
         "label": "液压扭矩扳手"
       },
       {
-        "modelId": "GF005",
+        "modelId": "GFPXZ01005",
         "label": "安装丝杠 G0065B-31"
       },
       {
-        "modelId": "GF006",
+        "modelId": "GFPXZ01006",
         "label": "千分尺"
       },
       {
-        "modelId": "GF007",
+        "modelId": "GFPXZ01007",
         "label": "千分表"
       },
       {
-        "modelId": "GF008",
+        "modelId": "GFPXZ01008",
         "label": "电焊机"
       },
       {
-        "modelId": "GF009",
+        "modelId": "GFPXZ01009",
         "label": "管道扳手"
       },
       {
-        "modelId": "GF010",
+        "modelId": "GFPXZ01010",
         "label": "手电钻"
       },
       {
-        "modelId": "TG001",
+        "modelId": "TGPXZ01017",
         "label": "挂锁与禁止合闸牌"
       },
       {
-        "modelId": "TG002",
+        "modelId": "TGPXZ01015",
         "label": "验电笔"
       },
       {
-        "modelId": "TG003",
+        "modelId": "TGPXZ01016",
         "label": "开口扳手"
       },
       {
-        "modelId": "MD001",
+        "modelId": "MDPXZ01011",
         "label": "破碎机（确认已停）"
       },
       {
-        "modelId": "MD002",
+        "modelId": "MDPXZ01012",
         "label": "皮带机（确认已停）"
       },
       {
-        "modelId": "MD003",
+        "modelId": "MDPXZ01013",
         "label": "给料设备（确认已停）"
       },
       {
-        "modelId": "MD004",
+        "modelId": "MDPXZ01014",
         "label": "高压柜分闸"
       },
       {
-        "modelId": "MD005",
+        "modelId": "MDPXZ01018",
         "label": "验电孔"
       },
       {
-        "modelId": "MD006",
+        "modelId": "MDPXZ01019",
         "label": "挂锁点"
       },
       {
-        "modelId": "MD007",
+        "modelId": "MDPXZ01020",
         "label": "就地盘控制电源"
       },
       {
-        "modelId": "MD008",
+        "modelId": "MDPXZ01021",
         "label": "液压泵停"
       },
       {
-        "modelId": "MD009",
+        "modelId": "MDPXZ01022",
         "label": "液压截止阀"
       },
       {
-        "modelId": "MD010",
+        "modelId": "MDPXZ01023",
         "label": "泵站泄压阀"
       },
       {
-        "modelId": "MD011",
+        "modelId": "MDPXZ01024",
         "label": "蓄能平衡缸"
       },
       {
-        "modelId": "MD012",
+        "modelId": "MDPXZ01025",
         "label": "蓄能器泄压阀"
       },
       {
-        "modelId": "MD013",
+        "modelId": "MDPXZ01026",
         "label": "润滑站"
       },
       {
-        "modelId": "MD014",
+        "modelId": "MDPXZ01027",
         "label": "干油系统"
       },
       {
-        "modelId": "MD015",
+        "modelId": "MDPXZ01028",
         "label": "气源阀"
       },
       {
-        "modelId": "MD016",
+        "modelId": "MDPXZ01029",
         "label": "就地模式"
       },
       {
-        "modelId": "MD017",
+        "modelId": "MDPXZ01030",
         "label": "试启动"
       },
       {
-        "modelId": "MD018",
+        "modelId": "MDPXZ01031",
         "label": "西南角警示牌"
       },
       {
-        "modelId": "MD019",
+        "modelId": "MDPXZ01032",
         "label": "东南角警示牌"
       },
       {
-        "modelId": "MD020",
+        "modelId": "MDPXZ01033",
         "label": "东北角警示牌"
       },
       {
-        "modelId": "MD021",
+        "modelId": "MDPXZ01034",
         "label": "西北角警示牌"
       },
       {
-        "modelId": "MD022",
+        "modelId": "MDPXZ01037",
         "label": "许可箱"
       },
       {
-        "modelId": "MD023",
+        "modelId": "MDPXZ01035",
         "label": "起重许可"
       },
       {
-        "modelId": "MD024",
+        "modelId": "MDPXZ01036",
         "label": "高处许可"
       },
       {
-        "modelId": "MD025",
+        "modelId": "MDPXZ01038",
         "label": "安全帽"
       },
       {
-        "modelId": "MD026",
+        "modelId": "MDPXZ01039",
         "label": "安全鞋"
       },
       {
-        "modelId": "MD027",
+        "modelId": "MDPXZ01040",
         "label": "防护眼镜"
       },
       {
-        "modelId": "MD028",
+        "modelId": "MDPXZ01041",
         "label": "手套"
       },
       {
-        "modelId": "MD029",
+        "modelId": "MDPXZ01042",
         "label": "受料斗积料"
       },
       {
-        "modelId": "MD030",
+        "modelId": "MDPXZ01043",
         "label": "破碎腔积料"
       },
       {
-        "modelId": "MD031",
+        "modelId": "MDPXZ01045",
         "label": "臂衬板积料"
       },
       {
-        "modelId": "MD032",
+        "modelId": "MDPXZ01046",
         "label": "出料仓物料"
       },
       {
-        "modelId": "MD033",
+        "modelId": "MDPXZ01047",
         "label": "皮带锁定"
       },
       {
-        "modelId": "MD034",
+        "modelId": "MDPXZ01048",
         "label": "定锥衬板"
       },
       {
-        "modelId": "MD035",
+        "modelId": "MDPXZ01049",
         "label": "油样瓶"
       },
       {
-        "modelId": "MD036",
+        "modelId": "MDPXZ01050",
         "label": "生成清单"
       },
       {
-        "modelId": "MD037",
+        "modelId": "MDPXZ01044",
         "label": "横梁臂吊耳"
       }
     ]
   },
   "conventions": {
-    "hierarchy": "课程 → 阶段 → 步骤 → 操作；阶段可选随堂测（与步骤内闸门题分开）",
+    "hierarchy": "课程 → 阶段 → 步骤 → 操作；阶段可选随堂测（与步骤内浮层单选题分开）",
     "operationKind": [
       "action",
       "question"
@@ -263,7 +263,7 @@
     "scene_selectFields": {
       "targets": "正选 { modelId, label }；右栏进度 n/m 与演示 named 名单同源",
       "distractors": "可选；无则仅 objectError",
-      "unlockQuizId": "可选；闸门浮层 quizId",
+      "unlockQuizId": "可选；浮层单选 quizId",
       "prompt": "练习模式右栏弱提示",
       "sceneReveal": "unlock 后显露的三维层 cue",
       "onPass": "浮层题答对时 revealModelIds，写入下一 scene_select 或等同 unlockQuizId"
@@ -273,10 +273,10 @@
     "phaseQuiz": {
       "definition": "阶段内全部步骤完成后的小结理论卷（管理端随堂测，挂在 phases[].quizzes），不插入三维操作链",
       "practice": "本阶段做完后出卷；不及格卡在阶段末，可不限次重考；及格后解锁下一阶段",
-      "exam": "不出现阶段随堂测；考核只含步骤内闸门题与否决",
+      "exam": "不出现阶段随堂测；考核只含步骤内浮层单选题与否决",
       "demo": "若配置阶段卷，跟学作答、不计档案，一般不拦阶段解锁",
-      "vsGateQuestion": "步骤内 question 为现场闸门题；阶段 quizzes 为阶段小结，二者分开",
-      "rollout": "P02、P03 已挂阶段随堂测（pxz-annual-p02/p03）；P01 仅步骤内闸门题；考核不出阶段卷"
+      "vsGateQuestion": "步骤内 question 为步骤内浮层单选题；阶段 quizzes 为阶段小结，二者分开",
+      "rollout": "P02、P03 已挂阶段随堂测（pxz-annual-p02/p03）；P01 仅步骤内浮层单选题；考核不出阶段卷"
     },
     "checkList": "步骤 checkList：右栏点选清单如何展示（demo/practice = named 逐项名称 / progress 仅进度 / off）；标题全课固定 checkListTitleDefault，不随步骤改；条目取自本步场景点选操作 targets",
     "checkListTitleDefault": "点选清单",
@@ -293,7 +293,7 @@
       "onPass": "clip 结束后执行 onPass（显隐、切镜、revealState）"
     },
     "idScheme": {
-      "camera": "JW + 三位数字（如 JW001）",
+      "camera": "JW + 三位数字（如 JWPXZ01001）",
       "modelScene": "MD + 三位数字",
       "modelToolTray": "GF + 三位数字（工装）",
       "modelHandTool": "TG + 三位数字（手持）"
@@ -313,7 +313,7 @@
           "manualRef": "手册 3.4、表 3-3；H1 备件与工具确认",
           "risk": "维修车、顶升工装等须核对额定载荷并已标定，否则下放油缸等大件时可能失稳坠物。",
           "animationId": "anim.pxz-annual.s01.demo",
-          "cameraId": "JW001",
+          "cameraId": "JWPXZ01001",
           "checkList": {
             "demo": "named",
             "practice": "progress"
@@ -331,45 +331,45 @@
               "doneLabel": "工装核对",
               "targets": [
                 {
-                  "modelId": "GF001",
+                  "modelId": "GFPXZ01001",
                   "label": "横梁液压顶升 G00612B"
                 },
                 {
-                  "modelId": "GF002",
+                  "modelId": "GFPXZ01002",
                   "label": "维修车"
                 },
                 {
-                  "modelId": "GF003",
+                  "modelId": "GFPXZ01003",
                   "label": "主轴服务平台 G1022"
                 },
                 {
-                  "modelId": "GF004",
+                  "modelId": "GFPXZ01004",
                   "label": "液压扭矩扳手"
                 },
                 {
-                  "modelId": "GF005",
+                  "modelId": "GFPXZ01005",
                   "label": "安装丝杠 G0065B-31"
                 },
                 {
-                  "modelId": "GF006",
+                  "modelId": "GFPXZ01006",
                   "label": "千分尺"
                 },
                 {
-                  "modelId": "GF007",
+                  "modelId": "GFPXZ01007",
                   "label": "千分表"
                 }
               ],
               "distractors": [
                 {
-                  "modelId": "GF008",
+                  "modelId": "GFPXZ01008",
                   "label": "电焊机"
                 },
                 {
-                  "modelId": "GF009",
+                  "modelId": "GFPXZ01009",
                   "label": "管道扳手"
                 },
                 {
-                  "modelId": "GF010",
+                  "modelId": "GFPXZ01010",
                   "label": "手电钻"
                 }
               ],
@@ -396,7 +396,7 @@
               "stem": "下放油缸和偏心套，哪组工装必须同时到位？",
               "clipId": "clip.pxz-annual.s01.op2",
               "clipNote": "浮层单选题 Q01",
-              "cameraId": "JW002"
+              "cameraId": "JWPXZ01002"
             }
           ]
         }
@@ -420,7 +420,7 @@
           "manualRef": "手册 3.1.1 ①；表 3-1（通知停机确认）",
           "risk": "给料、皮带未停稳就开工，破碎腔内余料可能继续落入或滑落，伤人损设备。",
           "animationId": "anim.pxz-annual.s02.demo",
-          "cameraId": "JW002",
+          "cameraId": "JWPXZ01002",
           "checkList": {
             "demo": "named",
             "practice": "progress"
@@ -443,9 +443,9 @@
               "explain": "停机须由控制室统一调度并闭锁，再逐点现场确认；关联工艺未停会在作业区域继续来料。",
               "onPass": {
                 "revealModelIds": [
-                  "MD001",
-                  "MD002",
-                  "MD003"
+                  "MDPXZ01011",
+                  "MDPXZ01012",
+                  "MDPXZ01013"
                 ]
               },
               "guide": "先明确停机安排：由控制室调度停机，再到现场逐点确认。",
@@ -464,22 +464,22 @@
               "sceneReveal": "stopConfirm",
               "targets": [
                 {
-                  "modelId": "MD001",
+                  "modelId": "MDPXZ01011",
                   "label": "破碎机（确认已停）"
                 },
                 {
-                  "modelId": "MD002",
+                  "modelId": "MDPXZ01012",
                   "label": "皮带机（确认已停）"
                 },
                 {
-                  "modelId": "MD003",
+                  "modelId": "MDPXZ01013",
                   "label": "给料设备（确认已停）"
                 }
               ],
               "guide": "在场景中点选已停稳的设备，三台都要点到。",
               "clipId": "clip.pxz-annual.s02.op2",
               "clipNote": "点选三台已停设备确认",
-              "cameraId": "JW003"
+              "cameraId": "JWPXZ01003"
             }
           ]
         },
@@ -490,7 +490,7 @@
           "manualRef": "手册 3.1、表 3-1；3.1.1 ②③（电气与控制隔离）",
           "risk": "未完成电气隔离并挂牌，破碎机仍可能被远程或集中控制误启动。",
           "animationId": "anim.pxz-annual.s03.demo",
-          "cameraId": "JW003",
+          "cameraId": "JWPXZ01003",
           "sceneProps": {
             "showIsoTools": true
           },
@@ -502,10 +502,10 @@
               "actionType": "pick",
               "doneLabel": "分闸",
               "prompt": "按顺序完成电气隔离",
-              "cameraId": "JW003",
+              "cameraId": "JWPXZ01003",
               "targets": [
                 {
-                  "modelId": "MD004",
+                  "modelId": "MDPXZ01014",
                   "label": "高压柜分闸"
                 }
               ],
@@ -522,17 +522,17 @@
               "doneLabel": "拿起验电笔",
               "targets": [
                 {
-                  "modelId": "TG002",
+                  "modelId": "TGPXZ01015",
                   "label": "验电笔"
                 }
               ],
               "distractors": [
                 {
-                  "modelId": "TG003",
+                  "modelId": "TGPXZ01016",
                   "label": "开口扳手"
                 },
                 {
-                  "modelId": "TG001",
+                  "modelId": "TGPXZ01017",
                   "label": "挂锁与禁止合闸牌"
                 }
               ],
@@ -546,10 +546,10 @@
               "kind": "action",
               "actionType": "use_tool",
               "doneLabel": "验电",
-              "requireToolId": "TG002",
+              "requireToolId": "TGPXZ01015",
               "targets": [
                 {
-                  "modelId": "MD005",
+                  "modelId": "MDPXZ01018",
                   "label": "验电孔"
                 }
               ],
@@ -566,17 +566,17 @@
               "doneLabel": "拿起挂锁牌",
               "targets": [
                 {
-                  "modelId": "TG001",
+                  "modelId": "TGPXZ01017",
                   "label": "挂锁与禁止合闸牌"
                 }
               ],
               "distractors": [
                 {
-                  "modelId": "TG003",
+                  "modelId": "TGPXZ01016",
                   "label": "开口扳手"
                 },
                 {
-                  "modelId": "TG002",
+                  "modelId": "TGPXZ01015",
                   "label": "验电笔"
                 }
               ],
@@ -590,10 +590,10 @@
               "kind": "action",
               "actionType": "use_tool",
               "doneLabel": "主回路挂牌",
-              "requireToolId": "TG001",
+              "requireToolId": "TGPXZ01017",
               "targets": [
                 {
-                  "modelId": "MD006",
+                  "modelId": "MDPXZ01019",
                   "label": "挂锁点"
                 }
               ],
@@ -608,10 +608,10 @@
               "kind": "action",
               "actionType": "pick",
               "doneLabel": "控制回路",
-              "cameraId": "JW004",
+              "cameraId": "JWPXZ01004",
               "targets": [
                 {
-                  "modelId": "MD007",
+                  "modelId": "MDPXZ01020",
                   "label": "就地盘控制电源"
                 }
               ],
@@ -625,7 +625,7 @@
               "order": 7,
               "kind": "question",
               "questionType": "choice",
-              "cameraId": "JW002",
+              "cameraId": "JWPXZ01002",
               "quizId": "Q17",
               "doneLabel": "Q17 远程许可",
               "options": [
@@ -650,7 +650,7 @@
           "manualRef": "手册 3.1、表 3-1；3.1.1 ④；9.8 / 液压站 CR2011HA01",
           "risk": "液压系统未泄压就拆管，高压油可能喷射伤人并污染环境。",
           "animationId": "anim.pxz-annual.s04.demo",
-          "cameraId": "JW005",
+          "cameraId": "JWPXZ01005",
           "operations": [
             {
               "id": "S04.OP1",
@@ -660,7 +660,7 @@
               "doneLabel": "停泵",
               "targets": [
                 {
-                  "modelId": "MD008",
+                  "modelId": "MDPXZ01021",
                   "label": "液压泵停"
                 }
               ],
@@ -677,7 +677,7 @@
               "doneLabel": "关截止阀",
               "targets": [
                 {
-                  "modelId": "MD009",
+                  "modelId": "MDPXZ01022",
                   "label": "液压截止阀"
                 }
               ],
@@ -694,7 +694,7 @@
               "doneLabel": "泵站泄压",
               "targets": [
                 {
-                  "modelId": "MD010",
+                  "modelId": "MDPXZ01023",
                   "label": "泵站泄压阀"
                 }
               ],
@@ -711,7 +711,7 @@
               "doneLabel": "点选蓄能器",
               "targets": [
                 {
-                  "modelId": "MD011",
+                  "modelId": "MDPXZ01024",
                   "label": "蓄能平衡缸"
                 }
               ],
@@ -748,7 +748,7 @@
               "doneLabel": "蓄能器回零",
               "targets": [
                 {
-                  "modelId": "MD012",
+                  "modelId": "MDPXZ01025",
                   "label": "蓄能器泄压阀"
                 }
               ],
@@ -756,7 +756,7 @@
               "guide": "打开蓄能器泄压阀，确认压力表回零。",
               "clipNote": "蓄能器泄压，蓄能压力表回零",
               "bindFlag": "accZero",
-              "cameraId": "JW006"
+              "cameraId": "JWPXZ01006"
             }
           ]
         },
@@ -767,7 +767,7 @@
           "manualRef": "手册 3.1、表 3-1；表 5-9（润滑/干油/气源）",
           "risk": "气路残压未排净或润滑泵误启动，拆卸时介质可能喷出、部件可能突然动作。",
           "animationId": "anim.pxz-annual.s05.demo",
-          "cameraId": "JW006",
+          "cameraId": "JWPXZ01006",
           "checkList": {
             "demo": "named",
             "practice": "progress"
@@ -781,22 +781,22 @@
               "doneLabel": "三路隔离",
               "targets": [
                 {
-                  "modelId": "MD013",
+                  "modelId": "MDPXZ01026",
                   "label": "润滑站"
                 },
                 {
-                  "modelId": "MD014",
+                  "modelId": "MDPXZ01027",
                   "label": "干油系统"
                 },
                 {
-                  "modelId": "MD015",
+                  "modelId": "MDPXZ01028",
                   "label": "气源阀"
                 }
               ],
               "guide": "分别点润滑站、干油系统、气源阀，三路都要隔离。",
               "clipId": "clip.pxz-annual.s05.op1",
               "clipNote": "润滑、干油、气源三路隔离反馈",
-              "cameraId": "JW004"
+              "cameraId": "JWPXZ01004"
             }
           ]
         },
@@ -807,7 +807,7 @@
           "manualRef": "手册 3.1.1 ⑤；3.1.1 ⑥；H2 隔离与验能",
           "risk": "只做挂牌不做试启动，无法确认远程回路确已闭锁。",
           "animationId": "anim.pxz-annual.s06.demo",
-          "cameraId": "JW004",
+          "cameraId": "JWPXZ01004",
           "operations": [
             {
               "id": "S06.OP1",
@@ -815,10 +815,10 @@
               "kind": "action",
               "actionType": "pick",
               "doneLabel": "就地模式",
-              "cameraId": "JW004",
+              "cameraId": "JWPXZ01004",
               "targets": [
                 {
-                  "modelId": "MD016",
+                  "modelId": "MDPXZ01029",
                   "label": "就地模式"
                 }
               ],
@@ -833,10 +833,10 @@
               "kind": "action",
               "actionType": "pick",
               "doneLabel": "试启动",
-              "cameraId": "JW004",
+              "cameraId": "JWPXZ01004",
               "targets": [
                 {
-                  "modelId": "MD017",
+                  "modelId": "MDPXZ01030",
                   "label": "试启动"
                 }
               ],
@@ -862,12 +862,12 @@
               "answer": 2,
               "explain": "只挂牌未试启动不能证明远程闭锁有效。应切到就地后试启动，主机必须完全不动。",
               "onPass": {
-                "cameraId": "JW007",
+                "cameraId": "JWPXZ01007",
                 "revealModelIds": [
-                  "MD018",
-                  "MD019",
-                  "MD020",
-                  "MD021"
+                  "MDPXZ01031",
+                  "MDPXZ01032",
+                  "MDPXZ01033",
+                  "MDPXZ01034"
                 ],
                 "revealState": "hoisted"
               },
@@ -875,7 +875,7 @@
               "stem": "电气挂牌完成后，怎样确认远程启动已闭锁？",
               "clipId": "clip.pxz-annual.s06.op3",
               "clipNote": "浮层 Q03；答对后四角警示牌悬空琥珀闪烁并切全景（否决 V01）",
-              "cameraId": "JW007"
+              "cameraId": "JWPXZ01007"
             },
             {
               "id": "S06.OP4",
@@ -884,23 +884,23 @@
               "questionType": "scene_select",
               "doneLabel": "四角警示牌",
               "prompt": "落实现场警示标识",
-              "cameraId": "JW007",
+              "cameraId": "JWPXZ01007",
               "clipId": "clip.pxz-annual.s06.op4",
               "targets": [
                 {
-                  "modelId": "MD018",
+                  "modelId": "MDPXZ01031",
                   "label": "西南角警示牌"
                 },
                 {
-                  "modelId": "MD019",
+                  "modelId": "MDPXZ01032",
                   "label": "东南角警示牌"
                 },
                 {
-                  "modelId": "MD020",
+                  "modelId": "MDPXZ01033",
                   "label": "东北角警示牌"
                 },
                 {
-                  "modelId": "MD021",
+                  "modelId": "MDPXZ01034",
                   "label": "西北角警示牌"
                 }
               ],
@@ -929,7 +929,7 @@
           "manualRef": "手册 3.6（作业许可与人员）",
           "risk": "本步须办起重与高处作业许可：无持证指挥不得吊运；高处未防坠有坠落伤人的风险。",
           "animationId": "anim.pxz-annual.s07.demo",
-          "cameraId": "JW007",
+          "cameraId": "JWPXZ01007",
           "checkList": {
             "demo": "named",
             "practice": "progress"
@@ -944,14 +944,14 @@
               "guide": "点厂区入口许可箱，查看起重与高处作业许可。",
               "targets": [
                 {
-                  "modelId": "MD022",
+                  "modelId": "MDPXZ01037",
                   "label": "许可箱"
                 }
               ],
               "onPass": {
                 "revealModelIds": [
-                  "MD023",
-                  "MD024"
+                  "MDPXZ01035",
+                  "MDPXZ01036"
                 ]
               },
               "clipId": "clip.pxz-annual.s07.op1",
@@ -968,11 +968,11 @@
               "guide": "起重许可、高处许可都要勾选，漏一项不能完成。",
               "targets": [
                 {
-                  "modelId": "MD023",
+                  "modelId": "MDPXZ01035",
                   "label": "起重许可"
                 },
                 {
-                  "modelId": "MD024",
+                  "modelId": "MDPXZ01036",
                   "label": "高处许可"
                 }
               ],
@@ -988,25 +988,25 @@
               "guide": "点齐安全帽、安全鞋、防护眼镜、手套四项 PPE（手册要求必备，未规定穿戴顺序）。",
               "targets": [
                 {
-                  "modelId": "MD025",
+                  "modelId": "MDPXZ01038",
                   "label": "安全帽"
                 },
                 {
-                  "modelId": "MD026",
+                  "modelId": "MDPXZ01039",
                   "label": "安全鞋"
                 },
                 {
-                  "modelId": "MD027",
+                  "modelId": "MDPXZ01040",
                   "label": "防护眼镜"
                 },
                 {
-                  "modelId": "MD028",
+                  "modelId": "MDPXZ01041",
                   "label": "手套"
                 }
               ],
               "clipId": "clip.pxz-annual.s07.op3",
               "clipNote": "四项 PPE 穿戴状态（顺序不限）",
-              "cameraId": "JW008"
+              "cameraId": "JWPXZ01008"
             }
           ]
         },
@@ -1017,7 +1017,7 @@
           "manualRef": "手册 3.2；W1 排空与清洁",
           "risk": "横梁臂内残料可达约 10 t，未清净就起吊易超载或坠物。",
           "animationId": "anim.pxz-annual.s08.demo",
-          "cameraId": "JW008",
+          "cameraId": "JWPXZ01008",
           "operations": [
             {
               "id": "S08.OP1",
@@ -1029,7 +1029,7 @@
               "clipId": "clip.pxz-annual.s08.op1",
               "targets": [
                 {
-                  "modelId": "MD029",
+                  "modelId": "MDPXZ01042",
                   "label": "受料斗积料"
                 }
               ],
@@ -1046,7 +1046,7 @@
               "clipId": "clip.pxz-annual.s08.op2",
               "targets": [
                 {
-                  "modelId": "MD030",
+                  "modelId": "MDPXZ01043",
                   "label": "破碎腔积料"
                 }
               ],
@@ -1063,19 +1063,19 @@
               "clipId": "clip.pxz-annual.s08.op3",
               "targets": [
                 {
-                  "modelId": "MD031",
+                  "modelId": "MDPXZ01045",
                   "label": "臂衬板积料"
                 }
               ],
               "onPass": {
                 "revealModelIds": [
-                  "MD037"
+                  "MDPXZ01044"
                 ],
                 "revealState": "exposed"
               },
               "clipNote": "臂料仓凿除，吊耳露出",
               "bindFlag": "armClear",
-              "cameraId": "JW009"
+              "cameraId": "JWPXZ01009"
             }
           ]
         },
@@ -1086,7 +1086,7 @@
           "manualRef": "手册 3.2；W1 排空与清洁",
           "risk": "出料仓须清至维修平台以下再允许维修车进场，否则车辆可能顶撞油缸并造成人身伤害。",
           "animationId": "anim.pxz-annual.s09.demo",
-          "cameraId": "JW009",
+          "cameraId": "JWPXZ01009",
           "operations": [
             {
               "id": "S09.OP1",
@@ -1098,7 +1098,7 @@
               "clipId": "clip.pxz-annual.s09.op1",
               "targets": [
                 {
-                  "modelId": "MD032",
+                  "modelId": "MDPXZ01046",
                   "label": "出料仓物料"
                 }
               ],
@@ -1115,13 +1115,13 @@
               "clipId": "clip.pxz-annual.s09.op2",
               "targets": [
                 {
-                  "modelId": "MD033",
+                  "modelId": "MDPXZ01047",
                   "label": "皮带锁定"
                 }
               ],
               "clipNote": "皮带锁定销插入",
               "bindFlag": "beltLocked",
-              "cameraId": "JW008"
+              "cameraId": "JWPXZ01008"
             }
           ]
         },
@@ -1132,7 +1132,7 @@
           "manualRef": "手册 2.3 H3；6.4 表 6-4；5.7.1 前置（只看不换）",
           "risk": "定锥衬板磨损超限时，不可保留横梁、进腔切割更换；应另行组织拆横梁后按规程更换。",
           "animationId": "anim.pxz-annual.s10.demo",
-          "cameraId": "JW008",
+          "cameraId": "JWPXZ01008",
           "operations": [
             {
               "id": "S10.OP1",
@@ -1143,7 +1143,7 @@
               "guide": "点定锥衬板查看磨损。只查看、不拆卸，不在此步更换衬板。",
               "targets": [
                 {
-                  "modelId": "MD034",
+                  "modelId": "MDPXZ01048",
                   "label": "定锥衬板"
                 }
               ],
@@ -1159,7 +1159,7 @@
               "guide": "点油样瓶查看。若见铜或青铜色颗粒，记住解体后要重点检查铜套。",
               "targets": [
                 {
-                  "modelId": "MD035",
+                  "modelId": "MDPXZ01049",
                   "label": "油样瓶"
                 }
               ],
@@ -1176,7 +1176,7 @@
               "guide": "衬板、油样都看完后，点场景中的「生成清单」标牌或按钮；清单自动呈现数秒后进入答题。",
               "targets": [
                 {
-                  "modelId": "MD036",
+                  "modelId": "MDPXZ01050",
                   "label": "生成清单"
                 }
               ],

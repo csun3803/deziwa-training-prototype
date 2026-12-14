@@ -8,7 +8,7 @@
 | 阶段随堂测 | `pxz-concave-phase-quiz-seeds.json` ↔ `web/src/data/pxzConcavePhaseQuizzes.ts` |
 | 编号主数据 | `web/src/data/pxzConcavePipelineIds.ts`（须与 entity `models` / `cameras` 一致） |
 
-生成脚本：`_gen_concave_entity.py`（改结构后跑写 JSON）、`_gen_concave_pack.py`（由 JSON 写 Pack）。
+生成脚本：`build_concave_with_prep.py`（裁切三步 + 原课合并，仅一次）、`_gen_concave_entity.py`（改结构后跑写 JSON）、`_gen_concave_pack.py`（由 JSON 写 Pack）、`_gen_concave_phase_quizzes.py`（阶段卷 → `pxzConcavePhaseQuizzes.ts`）。
 
 ## 模型 / 机位编号 v2（定锥 CC=02）
 
@@ -31,6 +31,6 @@ python docs\定锥衬板更换\_gen_concave_pack.py
 python docs\定锥衬板更换\export_concave_docs.py
 ```
 
-人读产出：`定锥衬板更换-课程脚本/定锥衬板更换-课程脚本文稿.md`、`…/定锥衬板更换-课程脚本表.xlsx`。
+人读产出（**S01–S16**，不写回 S14 目录）：`定锥衬板更换-S01-S16-课程脚本/定锥衬板更换-课程脚本文稿-S01-S16.md`、`…/定锥衬板更换-课程脚本表-S01-S16.xlsx`。原 S14 版归档见 `定锥衬板更换-课程脚本/`。`定锥衬板更换-S01-S17-课程脚本/` 为过时 17 步快照，不再更新。
 
 全球台账：`docs/pipeline-id-registry.md`。

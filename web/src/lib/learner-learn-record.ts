@@ -5,12 +5,30 @@ import {
   learnerCourses,
   teachCourseTitle,
 } from "@/lib/domain";
+import {
+  personCourseLearnMinutes,
+  pickCourseCardStatus,
+  coursePersonTasksForLearner,
+} from "@/lib/learner-person-task";
 import type { TrainingData } from "@/types/training";
 
 export function parseCourseHoursMinutes(hours: string) {
   const m = hours.match(/([\d.]+)/);
   if (!m) return 0;
   return Math.round(parseFloat(m[1]) * 60);
+}
+
+/** 表单输入：从存库「2.0 h」取出数字 */
+export function courseHoursFieldValue(hours: string) {
+  const m = String(hours || "").match(/([\d.]+)/);
+  return m ? m[1] : "";
+}
+
+/** 表单保存：数字 → 「2.0 h」 */
+export function formatCourseHoursStored(input: string) {
+  const raw = String(input || "").trim().replace(/\s*h\s*$/i, "").trim();
+  if (!raw) return "0 h";
+  return `${raw} h`;
 }
 
 export function formatLearnDuration(totalMin: number) {
@@ -21,22 +39,25 @@ export function formatLearnDuration(totalMin: number) {
   return r ? `${h} 小时 ${r} 分钟` : `${h} 小时`;
 }
 
-export function courseLearnStatus(pct: number) {
+export function courseLearnStatus(data: TrainingData, name: string, courseId: string, pct: number) {
+  const tasks = coursePersonTasksForLearner(data, name, courseId);
+  if (tasks.length) {
+    const agg = pickCourseCardStatus(tasks);
+    if (agg === "已完成") return "已完成";
+    if (tasks.some((t) => t.learnComplete === "已完成" && !t.practiceMet)) return "进行中";
+    if (agg) return agg;
+  }
   if (pct >= 100) return "已完成";
   if (pct > 0) return "进行中";
-  return "未开始";
+  return "待学习";
 }
 
-export function courseLearnedMinutes(data: TrainingData, courseId: string, pct: number, hours?: string) {
-  const recorded = data.session.learnMinutes?.[courseId];
-  if (typeof recorded === "number" && recorded > 0) return recorded;
-  const planned = parseCourseHoursMinutes(hours || "");
-  if (planned <= 0) return 0;
-  return Math.max(pct > 0 ? 1 : 0, Math.round((planned * pct) / 100));
+export function courseLearnedMinutes(data: TrainingData, name: string, courseId: string) {
+  return personCourseLearnMinutes(data, name, courseId);
 }
 
 export function courseLastLearnAt(data: TrainingData, name: string, courseId: string) {
-  const tasks = data.personTasks.filter((t) => t.person === name && t.type === "课程" && t.objectId === courseId);
+  const tasks = coursePersonTasksForLearner(data, name, courseId);
   const stamps = tasks
     .map((t) => (t.lastLearnAt || "").trim() || (t.status === "已完成" || t.status === "免修" ? t.doneAt : ""))
     .filter(Boolean);
@@ -78,8 +99,8 @@ export function learnerLearnRows(data: TrainingData, name: string): LearnerLearn
       title: teachCourseTitle(data, c.id),
       kind: c.kind,
       pct,
-      status: courseLearnStatus(pct),
-      minutes: courseLearnedMinutes(data, c.id, pct, tc?.hours || c.hours),
+      status: courseLearnStatus(data, name, c.id, pct),
+      minutes: courseLearnedMinutes(data, name, c.id),
       lastLearn: courseLastLearnAt(data, name, c.id),
       href: examCourseHref(data, c.id),
     };
@@ -88,7 +109,7 @@ export function learnerLearnRows(data: TrainingData, name: string): LearnerLearn
 
 export function learnerLearnSummary(data: TrainingData, name: string) {
   const rows = learnerLearnRows(data, name);
-  const courseDone = rows.filter((r) => r.pct >= 100).length;
+  const courseDone = rows.filter((r) => r.status === "已完成").length;
   const totalMin = rows.reduce((n, r) => n + r.minutes, 0);
   const exam = learnerExamPassStats(data, name);
   const lastLearn = rows

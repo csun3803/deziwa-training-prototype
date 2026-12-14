@@ -119,7 +119,7 @@ Web 判分在**当前课包**内用 `modelId`；平台仍要求 **全局不撞�
 
 | 课 | 旧编号 | v2（数字课码） |
 |---|---|---|
-| `pxz-annual` | `MD001`… | `MDPXZ01xxx`（**未迁，可冻结**） |
+| `pxz-annual` | `MD001`… / `JW001`… | **S01–S10 已迁** `MDPXZ01xxx`、`JWPXZ01xxx`（对照 `annual-id-step-order-map.json`） |
 | `pxz-concave` | `MD101`… | **已迁**：`JWPXZ02001`–`004`；`MD/GF/TG` **共用**流水 `001…`（对照 `docs/定锥衬板更换/concave-id-step-order-map.json`） |
 
 新课、新设备 **只用 v2**。迁移时整课替换并更新 UE 资产标签。

@@ -16,7 +16,7 @@ export function effectivePackHow(op: CourseSimOp & EntityOpFields): string {
   return derived || "";
 }
 
-/** 浮层闸门单选（含实体 kind=question 且未写 how 的课包） */
+/** 浮层单选（含实体 kind=question 且未写 how 的课包） */
 export function isFloatChoiceOp(op: CourseSimOp & EntityOpFields): boolean {
   const how = effectivePackHow(op);
   if (how === "浮层单选") return true;

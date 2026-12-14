@@ -30,6 +30,7 @@ const TONE: Record<string, string> = {
   未生成: "mute",
   未下发: "mute",
   未开放: "warn",
+  待学习: "mute",
   统考: "info",
   学完开放: "ok",
   随时考: "mute",

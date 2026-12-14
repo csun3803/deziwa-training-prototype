@@ -15,6 +15,7 @@ import { PXZ_ID_LEGACY_MAP } from "@/data/pxzPipelineIds";
 import { clearHiddenPaperCourses, migratePaperCourseFields, syncPaperCourseFields } from "@/lib/paper-course";
 import { migrateJudgeQuestions } from "@/lib/question-bank";
 import { normalizeTplTaskType, sessionsForTplPaper } from "@/lib/domain";
+import { migratePersonTasksPrd } from "@/lib/learner-person-task";
 import { demoTheoryAns } from "@/lib/exam-plan";
 import { migrateExamRowErrorLogs, migrateSopRowsScoreFromErrorLog } from "@/lib/sim-error-log";
 import {
@@ -328,7 +329,7 @@ function migratePxzConcaveCourse(target: TrainingData) {
       status: "已发布",
       posts: "机修",
       hours: "2.0 h",
-      chapters: ["作业准备", "拆除", "安装背衬"],
+      chapters: ["现场开工", "作业准备", "拆除", "安装背衬"],
     });
   }
   if (!target.tplTasks.some((t) => t.id === "tt-mx-pxz-concave")) {
@@ -917,6 +918,7 @@ function mergeTrainingDemo(target: TrainingData) {
   migrateSyncPlanPersonStatus(target);
   ensureLearnerTheoryPendingExam(target);
   migrateDispatchDemo(target);
+  migratePersonTasksPrd(target);
 }
 
 function migrateDispatchDemo(target: TrainingData) {

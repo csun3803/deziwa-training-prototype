@@ -2,8 +2,9 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 
-/** GitHub Pages 子路径：构建时 `APP_BASE=/仓库名/`；本地默认 `/` */
-const base = process.env.APP_BASE || "/";
+/** GitHub Pages 子路径：仅 `vite build` 读取 `APP_BASE`；dev/preview 固定 `/`，避免 shell 残留子路径 */
+const isProdBuild = process.argv.includes("build");
+const base = isProdBuild && process.env.APP_BASE ? process.env.APP_BASE : "/";
 
 export default defineConfig({
   base,

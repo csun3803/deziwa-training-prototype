@@ -1,0 +1,623 @@
+{
+  "schemaVersion": "1.0",
+  "course": {
+    "id": "SOP-PXZ-ANNUAL",
+    "title": "旋回破碎机年度主要机械检修",
+    "device": "PSZ2000-B / PXZ50-65",
+    "notes": "【裁切草案，确认前不入课包】已删除原 S03.OP1–S06.OP3（电气/液压/润滑/试启动验能等隔离验能操作链）及原 S08.OP1–S10.OP5（上部/出料清料、诊断与 Q04）。重组为 3 阶段、3 步（S01 工装；S02 停机与现场标示；S03 许可与防护）。确认后再同步 sop-course-entity-s01-s10.json 与 web 原型。",
+    "cameras": [
+      {
+        "cameraId": "JWPXZ01001",
+        "label": "工装区"
+      },
+      {
+        "cameraId": "JWPXZ01002",
+        "label": "控制室侧"
+      },
+      {
+        "cameraId": "JWPXZ01003",
+        "label": "高压柜"
+      },
+      {
+        "cameraId": "JWPXZ01004",
+        "label": "就地盘"
+      },
+      {
+        "cameraId": "JWPXZ01005",
+        "label": "液压站"
+      },
+      {
+        "cameraId": "JWPXZ01006",
+        "label": "润滑与气源"
+      },
+      {
+        "cameraId": "JWPXZ01007",
+        "label": "厂区全景"
+      },
+      {
+        "cameraId": "JWPXZ01008",
+        "label": "受料斗 / 腔上"
+      },
+      {
+        "cameraId": "JWPXZ01009",
+        "label": "出料仓"
+      }
+    ],
+    "models": [
+      {
+        "modelId": "GFPXZ01001",
+        "label": "横梁液压顶升 G00612B"
+      },
+      {
+        "modelId": "GFPXZ01002",
+        "label": "维修车"
+      },
+      {
+        "modelId": "GFPXZ01003",
+        "label": "主轴服务平台 G1022"
+      },
+      {
+        "modelId": "GFPXZ01004",
+        "label": "液压扭矩扳手"
+      },
+      {
+        "modelId": "GFPXZ01005",
+        "label": "安装丝杠 G0065B-31"
+      },
+      {
+        "modelId": "GFPXZ01006",
+        "label": "千分尺"
+      },
+      {
+        "modelId": "GFPXZ01007",
+        "label": "千分表"
+      },
+      {
+        "modelId": "GFPXZ01008",
+        "label": "电焊机"
+      },
+      {
+        "modelId": "GFPXZ01009",
+        "label": "管道扳手"
+      },
+      {
+        "modelId": "GFPXZ01010",
+        "label": "手电钻"
+      },
+      {
+        "modelId": "TGPXZ01017",
+        "label": "挂锁与禁止合闸牌"
+      },
+      {
+        "modelId": "TGPXZ01015",
+        "label": "验电笔"
+      },
+      {
+        "modelId": "TGPXZ01016",
+        "label": "开口扳手"
+      },
+      {
+        "modelId": "MDPXZ01011",
+        "label": "破碎机（确认已停）"
+      },
+      {
+        "modelId": "MDPXZ01012",
+        "label": "皮带机（确认已停）"
+      },
+      {
+        "modelId": "MDPXZ01013",
+        "label": "给料设备（确认已停）"
+      },
+      {
+        "modelId": "MDPXZ01014",
+        "label": "高压柜分闸"
+      },
+      {
+        "modelId": "MDPXZ01018",
+        "label": "验电孔"
+      },
+      {
+        "modelId": "MDPXZ01019",
+        "label": "挂锁点"
+      },
+      {
+        "modelId": "MDPXZ01020",
+        "label": "就地盘控制电源"
+      },
+      {
+        "modelId": "MDPXZ01021",
+        "label": "液压泵停"
+      },
+      {
+        "modelId": "MDPXZ01022",
+        "label": "液压截止阀"
+      },
+      {
+        "modelId": "MDPXZ01023",
+        "label": "泵站泄压阀"
+      },
+      {
+        "modelId": "MDPXZ01024",
+        "label": "蓄能平衡缸"
+      },
+      {
+        "modelId": "MDPXZ01025",
+        "label": "蓄能器泄压阀"
+      },
+      {
+        "modelId": "MDPXZ01026",
+        "label": "润滑站"
+      },
+      {
+        "modelId": "MDPXZ01027",
+        "label": "干油系统"
+      },
+      {
+        "modelId": "MDPXZ01028",
+        "label": "气源阀"
+      },
+      {
+        "modelId": "MDPXZ01029",
+        "label": "就地模式"
+      },
+      {
+        "modelId": "MDPXZ01030",
+        "label": "试启动"
+      },
+      {
+        "modelId": "MDPXZ01031",
+        "label": "西南角警示牌"
+      },
+      {
+        "modelId": "MDPXZ01032",
+        "label": "东南角警示牌"
+      },
+      {
+        "modelId": "MDPXZ01033",
+        "label": "东北角警示牌"
+      },
+      {
+        "modelId": "MDPXZ01034",
+        "label": "西北角警示牌"
+      },
+      {
+        "modelId": "MDPXZ01037",
+        "label": "许可箱"
+      },
+      {
+        "modelId": "MDPXZ01035",
+        "label": "起重许可"
+      },
+      {
+        "modelId": "MDPXZ01036",
+        "label": "高处许可"
+      },
+      {
+        "modelId": "MDPXZ01038",
+        "label": "安全帽"
+      },
+      {
+        "modelId": "MDPXZ01039",
+        "label": "安全鞋"
+      },
+      {
+        "modelId": "MDPXZ01040",
+        "label": "防护眼镜"
+      },
+      {
+        "modelId": "MDPXZ01041",
+        "label": "手套"
+      },
+      {
+        "modelId": "MDPXZ01042",
+        "label": "受料斗积料"
+      },
+      {
+        "modelId": "MDPXZ01043",
+        "label": "破碎腔积料"
+      },
+      {
+        "modelId": "MDPXZ01045",
+        "label": "臂衬板积料"
+      },
+      {
+        "modelId": "MDPXZ01046",
+        "label": "出料仓物料"
+      },
+      {
+        "modelId": "MDPXZ01047",
+        "label": "皮带锁定"
+      },
+      {
+        "modelId": "MDPXZ01048",
+        "label": "定锥衬板"
+      },
+      {
+        "modelId": "MDPXZ01049",
+        "label": "油样瓶"
+      },
+      {
+        "modelId": "MDPXZ01050",
+        "label": "生成清单"
+      },
+      {
+        "modelId": "MDPXZ01044",
+        "label": "横梁臂吊耳"
+      }
+    ]
+  },
+  "conventions": {
+    "hierarchy": "课程 → 阶段 → 步骤 → 操作；阶段可选随堂测（与步骤内浮层单选题分开）",
+    "operationKind": [
+      "action",
+      "question"
+    ],
+    "operationKindTableZh": "类型列：action→具体操作；question+scene_select→三维选择题；question+choice/judge→浮层选择题",
+    "questionType": [
+      "choice",
+      "judge",
+      "scene_select"
+    ],
+    "diagnosisList": "场景点选 bindFlag=listGen 后：Web 只读浮层展示 diagnosisList，停留 diagnosisDwellSec 秒后自动关闭（无 question/confirm 操作类型）",
+    "scene_select": "统一「场景点选题」：questionType=scene_select（场景多选题，乱序点齐全部正选）。正选仅 targets[]；干扰项 distractors[]（点错闪红、不计入、可扣分）；练习弱提示用 prompt；可选 unlockQuizId（先答对上一条浮层 quizId 再显示/可点 targets，对应 onPass.revealModelIds）；sceneReveal 映射 Web 三维层（toolsPallet/stopConfirm）。凡本步主场景点选题（乱序点齐）均应配置 checkList：演示 named 逐项、练习/考核 progress 仅进度；标题用 conventions.checkListTitleDefault，勿写已核对/已确认等步骤用语；条目取自该操作 targets，不另建名单。S01 工装核对与 S02 设备已停确认为同一题型与同一右栏呈现规则，差别仅在 distractors、unlock、sceneProps/sceneReveal。",
+    "scene_selectFields": {
+      "targets": "正选 { modelId, label }；右栏进度 n/m 与演示 named 名单同源",
+      "distractors": "可选；无则仅 objectError",
+      "unlockQuizId": "可选；浮层单选 quizId",
+      "prompt": "练习模式右栏弱提示",
+      "sceneReveal": "unlock 后显露的三维层 cue",
+      "onPass": "浮层题答对时 revealModelIds，写入下一 scene_select 或等同 unlockQuizId"
+    },
+    "hold_tool": "actionType hold_tool：点工具台上物体即为拿起；三维手持可见，右栏「当前持有」只读展示；requireToolId 未满足时 use_tool 拦截",
+    "animationId": "步骤 animationId；操作 clipId（见 ueAnimation）",
+    "phaseQuiz": {
+      "definition": "阶段内全部步骤完成后的小结理论卷（管理端随堂测，挂在 phases[].quizzes），不插入三维操作链",
+      "practice": "本阶段做完后出卷；不及格卡在阶段末，可不限次重考；及格后解锁下一阶段",
+      "exam": "不出现阶段随堂测；考核只含步骤内浮层单选题与否决",
+      "demo": "若配置阶段卷，跟学作答、不计档案，一般不拦阶段解锁",
+      "vsGateQuestion": "步骤内 question 为步骤内浮层单选题；阶段 quizzes 为阶段小结，二者分开",
+      "rollout": "P02、P03 各 1 套精简阶段随堂测；步骤内浮层题保留 S01/S02；考核不出阶段卷"
+    },
+    "checkList": "步骤 checkList：右栏点选清单如何展示（demo/practice = named 逐项名称 / progress 仅进度 / off）；标题全课固定 checkListTitleDefault，不随步骤改；条目取自本步场景点选操作 targets",
+    "checkListTitleDefault": "点选清单",
+    "howPackMapping": "课包 operations[].how 与 JSON 一一对应：场景点选题↔kind=question+questionType=scene_select；浮层单选↔question+choice；场景点选↔action+pick；拿起工具↔action+hold_tool；持工具点选↔action+use_tool。诊断清单挂在场景点选 bindFlag/diagnosisList。",
+    "guide": "演示模式显示在三维左下角；每条操作一条",
+    "prompt": "场景提示（场景点选题）；练习模式可作弱提示",
+    "stem": "选择题题干，与场景提示 prompt 分开",
+    "learnerCopy": "学员文案（guide/prompt/stem/选项/explain）：写现场工序与设备，不用「本课」「本班组」「本步」等元说法。clipNote 只给 UE，不用作学员提示。",
+    "ueAnimation": {
+      "stepDemo": "JSON.animationId；UE 整步演示，资产名与字段值一致",
+      "opClip": "JSON.clipId；操作判定通过时播放，资产名与字段值一致",
+      "clipNote": "给人与 UE 团队的中文反馈说明",
+      "modelBind": "targets[].modelId → 场景 Actor / 组件 Tag",
+      "onPass": "clip 结束后执行 onPass（显隐、切镜、revealState）"
+    },
+    "idScheme": {
+      "camera": "JW + 三位数字（如 JWPXZ01001）",
+      "modelScene": "MD + 三位数字",
+      "modelToolTray": "GF + 三位数字（工装）",
+      "modelHandTool": "TG + 三位数字（手持）"
+    }
+  },
+  "phases": [
+    {
+      "id": "P01",
+      "title": "技术准备",
+      "order": 1,
+      "quizzes": [],
+      "steps": [
+        {
+          "id": "S01",
+          "title": "核对工具备件",
+          "order": 1,
+          "manualRef": "手册 3.4、表 3-3；H1 备件与工具确认",
+          "risk": "维修车、顶升工装等须核对额定载荷并已标定，否则下放油缸等大件时可能失稳坠物。",
+          "animationId": "anim.pxz-annual.s01.demo",
+          "cameraId": "JWPXZ01001",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "sceneProps": {
+            "showToolsPallet": true
+          },
+          "operations": [
+            {
+              "id": "S01.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "scene_select",
+              "prompt": "点选规定工装",
+              "doneLabel": "工装核对",
+              "targets": [
+                {
+                  "modelId": "GFPXZ01001",
+                  "label": "横梁液压顶升 G00612B"
+                },
+                {
+                  "modelId": "GFPXZ01002",
+                  "label": "维修车"
+                },
+                {
+                  "modelId": "GFPXZ01003",
+                  "label": "主轴服务平台 G1022"
+                },
+                {
+                  "modelId": "GFPXZ01004",
+                  "label": "液压扭矩扳手"
+                },
+                {
+                  "modelId": "GFPXZ01005",
+                  "label": "安装丝杠 G0065B-31"
+                },
+                {
+                  "modelId": "GFPXZ01006",
+                  "label": "千分尺"
+                },
+                {
+                  "modelId": "GFPXZ01007",
+                  "label": "千分表"
+                }
+              ],
+              "distractors": [
+                {
+                  "modelId": "GFPXZ01008",
+                  "label": "电焊机"
+                },
+                {
+                  "modelId": "GFPXZ01009",
+                  "label": "管道扳手"
+                },
+                {
+                  "modelId": "GFPXZ01010",
+                  "label": "手电钻"
+                }
+              ],
+              "guide": "在工装区点选规定的七件工装，不要点电焊机、管道扳手、手电钻。",
+              "clipId": "clip.pxz-annual.s01.op1",
+              "clipNote": "正选工装点中后变绿并保持；干扰项点选闪红不计入"
+            },
+            {
+              "id": "S01.OP2",
+              "order": 2,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q01",
+              "doneLabel": "现场题",
+              "options": [
+                "电焊机 + 手电钻",
+                "管道扳手 + 万用表",
+                "维修车 + 安装丝杠 G0065B-31",
+                "仅手拉葫芦"
+              ],
+              "answer": 2,
+              "explain": "油缸与偏心套须落到维修车平台，并用安装丝杠导向；手拉葫芦不能替代；电焊机、管道扳手等与本次工装无关。",
+              "guide": "对照已核对的工装，选择正确的一组。",
+              "stem": "下放油缸和偏心套，哪组工装必须同时到位？",
+              "clipId": "clip.pxz-annual.s01.op2",
+              "clipNote": "浮层单选题 Q01",
+              "cameraId": "JWPXZ01002"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "停机与现场标示",
+      "order": 2,
+      "quizzes": [
+        {
+          "id": "pxz-annual-p02",
+          "title": "停机与现场标示 阶段随堂测"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S02",
+          "title": "停机确认与现场标示",
+          "order": 1,
+          "manualRef": "手册 3.1.1 ①、⑥；表 3-1（通知停机确认）；H2 现场标示",
+          "risk": "关联设备未停稳就开工可能来料伤人；检修区域未设明显标示，人员误入或交叉作业易造成伤害。",
+          "animationId": "anim.pxz-annual.s02.demo",
+          "cameraId": "JWPXZ01002",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "sceneProps": {
+            "cornerSignsHoisted": true
+          },
+          "operations": [
+            {
+              "id": "S02.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q16",
+              "doneLabel": "Q16 停机要点",
+              "options": [
+                "先安排清料与解体，停机由现场自行协调",
+                "通知控制室安排停机，再到现场逐点确认已停稳",
+                "直接进入电气隔离，与停机挂牌并行办理",
+                "现场单方停机后开展检修，不需调度确认"
+              ],
+              "answer": 1,
+              "explain": "停机须由控制室统一调度并闭锁，再逐点现场确认；关联工艺未停会在作业区域继续来料。",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ01011",
+                  "MDPXZ01012",
+                  "MDPXZ01013"
+                ]
+              },
+              "guide": "先明确停机安排：由控制室调度停机，再到现场逐点确认。",
+              "stem": "开始停机确认前，应先做什么？",
+              "clipId": "clip.pxz-annual.s02.op1",
+              "clipNote": "浮层 Q16；答对后显示三台停机确认体"
+            },
+            {
+              "id": "S02.OP2",
+              "order": 2,
+              "kind": "question",
+              "questionType": "scene_select",
+              "prompt": "在场景中选择需要停机的设备",
+              "doneLabel": "设备已停确认",
+              "unlockQuizId": "Q16",
+              "sceneReveal": "stopConfirm",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01011",
+                  "label": "破碎机（确认已停）"
+                },
+                {
+                  "modelId": "MDPXZ01012",
+                  "label": "皮带机（确认已停）"
+                },
+                {
+                  "modelId": "MDPXZ01013",
+                  "label": "给料设备（确认已停）"
+                }
+              ],
+              "guide": "在场景中点选已停稳的设备，三台都要点到。",
+              "clipId": "clip.pxz-annual.s02.op2",
+              "clipNote": "点选三台已停设备确认",
+              "cameraId": "JWPXZ01003"
+            },
+            {
+              "id": "S02.OP3",
+              "order": 3,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "四角警示牌",
+              "prompt": "落实现场警示标识",
+              "cameraId": "JWPXZ01007",
+              "clipId": "clip.pxz-annual.s02.op3",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01031",
+                  "label": "西南角警示牌"
+                },
+                {
+                  "modelId": "MDPXZ01032",
+                  "label": "东南角警示牌"
+                },
+                {
+                  "modelId": "MDPXZ01033",
+                  "label": "东北角警示牌"
+                },
+                {
+                  "modelId": "MDPXZ01034",
+                  "label": "西北角警示牌"
+                }
+              ],
+              "guide": "四角警示牌都要点落到地面，顺序不限。",
+              "clipNote": "演示入场四角警示牌悬空琥珀闪烁；点选后牌落下，乱序点齐即可；Web 右栏一条「四角警示牌 n/4」；落地后不高亮"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "title": "许可与防护",
+      "order": 3,
+      "quizzes": [
+        {
+          "id": "pxz-annual-p03",
+          "title": "许可与防护 阶段随堂测"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S03",
+          "title": "许可与防护",
+          "order": 1,
+          "manualRef": "手册 3.6（作业许可与人员）",
+          "risk": "本步须办起重与高处作业许可：无持证指挥不得吊运；高处未防坠有坠落伤人的风险。",
+          "animationId": "anim.pxz-annual.s03.demo",
+          "cameraId": "JWPXZ01007",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S03.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "许可箱",
+              "guide": "点厂区入口许可箱，查看起重与高处作业许可。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01037",
+                  "label": "许可箱"
+                }
+              ],
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ01035",
+                  "MDPXZ01036"
+                ]
+              },
+              "clipId": "clip.pxz-annual.s03.op1",
+              "clipNote": "打开许可箱，显示许可项",
+              "bindFlag": "permitOpen"
+            },
+            {
+              "id": "S03.OP2",
+              "order": 2,
+              "kind": "question",
+              "questionType": "scene_select",
+              "prompt": "勾选作业许可",
+              "doneLabel": "作业许可",
+              "guide": "起重许可、高处许可都要勾选，漏一项不能完成。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01035",
+                  "label": "起重许可"
+                },
+                {
+                  "modelId": "MDPXZ01036",
+                  "label": "高处许可"
+                }
+              ],
+              "clipId": "clip.pxz-annual.s03.op2",
+              "clipNote": "勾选起重、高处作业许可"
+            },
+            {
+              "id": "S03.OP3",
+              "order": 3,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "PPE",
+              "guide": "点齐安全帽、安全鞋、防护眼镜、手套四项 PPE（手册要求必备，未规定穿戴顺序）。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01038",
+                  "label": "安全帽"
+                },
+                {
+                  "modelId": "MDPXZ01039",
+                  "label": "安全鞋"
+                },
+                {
+                  "modelId": "MDPXZ01040",
+                  "label": "防护眼镜"
+                },
+                {
+                  "modelId": "MDPXZ01041",
+                  "label": "手套"
+                }
+              ],
+              "clipId": "clip.pxz-annual.s03.op3",
+              "clipNote": "四项 PPE 穿戴状态（顺序不限）",
+              "cameraId": "JWPXZ01008"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

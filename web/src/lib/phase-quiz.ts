@@ -1,7 +1,7 @@
 import { learnerQuizLiveBody, quizIsVisibleToLearners, resolveLearnerQuiz } from "@/lib/course-editor";
 import { toRoute } from "@/lib/clone";
 import { courseLessonDone, teachQuizzes } from "@/lib/domain";
-import { isSopPackSim, sopDemo, sopSimFinished } from "@/lib/sop-sim-session";
+import { isSopPackSim, sopDemo } from "@/lib/sop-sim-session";
 import type { CourseLesson, CoursePack, TeachCourse, TeachQuiz, TrainingData } from "@/types/training";
 
 export type LearnerProgressUnit = {
@@ -38,7 +38,6 @@ export function learnerChapterFlatUnits(data: TrainingData, courseId: string): L
 
   const quizList = visibleCourseQuizzes(data, teach);
   const pxzDoneIds = sopDemo(data.session, courseId)?.doneIds || [];
-  const pxzFin = isSopPackSim(courseId) && sopSimFinished(data.session, courseId);
 
   const flat: LearnerChapterFlatUnit[] = [];
   let g = 0;
@@ -50,10 +49,7 @@ export function learnerChapterFlatUnits(data: TrainingData, courseId: string): L
       const stepId = (lesson.stepId || lesson.no || "").toUpperCase();
       let done = false;
       if (isSopPackSim(courseId)) {
-        done =
-          pxzFin ||
-          (stepId ? pxzDoneIds.includes(stepId) : false) ||
-          courseLessonDone(data, courseId, g);
+        done = (stepId ? pxzDoneIds.includes(stepId) : false) || courseLessonDone(data, courseId, g);
       } else {
         done = courseLessonDone(data, courseId, g);
       }
@@ -76,7 +72,7 @@ export function learnerChapterFlatUnits(data: TrainingData, courseId: string): L
         id: bound.id,
         label: bound.title || "阶段随堂测",
         kind: "quiz",
-        done: pxzFin || passed,
+        done: passed,
         si,
       });
     }
@@ -232,8 +228,7 @@ export function learnerSectionQuizLocked(
   if (quiz.kind === "sim") return false;
   if (isSopPackSim(courseId) && section.phaseId) {
     const pxzDoneIds = sopDemo(data.session, courseId)?.doneIds || [];
-    const pxzFinished = sopSimFinished(data.session, courseId);
-    return !pxzFinished && !phaseStepsDone(pxzDoneIds, section.phaseId, teach);
+    return !phaseStepsDone(pxzDoneIds, section.phaseId, teach);
   }
   return !sectionLessonsAllDone(data, courseId, pack, si);
 }
@@ -279,8 +274,6 @@ export function learnerCourseProgressBreakdown(data: TrainingData, courseId: str
   const flat = learnerChapterFlatUnits(data, courseId);
   if (!teach || !pack?.sections?.length || !flat) return null;
 
-  const pxzFin = isSopPackSim(courseId) && sopSimFinished(data.session, courseId);
-
   const sections: LearnerCourseProgressBreakdown["sections"] = [];
   for (let si = 0; si < pack.sections.length; si++) {
     const section = pack.sections[si];
@@ -297,8 +290,7 @@ export function learnerCourseProgressBreakdown(data: TrainingData, courseId: str
 
   const done = flat.filter((u) => u.done).length;
   const total = flat.length;
-  let pct = total ? Math.round((done / total) * 100) : 0;
-  if (pxzFin) pct = 100;
+  const pct = total ? Math.round((done / total) * 100) : 0;
 
   return { done, total, pct, sections };
 }

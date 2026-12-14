@@ -1,5 +1,4 @@
 import {
-  examEnterBlock,
   examTaskDone,
   instDef,
   isPaperTplTask,
@@ -10,7 +9,13 @@ import {
   taskObjectTitle,
   tplTaskList,
 } from "@/lib/domain";
-import { dispatchJobById } from "@/lib/dispatch-jobs";
+import { dispatchJobById, isDispatchPlanId } from "@/lib/dispatch-jobs";
+import {
+  courseCardSortBucket,
+  courseTaskStatusDisplay,
+  isDispatchCoursePersonTask,
+  pickCourseCardStatus,
+} from "@/lib/learner-person-task";
 import { examSessionForPersonPaper } from "@/lib/training-plan";
 import type { PersonTask, TrainingData } from "@/types/training";
 import { dueRemind, instRemindProfile, type DueRemind } from "@/lib/plan-remind";
@@ -58,6 +63,14 @@ export function learnerPersonTaskAccess(data: TrainingData, person: string, pt: 
     }
   }
 
+  if (isDispatchCoursePersonTask(pt) && pt.status === "未开放") {
+    return {
+      dimmed: false,
+      blockText: "尚未到开始时间",
+      href: "/learn",
+    };
+  }
+
   if (isPaperTplTask(pt.type)) {
     const ex = examSessionForPersonPaper(data, pt.planId, pt.objectId, pt.scoreRef);
     if (!ex) return { dimmed: false, href: "/learn?tab=exam" };
@@ -66,10 +79,6 @@ export function learnerPersonTaskAccess(data: TrainingData, person: string, pt: 
     }
     if (sessionStatus(ex) === "已结束" && !examTaskDone(data, ex.id)) {
       return { dimmed: true, blockText: "已逾期，不可再考", href: "/learn?tab=exam" };
-    }
-    const block = examEnterBlock(data, ex, person);
-    if (block?.type === "prereq") {
-      return { dimmed: false, blockText: block.text, href: sessionHref(ex) };
     }
     return { dimmed: false, href: sessionHref(ex) };
   }
@@ -109,29 +118,23 @@ export function learnerPlanOpenTodos(data: TrainingData, name: string): LearnerT
   });
 }
 
-/** 课程中心卡片排序：逾期(0) → 进行(1) → 完成(2)；同档按任务派发 publishedAt/createdAt 倒序 */
+/** 课程中心卡片排序：逾期 → 进行中 → 待学习 → 未开放 → 已完成 */
 export function learnerCourseCardSortRank(data: TrainingData, name: string, courseId: string) {
   const tasks = data.personTasks.filter(
     (t) => t.person === name && t.objectId === courseId && normalizeTplTaskType(t.type) === "课程",
   );
-  const open = tasks.filter((t) => t.status !== "已完成" && t.status !== "免修");
-  let bucket = 1;
-  if (tasks.length && !open.length) bucket = 2;
-  else {
-    for (const pt of open) {
-      const inst = planTplById(data, pt.planId);
-      const r = dueRemind(pt.due, instRemindProfile(data, inst));
-      if (r?.kind === "逾期" || pt.status === "逾期") {
-        bucket = 0;
-        break;
-      }
-    }
-  }
+  const status = pickCourseCardStatus(tasks);
+  const bucket = courseCardSortBucket(status);
   let dispatchAt = "";
   for (const pt of tasks) {
     const dj = dispatchJobById(data, pt.planId);
     const at = dj?.publishedAt || dj?.createdAt || "";
     if (at > dispatchAt) dispatchAt = at;
+    if (!isDispatchPlanId(pt.planId)) {
+      const inst = planTplById(data, pt.planId);
+      const at2 = inst?.start || "";
+      if (at2 > dispatchAt) dispatchAt = at2;
+    }
   }
   return { bucket, dispatchAt };
 }
@@ -160,10 +163,14 @@ export function learnerCourseCardMeta(data: TrainingData, name: string, courseId
   if (planTitles.length > 2) planHint += "…";
 
   let blockText = "";
+  let href = `/course/${courseId}`;
   for (const pt of openTasks) {
     const access = learnerPersonTaskAccess(data, name, pt);
     if (access.blockText && !blockText) blockText = access.blockText;
+    if (access.blockText === "尚未到开始时间") href = "/learn";
+    else if (access.href && access.href !== "/learn") href = access.href;
   }
-  const status = openTasks[0]?.status || tasks.find((t) => t.status === "进行中")?.status || "";
-  return { blockText, planHint, status, href: `/course/${courseId}` };
+  const status = pickCourseCardStatus(tasks);
+  if (status === "未开放") href = "/learn";
+  return { blockText, planHint, status: courseTaskStatusDisplay(status), href };
 }

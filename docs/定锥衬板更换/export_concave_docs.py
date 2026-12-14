@@ -1,4 +1,7 @@
-"""定锥衬板：自 entity 生成 md/xlsx。"""
+"""定锥衬板：自 entity 生成 md/xlsx。
+
+当前课 S01–S16 写入 `定锥衬板更换-S01-S16-课程脚本/`；不覆盖 S14 归档 `定锥衬板更换-课程脚本/`。`定锥衬板更换-S01-S17-课程脚本/` 为历史目录，本脚本不再写入。
+"""
 from __future__ import annotations
 
 import json
@@ -14,14 +17,17 @@ import ue_concave_clips as clips
 
 ex.JSON_PATH = HERE / "sop-course-entity-concave.json"
 ex.PHASE_QUIZ_PATH = HERE / "pxz-concave-phase-quiz-seeds.json"
-OUT_DIR = HERE / "定锥衬板更换-课程脚本"
-ex.S01_S10_DIR = OUT_DIR
-ex.XLSX_PATH = OUT_DIR / "定锥衬板更换-课程脚本表.xlsx"
-ex.MD_PATH = OUT_DIR / "定锥衬板更换-课程脚本文稿.md"
+
+MERGED_DIR = HERE / "定锥衬板更换-S01-S16-课程脚本"
+LEGACY_DIR = HERE / "定锥衬板更换-课程脚本"
+
+ex.S01_S10_DIR = MERGED_DIR
+ex.XLSX_PATH = MERGED_DIR / "定锥衬板更换-课程脚本表-S01-S16.xlsx"
+ex.MD_PATH = MERGED_DIR / "定锥衬板更换-课程脚本文稿-S01-S16.md"
 ex.XLSX_OMIT_SHEETS = {"07-三种模式对比"}
 ex.INCLUDE_USAGE_EXTRAS = True
+ex.MD_OMIT_MODEL_CATALOG = True
 
-# patch clip helpers used inside ensure_ue_animation_fields
 ex.UE_CLIP_NOTES = clips.UE_CLIP_NOTES
 ex.clip_id_for_op = clips.clip_id_for_op
 ex.step_demo_anim = clips.step_demo_anim
@@ -51,7 +57,7 @@ def ensure_ue_animation_fields(data: dict) -> bool:
 
 
 def main() -> None:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    MERGED_DIR.mkdir(parents=True, exist_ok=True)
     data = json.loads(ex.JSON_PATH.read_text(encoding="utf-8"))
     if ensure_ue_animation_fields(data):
         ex.JSON_PATH.write_text(
@@ -72,7 +78,9 @@ def main() -> None:
         ex.XLSX_PATH = alt
         ex.write_xlsx(pack)
         ex.XLSX_PATH = orig
-        print("Wrote", alt, "(原表被占用，请关闭 Excel 后用此文件替换)")
+        print("Wrote", alt, "(原表被占用，请关闭 Excel 后重命名替换)")
+    if LEGACY_DIR.is_dir():
+        print("(保留原 S14 目录不变:", LEGACY_DIR.name + ")")
 
 
 if __name__ == "__main__":

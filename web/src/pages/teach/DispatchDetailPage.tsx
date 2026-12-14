@@ -12,10 +12,12 @@ import {
   dispatchPaperSession,
   dispatchTplTaskId,
   effectiveDispatchJobStatus,
+  endDispatchJob,
   syncDispatchJobStatus,
+  buildDispatchExamRule,
 } from "@/lib/dispatch-jobs";
 import { paperById, pushAudit, taskObjectTitle } from "@/lib/domain";
-import { buildDispatchExamRule } from "@/lib/dispatch-jobs";
+import { EXAM_PERM, hasExamPerm } from "@/lib/exam-perms";
 import { answerHeadStatus, answerNeighbors, PlanAnswerView } from "@/pages/admin/PlanAnswerView";
 import {
   drillHref,
@@ -97,7 +99,7 @@ export function DispatchDetailPage() {
         ) : null}
       </>
     );
-  } else if (job.status === "进行中") {
+  } else if (job.status === "进行中" && hasExamPerm(data, EXAM_PERM.dispatchPublish)) {
     chromeActions = (
       <button type="button" className="btn" onClick={() => setEndOpen(true)}>
         结束任务
@@ -151,15 +153,17 @@ export function DispatchDetailPage() {
           extraClass="modal-form"
           onClose={() => setEndOpen(false)}
           onConfirm={() => {
+            let err = "";
             commit((d) => {
-              const row = dispatchJobById(d, job.id);
-              if (!row || row.status !== "进行中") return;
-              row.status = "已结束";
-              pushAudit(d, "试卷管理", "结束任务", job.title);
+              err = endDispatchJob(d, job.id);
+              if (!err) pushAudit(d, "试卷管理", "结束任务", job.title);
             });
+            if (err) return false;
+            setEndOpen(false);
+            return true;
           }}
         >
-          <p>结束后不再调整派发范围，学习与考试成绩保留。确定结束「{job.title}」？</p>
+          <p>结束后未交卷考试记逾期，已出成绩保留。确定结束「{job.title}」？</p>
         </Modal>
       ) : null}
     </AppChrome>

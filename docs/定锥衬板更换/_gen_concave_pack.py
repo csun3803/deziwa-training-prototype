@@ -14,6 +14,15 @@ from ue_concave_clips import clip_id_for_op
 data = json.loads(ENTITY.read_text(encoding="utf-8"))
 
 CAM_ZH = {
+    "JWPXZ01001": "工装区",
+    "JWPXZ01002": "控制室侧",
+    "JWPXZ01003": "高压柜",
+    "JWPXZ01004": "就地盘",
+    "JWPXZ01005": "液压站",
+    "JWPXZ01006": "润滑与气源",
+    "JWPXZ01007": "厂区全景",
+    "JWPXZ01008": "受料斗 / 腔上",
+    "JWPXZ01009": "出料仓",
     "JWPXZ02001": "破碎腔俯视",
     "JWPXZ02002": "一层衬板作业",
     "JWPXZ02003": "浇注侧视",
@@ -78,6 +87,7 @@ lines = [
     "    examVeto: extra?.examVeto,",
     "    unlockQuizId: extra?.unlockQuizId,",
     "    onPass: extra?.onPass,",
+    "    bindFlag: extra?.bindFlag,",
     "  };",
     "}",
     "",
@@ -121,6 +131,8 @@ for ph in data["phases"]:
                 extra_parts.append(f'cameraId: "{op["cameraId"]}"')
             if op.get("unlockQuizId"):
                 extra_parts.append(f'unlockQuizId: "{op["unlockQuizId"]}"')
+            if op.get("bindFlag"):
+                extra_parts.append(f'bindFlag: "{op["bindFlag"]}"')
             if op.get("onPass"):
                 extra_parts.append(f"onPass: {json.dumps(op['onPass'], ensure_ascii=False)}")
             extra_parts.append(f'clipId: "{op.get("clipId") or clip_id_for_op(oid)}"')

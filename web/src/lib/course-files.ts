@@ -2,6 +2,25 @@ import type { CoursePack } from "@/types/training";
 
 export type CoursePackFile = CoursePack["files"][number];
 
+export function formatCourseFileSize(bytes: number) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "—";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export function courseFileKindFromName(name: string) {
+  const base = name.split(/[/\\]/).pop() || name;
+  const ext = base.includes(".") ? base.split(".").pop()!.toLowerCase() : "";
+  if (ext === "pdf") return "pdf";
+  if (ext === "ppt" || ext === "pptx") return "ppt";
+  if (ext === "doc" || ext === "docx") return "doc";
+  if (ext === "xls" || ext === "xlsx" || ext === "csv") return "xls";
+  if (ext === "zip" || ext === "rar" || ext === "7z") return "zip";
+  if (ext === "jpg" || ext === "jpeg" || ext === "png" || ext === "webp" || ext === "gif") return "img";
+  return ext || "file";
+}
+
 export function courseFileCanPreview(file: CoursePackFile) {
   return file.kind !== "folder";
 }
