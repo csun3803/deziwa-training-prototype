@@ -318,6 +318,61 @@ function migratePxzSessionIds(target: TrainingData) {
   }
 }
 
+function migratePxzShaftCourse(target: TrainingData) {
+  const chapters = [
+    "现场开工",
+    "作业准备",
+    "拆吊主轴",
+    "检查",
+    "平台深拆",
+    "平台回装",
+    "主轴回装入腔",
+  ];
+  const row = target.teachCourses.find((c) => c.id === "pxz-shaft");
+  if (!row) {
+    target.teachCourses.push({
+      id: "pxz-shaft",
+      title: "旋回破碎机主轴部更换",
+      type: "三维实训",
+      ver: "v0.1",
+      status: "已发布",
+      posts: "机修",
+      hours: "3.5 h",
+      chapters,
+    });
+  }
+  if (!target.tplTasks.some((t) => t.id === "tt-mx-pxz-shaft")) {
+    target.tplTasks.push({
+      id: "tt-mx-pxz-shaft",
+      tplId: "ptpl-mx-onboard",
+      type: "课程",
+      objectId: "pxz-shaft",
+      itemId: "",
+      countEval: false,
+      order: 12,
+      preId: "",
+    });
+  }
+  if (!target.personTasks.some((t) => t.id === "pt-g-pxz-shaft")) {
+    target.personTasks.push({
+      id: "pt-g-pxz-shaft",
+      person: "刚工",
+      planId: "tpl-mx-onboard",
+      tplTaskId: "tt-mx-pxz-shaft",
+      type: "课程",
+      objectId: "pxz-shaft",
+      itemId: "",
+      countEval: false,
+      status: "未开始",
+      progress: 0,
+      due: "2026-12-20",
+      doneAt: "",
+      scoreRef: "",
+      waiveReason: "",
+    });
+  }
+}
+
 function migratePxzBeamCourse(target: TrainingData) {
   const chapters = [
     "现场开工",
@@ -949,6 +1004,7 @@ function mergeTrainingDemo(target: TrainingData) {
   migratePxzCourse(target);
   migratePxzConcaveCourse(target);
   migratePxzBeamCourse(target);
+  migratePxzShaftCourse(target);
   migrateEvidenceAndMakeup(target);
   migrateEvalOverrides(target);
   migrateCourseContent(target);

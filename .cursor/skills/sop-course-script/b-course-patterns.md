@@ -109,58 +109,63 @@
 | 横梁一键阶段 A | `docs/旋回破碎机横梁部更换/build_beam.py` |
 | 主轴一键阶段 A | `docs/旋回破碎机主轴部更换/build_shaft.py` |
 | 传动部一键阶段 A | `docs/旋回破碎机传动部与联轴部更换/build_drive.py` |
+| **P01 阶段卷** | **默认不挂**（横梁/主轴/传动已对齐年度）；`phases[P01].quizzes = []`，种子无 `pxz-*-p01` |
 | 定锥文档 | `docs/build_sop_docs.py`（课目录见定锥 README） |
 | md/xlsx 抽查 | `python docs/_audit_clipnote.py`；人读 md 行数 = JSON OP 数 |
-| 校验 | `python docs/validate_all.py` |
-| **浮层/阶段卷答案位次审计** | `python docs/_audit_quiz_answers.py`（读 **entity JSON** + `*-phase-quiz-seeds.json`） |
-| **打散正确答案索引** | `python docs/_rebalance_quiz_opts.py`（见下文 §5） |
+| 校验 | `python docs/validate_all.py`（含 `validate_quiz_answers.py` 位次门禁） |
+| **浮层/阶段卷答案位次** | `python docs/_audit_quiz_answers.py`；不均则 `python docs/_rebalance_quiz_opts.py --course …`（见 §5；**阶段 A 默认**） |
 | 年度回落说明 | `docs/runtime-config-gap.md`（定锥/横梁以 pack 为主） |
 
 AGENTS.md 记启动与两课范例路径；**步数、课码以本表与各课 README 为准**。
 
 ---
 
-## 5. 浮层题与阶段卷 · 正确项位次（A–D）
+## 5. 浮层题与阶段卷（阶段 A 默认，非事后优化）
 
-**内容质量**仍按 [training-modes.md](training-modes.md)「选项写法」、[op-design.md](op-design.md) §4：干扰项近真、长度相近、数值自含。**位次打散**是原型/UI 习惯：避免全课正确答案停在同一字母（早期 B 课几乎全是 **B**），减轻「选最长/选 B」应试感。
+**不要等用户说「优化考题」**。新课 / 重写 `_gen` 时：
 
-### 目标与参照
+1. **写题即按规范**（内容）：[training-modes.md](training-modes.md)「选项写法」、[op-design.md](op-design.md) §4 — 干扰项近真、四选项长度句式相近、力矩等数值写进选项正文、题面无「本课/手册/培训安排」、阶段卷正确项须是该卷之前已出现的知识点。
+2. **写题即打散位次**：本课浮层 `choice(...)` 按出现顺序设 `answer = 0,1,2,3,0,…`（`i % 4`）；阶段卷种子同样轮转 `a`。禁止默认全写 `1`（B）。
+3. **导出后同一轮收尾**（[workflow-pipeline.md](workflow-pipeline.md) A4b）：过一遍选项质量 → `_audit_quiz_answers.py` → 不均则 `_rebalance_quiz_opts.py --course …` 再 `build_*` → `validate_all.py`（含 `validate_quiz_answers.py`：每档须 `floor(n/4)～ceil(n/4)`）。
 
-| 范围 | 期望（课内题量 N 较小时允差） | 参照课 |
+打散**不**改题干语义，只 **重排 `options[]` 并同步 `answer`（0–3）** / 阶段卷 `a`。
+
+### 目标（门禁）
+
+| 范围 | 通过标准 | 参照 |
 |---|---|---|
-| 步骤内 **浮层单选** | A/B/C/D 大致均匀（±1） | 传动 `pxz-drive` 浮层 **5/4/4/4**（17 题）；主轴 **5/5/4/4**（18 题） |
-| **阶段随堂测** | 理想 **2/2/2/2**（8 题卷）；题少时可不对称 | 横梁/主轴阶段卷已为 2/2/2/2 |
-
-打散**不**改题干语义，只 **重排 `options[]` 并同步 `answer`（0–3）**；阶段卷同步改 `a`。
+| 步骤内 **浮层单选** | A/B/C/D 各为 `floor(n/4)` 或 `ceil(n/4)` | 传动 17 题 **5/4/4/4**；主轴 18 题 **5/5/4/4** |
+| **阶段随堂测** | 同上（8 题即为 **2/2/2/2**；5 题允许 2/1/1/1） | 横梁/主轴 8 题卷 |
 
 ### 仓库脚本
 
 | 脚本 | 作用 |
 |---|---|
-| `docs/_audit_quiz_answers.py` | 改前/改后必跑；按课打印每题 `quizId` → A–D |
-| `docs/_rebalance_quiz_opts.py` | 按 **choice 在 `_gen_*_entity.py` 中出现顺序** 轮转 `new_ans = i % 4`；重写 `Q*_OPTS` + `choice(..., answer)`；并平衡各课 `*-phase-quiz-seeds.json` |
-| `docs/_sync_concave_gen_quizzes.py` | 定锥：**entity 为真源**时，把浮层 `options/answer` 拷回 `_gen_concave_entity.py`（**跳过 QH01**） |
+| `docs/_audit_quiz_answers.py` | 打印每课每题 `quizId` → A–D |
+| `docs/validate_quiz_answers.py` | 不均则非 0；已挂进 `validate_all.py` |
+| `docs/_rebalance_quiz_opts.py` | `--course beam\|shaft\|drive\|concave\|all`；按 `_gen` 中 `choice` 顺序 `i % 4` 重写 `Q*_OPTS` + `answer`，并平衡 `*-phase-quiz-seeds.json` |
+| `docs/_sync_concave_gen_quizzes.py` | 定锥：**entity 为真源**时拷回 `_gen_concave_entity.py`（**跳过 QH01**） |
 
-### 默认流程（横梁 / 主轴 / 定锥 / 传动）
+### 收尾顺序（横梁 / 主轴 / 定锥 / 传动）
 
-1. `python docs/_audit_quiz_answers.py` 记录基线。
-2. 改生成器或跑 `python docs/_rebalance_quiz_opts.py`（脚本当前覆盖 **beam / shaft / concave** 三路；**传动**已手调时可跳过全局轮转）。
-3. **横梁 / 主轴**：`build_beam.py` / `build_shaft.py`（entity、Pack、QuizBank、文稿/xlsx）。
+1. 选项质量过一遍（不达标改 `_gen` / 种子，再 build）。
+2. `python docs/_audit_quiz_answers.py`；不均则 `python docs/_rebalance_quiz_opts.py --course <课>`。
+3. **横梁 / 主轴 / 传动**：`build_beam.py` / `build_shaft.py` / `build_drive.py`。
 4. **定锥**（合并 entity 已存在时）：
    - rebalance 会写 `sop-course-entity-concave.json`、`pxz-concave-phase-quiz-seeds.json`，并 **`refine_concave_opening.py` 内 QH01**；
    - 若先改 entity 再对齐生成器：`python docs/_sync_concave_gen_quizzes.py`；
-   - `python docs/旋回破碎机定锥衬板更换/_gen_concave_pack.py`（及课内既有 quiz bank 导出）；
+   - `python docs/旋回破碎机定锥衬板更换/_gen_concave_pack.py`（及课内 quiz bank 导出）；
    - **勿**为打散答案盲目重跑 `build_concave_with_prep.py` 覆盖合并 entity（见 `entity-sync.md`）。
-5. `python docs/validate_all.py` → 再跑 `_audit_quiz_answers.py` 确认分布。
+5. `python docs/validate_all.py`（位次不过关 = 阶段 A 未完成）。
 
 ### 坑：`OPTS` 已改但 `answer` 仍为 1
 
-`patch_gen_answers` 用正则定位 `choice(..., "Qxx", ..., Qxx_OPTS, <digit>,`。若 `_gen_beam_entity.py` / `_gen_shaft_entity.py` 写成 **`quiz_id="Qxx"`**、换行与传动课不一致，会 **只洗选项、不改答案** → 审计仍显示全 B。**修法**：统一 `choice(..., "Qid", stem, Qid_OPTS, n, explain, ...)` 形态，或手改 `answer` 后与 `build_*` 重出 entity。**真源以 build 后的 entity 为准**，审计只看 JSON。
+`patch_gen_answers` 定位 `choice(..., "Qxx", ..., Qxx_OPTS, <digit>,`。若写成 **`quiz_id="Qxx"`** 且格式对不上，会 **只洗选项、不改答案**。**修法**：统一 `choice(..., "Qid", stem, Qid_OPTS, n, explain, ...)`，或手改后 `build_*`。**真源以 build 后的 entity 为准**；`validate_quiz_answers` 只读 JSON / 阶段卷种子。
 
 ### QH01（开工浮层）
 
-各 B 课 S01 首 OP 多为 **QH01**；定锥 QH01 同时出现在 **`refine_concave_opening.py`** 与 entity/_gen 中。对定锥 entity 做 rebalance 后须 **`sync_qh01_in_refine`**（已内置于 `_rebalance_quiz_opts.py`）或手工对齐，避免 merge 脚本与 `_gen` 两套选项不一致。
+各 B 课 S01 首 OP 多为 **QH01**；定锥 QH01 同时出现在 **`refine_concave_opening.py`** 与 entity/_gen。rebalance 定锥后须 **`sync_qh01_in_refine`**（已内置于 `_rebalance_quiz_opts.py`）。
 
 ### 与阶段 D
 
-位次变更会进 **entity → Pack → `pxz*QuizBank.ts` / `*PhaseQuizzes.ts`**；挂课后演示/练习/考核读 Pack，**无需**单独改 Web 硬编码答案索引。
+位次变更会进 **entity → Pack → `pxz*QuizBank.ts` / `*PhaseQuizzes.ts`**；挂课后读 Pack，无需改 Web 硬编码答案索引。

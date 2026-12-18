@@ -1,4 +1,4 @@
-"""实体 ↔ 课包校验（年度 + 定锥 + 横梁 + 主轴）。"""
+"""实体 ↔ 课包校验（年度 + 定锥 + 横梁 + 主轴 + 传动）+ 浮层/阶段卷答案位次。"""
 from __future__ import annotations
 
 import subprocess
@@ -13,6 +13,7 @@ def main() -> int:
         "validate_op_how.py",
         "validate_pack_entity.py",
         "validate_logical_model_import.py",
+        "validate_quiz_answers.py",
     ]
     failed = False
     for name in scripts:

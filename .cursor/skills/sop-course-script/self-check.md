@@ -2,8 +2,8 @@
 
 生成脚本文件后，Agent 必须在同一轮对话输出 **《自查报告》**（简要即可），并执行能自动跑的项目。
 
-**顺序：〇 手册对应与步骤划分 → 一 自动校验 → 其余。**  
-`validate_all` 只保证 JSON/Pack 字段对齐，**不证明**每条 OP 与手册逻辑一致、步骤划分合理。未完成「〇」+「三」全 OP 逻辑审查不得宣称阶段 A 完成、不得进三维（B）。
+**顺序：〇 手册对应与步骤划分 → 一 自动校验（含考题位次）→ 其余。**  
+`validate_all` 保证 JSON/Pack 字段对齐 **以及** 浮层/阶段卷 A–D 尽量均匀；**不证明**每条 OP 与手册逻辑一致、步骤划分合理、干扰项是否近真。未完成「〇」+「三」全 OP 逻辑审查 + **A4b 考题完善**不得宣称阶段 A 完成、不得进三维（B）。
 
 ## 〇、手册对应与步骤划分（生成后第一件事）
 
@@ -65,9 +65,10 @@ cd d:\My\dsy\dzw-px
 python docs\validate_all.py
 python docs\build_sop_docs.py
 python docs\_audit_clipnote.py
+python docs\_audit_quiz_answers.py
 ```
 
-- `validate_all` 非 0：**不得**声称交付完成；先修再报。
+- `validate_all` 非 0：**不得**声称交付完成；先修再报（含 `validate_quiz_answers`：A–D 不是 `floor(n/4)～ceil(n/4)` 则 `_rebalance_quiz_opts.py --course …` 再 `build_*`）。
 - `build_sop_docs` 失败：修 `export_entity_xlsx.py` / JSON 后再跑。
 - **人读 md** 操作表行数 = **JSON `operations` 条数** = **xlsx 04-操作** 数据行数；md **无** `## 模型清单` 整表。
 - **`intake/01-资料范围.md` §3** 与 **`02-总体方案.md` §6** 步表与 entity 步号/标题一致（重编号 OP 后必查）。
@@ -103,8 +104,9 @@ python docs\_audit_clipnote.py
 | 顺序 | 同段强制顺序与手册一致；合并步在方案中已说明 |
 | 风险 | `risk` 来自手册警示或规程，非臆造 |
 | 工装/零件 | targets 名称与手册表一致（允许简称但不可换物） |
-| 浮层题 | 题干/选项/正确答案可追溯到手册条文（出处在 `explain`）；无依据则标「待确认」不得标为已定稿。选项长度相近，干扰项为近真误读，正确项不要唯一「写满规程」。题面无「本课/手册/培训安排」（[op-design.md](op-design.md) §4.1） |
+| 浮层题 | 题干/选项/正确答案可追溯到手册条文（出处在 `explain`）；无依据则标「待确认」不得标为已定稿。选项长度相近，干扰项为近真误读，正确项不要唯一「写满规程」。题面无「本课/手册/培训安排」（[op-design.md](op-design.md) §4.1）。**生成当轮就要达标**，不要等用户点「优化选项」 |
 | 浮层题 · 扭矩/表号 | **选项正文**不得写「按表 4-1」「见表 ××」「扭矩见表」等让学员查表的表述；须写手册表 4-1 **具体 N·m**（与 `intake/00-手册摘录.md` 一致）。解析/`explain` 可注明表号出处 |
+| 浮层/阶段卷 · 答案位次 | 课内正确项索引尽量均匀（每档 `floor(n/4)～ceil(n/4)`）；写 `choice` 时 `answer = i % 4`；导出后 `_audit_quiz_answers` + `validate_all`。流程见 [b-course-patterns.md](b-course-patterns.md) §5 |
 | 否决 | `veto` 与方案中的关键安全一致 |
 
 **禁止**：用通用维修常识填补手册空白；空白须在方案「待决」中出现过。**禁止**：用邻课/邻步交互模板（涂配合面、四阶段题等）补子条未要求的 OP。
@@ -143,7 +145,7 @@ python docs\_audit_clipnote.py
 
 **步骤划分**：单操作步 [无 / Sxx 建议并入…]；≥8 OP 步 [无 / 建议拆拆装…]；混章 [无 / …]；调序 [无 / 已说明]
 
-**校验**：validate_all [通过/失败：…]；build_sop_docs [通过/失败]
+**校验**：validate_all [通过/失败：…]；build_sop_docs [通过/失败]；浮层/阶段卷 A–D [均匀 / 已 rebalance]
 
 **方案对照**：[通过项 / 偏差 N 条列举]
 

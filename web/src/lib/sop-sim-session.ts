@@ -1,7 +1,7 @@
 import type { PxzDemoSess, PxzPracticeSess, SessionState } from "@/types/training";
 
-/** 原型学员端只挂这三门：年度 + 定锥 + 横梁 */
-export const LEARNER_PROTOTYPE_COURSE_IDS = ["pxz-annual", "pxz-concave", "pxz-beam"] as const;
+/** 原型学员端挂课：年度 + 定锥 + 横梁 + 主轴 */
+export const LEARNER_PROTOTYPE_COURSE_IDS = ["pxz-annual", "pxz-concave", "pxz-beam", "pxz-shaft"] as const;
 
 export function isLearnerPrototypeCourse(courseId: string) {
   return (LEARNER_PROTOTYPE_COURSE_IDS as readonly string[]).includes(courseId);

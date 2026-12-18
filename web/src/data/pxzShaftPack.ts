@@ -48,7 +48,6 @@ const PXZ_SHAFT_SECTIONS = [
     {
       title: "现场开工",
       phaseId: "P01",
-      quizId: "pxz-shaft-p01",
       lessons: [
         {
           no: "S01",

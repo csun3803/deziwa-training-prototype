@@ -25,7 +25,7 @@
 ## 课程结构
 
 - [ ] 公共前置步（隔离、验能、清料）是否与本课打包还是多课复用同一脚本 ID
-- [ ] 阶段边界与解锁：演示阶段卷不及格是否卡阶段（练习/考核不出阶段卷）
+- [ ] 阶段边界与解锁：演示阶段卷不及格是否卡阶段（练习/考核不出阶段卷）；**P01 默认不挂阶段卷**（开工 QH01），例外写 0b
 - [ ] 步骤内浮层单选题 Q vs 阶段随堂测：不混进同一条 operation 链；阶段卷出题口径见 [training-modes.md](training-modes.md)
 - [ ] 操作链仅用五种 how（见 [reference.md](reference.md)）；人读 **操作类型** 与原型下拉一致；诊断清单 = **场景点选** + `listGen` / `diagnosisList`，不用「浮层确认」新建
 - [ ] 无完工确认类场景点选；`clipNote` 可分镜（[op-design.md](op-design.md)）
@@ -52,8 +52,9 @@
 
 - [ ] `learnerCopy`：现场说法，无元叙述；`guide`/`prompt` 不点名零件与方位（见 [op-design.md](op-design.md)）
 - [ ] 拆装闭环：清洁 / 去毛刺 / 涂剂 / 压环回装均有独立 OP
-- [ ] 浮层题选项可辨析、答案唯一；解析来源于手册；正确项不要明显长于干扰项（[training-modes.md](training-modes.md)「选项写法」）
+- [ ] 浮层题选项可辨析、答案唯一；解析来源于手册；正确项不要明显长于干扰项（[training-modes.md](training-modes.md)「选项写法」）——**A 首次生成即按此写，导出后同一轮改完**
 - [ ] 阶段随堂测：正确项知识点须在该卷**之前**出现过（与浮层题相近不论）；禁止新知识点
+- [ ] 浮层 + 阶段卷正确项 A–D 尽量均匀（`i % 4` / `_rebalance_quiz_opts`）；`validate_all` 含 `validate_quiz_answers`
 - [ ] 管理端可编辑字段与导出表列一致（如无单独 onPass 三列）
 
 ## 工程与仓库

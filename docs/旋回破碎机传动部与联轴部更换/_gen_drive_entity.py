@@ -357,7 +357,7 @@ phases = [
         "id": "P01",
         "title": "现场开工",
         "order": 1,
-        "quizzes": [{"id": "pxz-drive-p01", "title": "现场开工 阶段随堂测"}],
+        "quizzes": [],
         "steps": [
             step(
                 "S01",

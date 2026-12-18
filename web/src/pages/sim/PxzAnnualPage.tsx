@@ -222,6 +222,7 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
   const simHref = `/sim/${courseId}`;
   const isConcave = courseId === "pxz-concave";
   const isBeam = courseId === "pxz-beam";
+  const isShaft = courseId === "pxz-shaft";
 
   const savedPractice = data ? sopPractice(data.session, courseId) : undefined;
   const savedDemo = data ? sopDemo(data.session, courseId) : undefined;
@@ -399,16 +400,22 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
   );
   const courseTitle =
     teachCourse?.title ||
-    (isBeam
-      ? "旋回破碎机横梁部更换"
-      : isConcave
-        ? "旋回破碎机定锥衬板更换"
-        : courseId === "pxz-shaft"
-          ? "旋回破碎机主轴部更换"
+    (isShaft
+      ? "旋回破碎机主轴部更换"
+      : isBeam
+        ? "旋回破碎机横梁部更换"
+        : isConcave
+          ? "旋回破碎机定锥衬板更换"
           : PXZ_COURSE_TITLE);
   const courseCode =
     teachCourse?.pack?.code ||
-    (isBeam ? "SOP-PXZ-BEAM" : isConcave ? "SOP-PXZ-CONCAVE" : "SOP-PXZ-ANNUAL");
+    (isShaft
+      ? "SOP-PXZ-SHAFT"
+      : isBeam
+        ? "SOP-PXZ-BEAM"
+        : isConcave
+          ? "SOP-PXZ-CONCAVE"
+          : "SOP-PXZ-ANNUAL");
   const step = useMemo(() => {
     const fromPlayable = playableList.find((s) => s.id === stepId);
     const base = fromPlayable || playableList[0] || PXZ_STEPS[0];
@@ -463,6 +470,7 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
       ? derivedHighlight(step, collected, flags, tool, quizOk, packLesson, simState)
       : null;
   const concaveWorkStep = isConcave && parseInt(stepId.slice(1), 10) >= 3;
+  const shaftWorkStep = isShaft && parseInt(stepId.slice(1), 10) >= 3;
   const beamWorkStep = isBeam && parseInt(stepId.slice(1), 10) >= 4;
   const beamWoodLayout =
     isBeam && (parseInt(stepId.slice(1), 10) >= 8 || collected.includes("MDPXZ03020"));
@@ -496,17 +504,17 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
       },
       barrierHoist: barrierHoistFromPack(packLesson, step, simState),
       showNameplates: false,
-      showConcaveLayer: concaveWorkStep,
+      showConcaveLayer: concaveWorkStep || shaftWorkStep,
       showBeamLayer: beamWorkStep,
       showBeamWoodLayout: beamWoodLayout,
       cavityOpen:
-        concaveWorkStep &&
+        (concaveWorkStep || shaftWorkStep) &&
         (!!quizOk.Q00 || collected.includes("MDPXZ02001") || collected.includes("MDPXZ02002")),
       sceneTargets: (currentPackOp?.targets || []).map((t) => t.modelId).filter(Boolean) as string[],
       stepId,
       courseModelIds,
     }),
-    [view, locateKey, highlight, flash, collected, flags, tool, step, packLesson, simState, sceneLayers, teach, concaveWorkStep, beamWorkStep, beamWoodLayout, quizOk, currentPackOp, stepId, courseModelIds],
+    [view, locateKey, highlight, flash, collected, flags, tool, step, packLesson, simState, sceneLayers, teach, concaveWorkStep, shaftWorkStep, beamWorkStep, beamWoodLayout, quizOk, currentPackOp, stepId, courseModelIds],
   );
   const checks = useMemo(
     () => buildDockChecks(packLesson, step, simState, mode),

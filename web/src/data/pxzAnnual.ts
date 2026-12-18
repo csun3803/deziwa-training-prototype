@@ -1,6 +1,7 @@
 import { PXZ_MODEL_MASTER } from "@/data/pxzPipelineIds";
 import { PXZ_CONCAVE_MODEL_MASTER } from "@/data/pxzConcavePipelineIds";
 import { PXZ_BEAM_MODEL_MASTER } from "@/data/pxzBeamPipelineIds";
+import { PXZ_SHAFT_MODEL_MASTER } from "@/data/pxzShaftPipelineIds";
 import { PXZ_QUIZ_BANK } from "@/data/pxzQuizBank";
 
 export type PxzMode = "demo" | "practice" | "exam";
@@ -325,7 +326,10 @@ export function pxzToolName(id: string) {
 }
 
 const REGISTRY_PICK_LABELS = Object.fromEntries(
-  [...PXZ_MODEL_MASTER, ...PXZ_CONCAVE_MODEL_MASTER, ...PXZ_BEAM_MODEL_MASTER].map((m) => [m.modelId, m.label]),
+  [...PXZ_MODEL_MASTER, ...PXZ_CONCAVE_MODEL_MASTER, ...PXZ_BEAM_MODEL_MASTER, ...PXZ_SHAFT_MODEL_MASTER].map((m) => [
+    m.modelId,
+    m.label,
+  ]),
 );
 
 export function pxzPickLabel(id: string) {

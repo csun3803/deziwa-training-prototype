@@ -58,7 +58,7 @@
 | 项 | 位置 | 说明 |
 |---|---|---|
 | 练习存档字段 | `session.pxzPractice` / `session.simSop[courseId]` | 年度课兼容旧字段；定锥等新课走 `simSop` |
-| 课 id `pxz-annual` / `pxz-concave` / `pxz-beam` | `SimPage` → `PxzAnnualPage(courseId)` | 进度 helper：`sop-sim-session.ts` |
+| 课 id `pxz-annual` / `pxz-concave` / `pxz-beam` / `pxz-shaft` | `SimPage` → `PxzAnnualPage(courseId)` | 进度 helper：`sop-sim-session.ts` |
 
 ## 旋回破碎机定锥衬板更换（`pxz-concave`）
 
@@ -78,6 +78,16 @@
 | 阶段卷 | `pxzBeamPhaseQuizzes.ts`（P01、P03、P05、P07） |
 | session | `session.simSop["pxz-beam"]` |
 | 三维资产 | `cameraId`/`clipId` 空，UE 回填；Web 画布暂用旋回壳，未做横梁专用层 |
+
+## 旋回破碎机主轴部更换（`pxz-shaft`）
+
+| 项 | 位置 |
+|---|---|
+| 仿真页 | `PxzAnnualPage`（`courseId=pxz-shaft`） |
+| 课包 / 迁移 | `pxzShaftPack.ts`、`migratePxzShaftPack` / `migratePxzShaftQuizzes` |
+| 阶段卷 | `pxzShaftPhaseQuizzes.ts`（P01、P03、P05、P07） |
+| session | `session.simSop["pxz-shaft"]` |
+| 三维资产 | S03 起复用定锥式腔体入口（`showConcaveLayer` + Q00 后 `MDPXZ02001`）；G1022 平台与轴套点选坐标等仍待训练层对照实体补全 |
 
 ## 课程与种子
 

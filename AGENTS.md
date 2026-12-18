@@ -53,7 +53,7 @@ npm run dev
 |---|---|---|---|
 | 定锥 `pxz-concave` | `docs/旋回破碎机定锥衬板更换/sop-course-entity-concave.json` | `web/src/data/pxzConcavePack.ts` | `docs/旋回破碎机定锥衬板更换/旋回破碎机定锥衬板更换-S01-S16-课程脚本/` |
 | 横梁 `pxz-beam` | `docs/旋回破碎机横梁部更换/sop-course-entity-beam.json` | `web/src/data/pxzBeamPack.ts` | `docs/旋回破碎机横梁部更换/旋回破碎机横梁部更换-S01-S26-课程脚本/` |
-| 主轴 `pxz-shaft` | `docs/旋回破碎机主轴部更换/sop-course-entity-shaft.json` | `web/src/data/pxzShaftPack.ts` | `docs/旋回破碎机主轴部更换/旋回破碎机主轴部更换-S01-S31-课程脚本/` |
+| 主轴 `pxz-shaft` | `docs/旋回破碎机主轴部更换/sop-course-entity-shaft.json` | `web/src/data/pxzShaftPack.ts` | `docs/旋回破碎机主轴部更换/旋回破碎机主轴部更换-S01-S31-课程脚本/`（学员 `/course/pxz-shaft`，三维 `/sim/pxz-shaft`） |
 | 传动部 `pxz-drive` | `docs/旋回破碎机传动部与联轴部更换/sop-course-entity-drive.json` | `web/src/data/pxzDrivePack.ts` | `docs/旋回破碎机传动部与联轴部更换/旋回破碎机传动部更换-S01-S29-课程脚本/` |
 | 年度 `pxz-annual` | `docs/旋回破碎机年度检修/sop-course-entity-s01-s10.json` | `web/src/data/pxzAnnualPack.ts` | `docs/旋回破碎机年度检修/旋回年度检修-S01-S10-课程脚本/` |
 
@@ -68,4 +68,4 @@ python docs\validate_all.py
 
 多设备多课程 **modelId / cameraId** 命名与占号：`docs/pipeline-id-registry.md`、Skill `model-id-naming.md`（v2：`PXZ`+数字课码；JW 单独流水、**MD/GF/TG 共用**连续流水）。迁号与挂课：`docs/旋回破碎机定锥衬板更换/entity-sync.md`（定锥）、`docs/旋回破碎机年度检修/` 内年度脚本（年度）。
 
-`validate_all` 核对已注册课（年度 / 定锥 / 横梁 / 主轴 / 传动）的 `how` 与 OP 数量，以及 `targets` / `distractors` / `requireToolId` / `cameraId`。校验通过不等于 Web 已挂课（主轴、传动部尚未进 `COURSE_PACKS` / `SimPage`）。原型未完全课包驱动的项见 `docs/runtime-config-gap.md`（年度回落多于定锥）。
+`validate_all` 核对已注册课（年度 / 定锥 / 横梁 / 主轴 / 传动）的 `how` 与 OP 数量，以及 `targets` / `distractors` / `requireToolId` / `cameraId`，并核对 B 课浮层/阶段卷正确项 A–D 尽量均匀。校验通过不等于 Web 已挂课（主轴、传动部尚未进 `COURSE_PACKS` / `SimPage`）。原型未完全课包驱动的项见 `docs/runtime-config-gap.md`（年度回落多于定锥）。

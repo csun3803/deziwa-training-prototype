@@ -41,7 +41,7 @@ def parse_gen_choices(gen_text: str) -> list[tuple[str, str, int]]:
     """返回 [(quizId, opts_var, answer), ...] 按 choice 出现顺序。"""
     out: list[tuple[str, str, int]] = []
     for m in re.finditer(
-        r"choice\s*\([\s\S]*?[\"'](QH?\d+)[\"'][\s\S]*?(QH?\d+_OPTS|Q\d+_OPTS)[\s\S]*?\n\s*(\d+)\s*,",
+        r"choice\s*\([\s\S]*?[\"'](QH?\d+)[\"'][\s\S]*?(QH?\d+_OPTS)\s*,\s*(\d+)\s*,",
         gen_text,
     ):
         out.append((m.group(1), m.group(2), int(m.group(3))))
@@ -52,7 +52,7 @@ def patch_gen_answers(gen_text: str, quiz_to_ans: dict[str, int]) -> str:
     for qid, ans in quiz_to_ans.items():
         pat = (
             rf"(choice\s*\([\s\S]*?[\"']{re.escape(qid)}[\"'][\s\S]*?"
-            rf"QH?\d+_OPTS[\s\S]*?\n\s*)\d+(\s*,)"
+            rf"QH?\d+_OPTS\s*,\s*)\d+(\s*,)"
         )
         gen_text, n = re.subn(pat, rf"\g<1>{ans}\2", gen_text, count=1)
         if n != 1:
@@ -140,25 +140,38 @@ def sync_qh01_in_refine(refine_path: Path, entity_path: Path) -> None:
     refine_path.write_text(text2, encoding="utf-8")
 
 
-def main() -> None:
-    courses = [
-        ("beam", ROOT / "旋回破碎机横梁部更换/_gen_beam_entity.py", ROOT / "旋回破碎机横梁部更换/pxz-beam-phase-quiz-seeds.json", None),
-        ("shaft", ROOT / "旋回破碎机主轴部更换/_gen_shaft_entity.py", ROOT / "旋回破碎机主轴部更换/pxz-shaft-phase-quiz-seeds.json", None),
-        ("concave-gen", ROOT / "旋回破碎机定锥衬板更换/_gen_concave_entity.py", None, None),
+def main(course: str = "all") -> None:
+    want = course
+    gen_courses = [
+        ("beam", ROOT / "旋回破碎机横梁部更换/_gen_beam_entity.py", ROOT / "旋回破碎机横梁部更换/pxz-beam-phase-quiz-seeds.json"),
+        ("shaft", ROOT / "旋回破碎机主轴部更换/_gen_shaft_entity.py", ROOT / "旋回破碎机主轴部更换/pxz-shaft-phase-quiz-seeds.json"),
+        ("drive", ROOT / "旋回破碎机传动部与联轴部更换/_gen_drive_entity.py", ROOT / "旋回破碎机传动部与联轴部更换/pxz-drive-phase-quiz-seeds.json"),
+        ("concave", ROOT / "旋回破碎机定锥衬板更换/_gen_concave_entity.py", None),
     ]
-    for name, gen, seeds, _ in courses:
+    for name, gen, seeds in gen_courses:
+        if want not in ("all", name):
+            continue
         print(f"rebalance {name} gen:", rebalance_gen(gen))
         if seeds:
             rebalance_phase_seeds(seeds)
             print(f"  phase seeds {seeds.name}")
 
-    concave_ent = ROOT / "旋回破碎机定锥衬板更换/sop-course-entity-concave.json"
-    rebalance_entity(concave_ent)
-    print("rebalance concave entity")
-    rebalance_phase_seeds(ROOT / "旋回破碎机定锥衬板更换/pxz-concave-phase-quiz-seeds.json")
-    sync_qh01_in_refine(ROOT / "旋回破碎机定锥衬板更换/refine_concave_opening.py", concave_ent)
-    print("synced refine_concave_opening QH01")
+    if want in ("all", "concave"):
+        concave_ent = ROOT / "旋回破碎机定锥衬板更换/sop-course-entity-concave.json"
+        rebalance_entity(concave_ent)
+        print("rebalance concave entity")
+        rebalance_phase_seeds(ROOT / "旋回破碎机定锥衬板更换/pxz-concave-phase-quiz-seeds.json")
+        sync_qh01_in_refine(ROOT / "旋回破碎机定锥衬板更换/refine_concave_opening.py", concave_ent)
+        print("synced refine_concave_opening QH01")
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    p = argparse.ArgumentParser(description="打散浮层题/阶段卷正确项索引")
+    p.add_argument(
+        "--course",
+        choices=["all", "beam", "shaft", "drive", "concave"],
+        default="all",
+    )
+    main(p.parse_args().course)

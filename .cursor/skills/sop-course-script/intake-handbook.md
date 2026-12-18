@@ -63,7 +63,7 @@ for para in Document(p).paragraphs[:80]:
 2. **划阶段 Pxx**：按手册大块（准备 / 隔离清料 / 解体 / 检查 / 回装试车）映射，不必与手册章号 1:1。
 3. **划步骤 Sxx**：一步 = 学员在三维里的一次「工序节拍」；手册连续小步可合并，但**安全闸门**（隔离、验能、清料、试车）须独立成步。
 4. **每步 operations**：能点选/拿工具的 → 操作链；必须口答的 → 浮层单选 + `quizId`；多点核对 → 场景多选题。写 OP **前**，`00-手册摘录.md` 须已按 **子条（1）（2）…** 写出该步装/拆顺序；涂剂、预紧、测量等注明 **对象 + 小节号**（见 [op-design.md](op-design.md) §9）。
-5. **题库**：规程必答点 → 步骤内浮层单选题 Q；阶段随堂测在阶段末另写复习题（不入操作链，口径见 [training-modes.md](training-modes.md)）。
+5. **题库**：规程必答点 → 步骤内浮层单选题 Q；阶段随堂测在阶段末另写复习题（不入操作链，口径见 [training-modes.md](training-modes.md)）。写题即按「选项写法」+ `answer = i % 4`；导出后同一轮审计/打散（[b-course-patterns.md](b-course-patterns.md) §5），不等用户点优化。
 6. **否决与安全**：手册红字/强制顺序 → `veto`、步骤 `risk`、课程总览否决表（策划长稿或 conventions 备注）。
 
 ## 完整度自检（生成结束时）
@@ -73,4 +73,4 @@ for para in Document(p).paragraphs[:80]:
 - [ ] 与已确认总体方案一致
 - [ ] 手册关键工序有映射；无未解释跳步
 - [ ] **全课 OP 反查**无逻辑 ✗（[self-check.md](self-check.md)「〇」1b）；无手册子条支撑的 OP = 0（或全部标待确认）
-- [ ] `validate_all.py` 通过；`build_sop_docs.py` 已跑
+- [ ] `validate_all.py` 通过（含浮层/阶段卷 A–D 位次）；`build_sop_docs.py` 已跑

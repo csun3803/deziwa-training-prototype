@@ -9,7 +9,7 @@ export function CoverArt({ id }: { id: string }) {
       </svg>
     );
   }
-  if (id === "pxz-annual" || id === "pxz-concave" || id === "pxz-beam") {
+  if (id === "pxz-annual" || id === "pxz-concave" || id === "pxz-beam" || id === "pxz-shaft") {
     return (
       <svg viewBox="0 0 320 200" aria-hidden="true">
         <rect width="320" height="200" fill="oklch(0.24 0.045 250)" />

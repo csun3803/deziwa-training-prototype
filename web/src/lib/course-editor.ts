@@ -2,6 +2,7 @@ import { COURSE_PACKS, QUIZ } from "@/data/seed";
 import { PXZ_ANNUAL_PACK } from "@/data/pxzAnnualPack";
 import { PXZ_CONCAVE_PACK } from "@/data/pxzConcavePack";
 import { PXZ_BEAM_PACK } from "@/data/pxzBeamPack";
+import { PXZ_SHAFT_PACK } from "@/data/pxzShaftPack";
 import {
   PXZ_CAMERA_MASTER,
   PXZ_MODEL_MASTER,
@@ -10,9 +11,11 @@ import {
 } from "@/data/pxzPipelineIds";
 import { PXZ_CONCAVE_CAMERA_MASTER, PXZ_CONCAVE_MODEL_MASTER } from "@/data/pxzConcavePipelineIds";
 import { PXZ_BEAM_CAMERA_MASTER, PXZ_BEAM_MODEL_MASTER } from "@/data/pxzBeamPipelineIds";
+import { PXZ_SHAFT_CAMERA_MASTER, PXZ_SHAFT_MODEL_MASTER } from "@/data/pxzShaftPipelineIds";
 import { PXZ_PHASE_QUIZ_SEEDS } from "@/data/pxzPhaseQuizzes";
 import { PXZ_CONCAVE_PHASE_QUIZ_SEEDS } from "@/data/pxzConcavePhaseQuizzes";
 import { PXZ_BEAM_PHASE_QUIZ_SEEDS } from "@/data/pxzBeamPhaseQuizzes";
+import { PXZ_SHAFT_PHASE_QUIZ_SEEDS } from "@/data/pxzShaftPhaseQuizzes";
 import { clone, nowStamp, uid } from "@/lib/clone";
 import {
   applyQuestionType,
@@ -750,6 +753,15 @@ export function migratePxzBeamPack(c: TeachCourse) {
   rebuildPackCatalog(c.pack, PXZ_BEAM_CAMERA_MASTER, PXZ_BEAM_MODEL_MASTER);
 }
 
+export function migratePxzShaftPack(c: TeachCourse) {
+  if (c.id !== "pxz-shaft") return;
+  c.pack = JSON.parse(JSON.stringify(PXZ_SHAFT_PACK)) as CoursePack;
+  syncChaptersFromPack(c);
+  hydratePackHowFromEntity(c.pack);
+  flattenLessonPackFields(c.pack);
+  rebuildPackCatalog(c.pack, PXZ_SHAFT_CAMERA_MASTER, PXZ_SHAFT_MODEL_MASTER);
+}
+
 export function migratePxzAnnualQuizzes(c: TeachCourse, data?: TrainingData) {
   if (c.id !== "pxz-annual") return;
   let list = c.quizzes || [];
@@ -823,6 +835,37 @@ export function migratePxzBeamQuizzes(c: TeachCourse, data?: TrainingData) {
   const seedIds = new Set(PXZ_BEAM_PHASE_QUIZ_SEEDS.map((s) => s.id));
   list = list.filter((q) => !q.phaseId || seedIds.has(q.id));
   PXZ_BEAM_PHASE_QUIZ_SEEDS.forEach((seed) => {
+    const i = list.findIndex((q) => q.id === seed.id);
+    const snap = JSON.parse(JSON.stringify(seed)) as TeachQuiz;
+    if (i < 0) {
+      list.push(snap);
+      return;
+    }
+    if (!list[i].phaseId) list[i].phaseId = seed.phaseId;
+    const changed = JSON.stringify(list[i].questions) !== JSON.stringify(snap.questions);
+    list[i].questions = snap.questions;
+    list[i].minutes = snap.minutes;
+    list[i].pass = snap.pass;
+    list[i].title = snap.title;
+    if (changed && data?.session) {
+      if (data.session.quizPin) delete data.session.quizPin[seed.id];
+      if (data.session.quizRecById) delete data.session.quizRecById[seed.id];
+    }
+  });
+  c.quizzes = list;
+}
+
+export function migratePxzShaftQuizzes(c: TeachCourse, data?: TrainingData) {
+  if (c.id !== "pxz-shaft") return;
+  let list = c.quizzes || [];
+  list = list.filter((q) => {
+    if (q.kind === "sim" || q.phaseId) return true;
+    if (PXZ_SHAFT_PHASE_QUIZ_SEEDS.some((s) => s.id === q.id)) return true;
+    return !/^pxz-shaft-q\d+$/.test(q.id);
+  });
+  const seedIds = new Set(PXZ_SHAFT_PHASE_QUIZ_SEEDS.map((s) => s.id));
+  list = list.filter((q) => !q.phaseId || seedIds.has(q.id));
+  PXZ_SHAFT_PHASE_QUIZ_SEEDS.forEach((seed) => {
     const i = list.findIndex((q) => q.id === seed.id);
     const snap = JSON.parse(JSON.stringify(seed)) as TeachQuiz;
     if (i < 0) {
@@ -1189,6 +1232,7 @@ function rebuildKnownPackCatalog(c: TeachCourse) {
   if (c.id === "pxz-annual") rebuildPackCatalog(c.pack, PXZ_CAMERA_MASTER, PXZ_MODEL_MASTER);
   if (c.id === "pxz-concave") rebuildPackCatalog(c.pack, PXZ_CONCAVE_CAMERA_MASTER, PXZ_CONCAVE_MODEL_MASTER);
   if (c.id === "pxz-beam") rebuildPackCatalog(c.pack, PXZ_BEAM_CAMERA_MASTER, PXZ_BEAM_MODEL_MASTER);
+  if (c.id === "pxz-shaft") rebuildPackCatalog(c.pack, PXZ_SHAFT_CAMERA_MASTER, PXZ_SHAFT_MODEL_MASTER);
 }
 
 export function ensureCoursePack(data: TrainingData, c: TeachCourse): CoursePack {
@@ -1251,7 +1295,7 @@ export function ensureQuizQuestionIds(quiz: TeachQuiz) {
 }
 
 /** 课程管理列表：破碎机相关课程置顶（旋回年度检修 → 结构认知） */
-const TEACH_COURSE_LIST_PRIORITY = ["pxz-annual", "pxz-concave", "pxz-beam", "crush-cogn"] as const;
+const TEACH_COURSE_LIST_PRIORITY = ["pxz-annual", "pxz-concave", "pxz-beam", "pxz-shaft", "crush-cogn"] as const;
 
 export function sortTeachCoursesCrusherFirst(courses: TeachCourse[]): TeachCourse[] {
   const priority = TEACH_COURSE_LIST_PRIORITY;
@@ -1278,6 +1322,7 @@ export function migrateCourseContent(target: TrainingData) {
     migratePxzAnnualPack(c);
     migratePxzConcavePack(c);
     migratePxzBeamPack(c);
+    migratePxzShaftPack(c);
     if (c.pack) flattenLessonPackFields(c.pack);
     (c.history || []).forEach((snap) => {
       if (snap.pack && packContainsLegacyIds(snap.pack)) snap.pack = applyPackPipelineIds(snap.pack);
@@ -1285,11 +1330,13 @@ export function migrateCourseContent(target: TrainingData) {
       if (snap.pack && c.id === "pxz-annual") rebuildPackCatalog(snap.pack, PXZ_CAMERA_MASTER, PXZ_MODEL_MASTER);
       if (snap.pack && c.id === "pxz-concave") rebuildPackCatalog(snap.pack, PXZ_CONCAVE_CAMERA_MASTER, PXZ_CONCAVE_MODEL_MASTER);
       if (snap.pack && c.id === "pxz-beam") rebuildPackCatalog(snap.pack, PXZ_BEAM_CAMERA_MASTER, PXZ_BEAM_MODEL_MASTER);
+      if (snap.pack && c.id === "pxz-shaft") rebuildPackCatalog(snap.pack, PXZ_SHAFT_CAMERA_MASTER, PXZ_SHAFT_MODEL_MASTER);
     });
     ensureCourseQuizzes(target, c);
     migratePxzAnnualQuizzes(c, target);
     migratePxzConcaveQuizzes(c, target);
     migratePxzBeamQuizzes(c, target);
+    migratePxzShaftQuizzes(c, target);
     ensureCourseHistory(c);
     (c.quizzes || []).forEach((q) => {
       normalizeQuiz(q, c);

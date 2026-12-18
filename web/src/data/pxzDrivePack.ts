@@ -48,7 +48,6 @@ const PXZ_DRIVE_SECTIONS = [
     {
       title: "现场开工",
       phaseId: "P01",
-      quizId: "pxz-drive-p01",
       lessons: [
         {
           no: "S01",

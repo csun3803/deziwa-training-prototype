@@ -22,6 +22,7 @@ description: >-
 7. **场景操作以五种 how 为主**：场景点选 / 场景多选题 / 拿起工具 / 持工具点选 / 浮层单选（见 [reference.md](reference.md)）。人读 md/xlsx **只写「操作类型」**（与原型下拉一致），**禁止「类型+做法」双列**。**第六种 how** 或在五种之上 **新增 JSON/Web 交互字段能力**，须先在总体方案写明并**等你确认**，不得擅自发明。交互设计禁忌（假确认点、clipNote 概括句、编审过程用语、同一物体连点两次）见 [op-design.md](op-design.md)。
 8. **三模式**：演示 / 练习 / 考核共用同一实体，差别见 [training-modes.md](training-modes.md)；写入或改 Skill 中模式表前须与你确认口径。**阶段随堂测**仅演示；正确项须是该卷**之前已出现**的知识点（与浮层题相近不论，禁止新知识点）。**演示播放**：播完回到该步第一操作，**不算该步完成**。
 9. **生成后先手册对照，再自查**：md/xlsx 一出来，**先**做手册章节↔步骤全表对照，并评审步骤划分是否合理（见 [self-check.md](self-check.md)「〇」）。对不上、单操作空壳步、混章、无故调序，必须在对话列出，**等你确认后再改或宣称阶段 A 完成**。然后才跑 `validate_all` 并输出自查报告。校验通过**不等于**手册已对齐。
+9b. **考题第一次就要完善**：浮层单选与阶段卷在 **A3 写题即按** [training-modes.md](training-modes.md)「选项写法」与 [op-design.md](op-design.md) §4；`answer` 按出现顺序 `i % 4`。导出后 **同一轮 A4b** 过选项质量 + `_audit_quiz_answers` / 必要时 `_rebalance_quiz_opts`（[b-course-patterns.md](b-course-patterns.md) §5）。**禁止**等用户说「优化干扰项 / 打散答案」才改；`validate_all` 含位次门禁。
 10. **三维只显本课操作链 modelId**（共用场景过滤、B 课机位与拆装同件等）→ [reconcile-3d.md](reconcile-3d.md)、[b-course-patterns.md](b-course-patterns.md) §3。
 
 ## 输入目录（破碎站默认）
@@ -39,7 +40,8 @@ description: >-
 阶段 0a  读已确认资料 → 对话「想法」→ 用户确认
 阶段 0b  对话「总体方案」全文 → 用户确认
 阶段 A   输入资料 → intake 摘录（可选）→ entity JSON、Pack、PipelineIds
-         → validate_all → build_sop_docs → md + xlsx（生成，非空表起稿）
+         （浮层/阶段卷写题即按规范 + answer i%4）
+         → build → **同一轮**考题质量过一遍 + 位次审计/打散 → validate_all → md + xlsx
 阶段 B+D 你确认进三维/挂课后默认同步：三维可玩 + 平台挂课
          （B 对照 [reconcile-3d.md](reconcile-3d.md)；D → [sop-course-web-publish](../sop-course-web-publish/SKILL.md)）
 阶段 C   对照迭代回写 JSON/Pack → 再 validate + build_sop_docs → 脚本冻结
@@ -88,7 +90,7 @@ description: >-
 
 ### 阶段 A～C：生成与对照
 
-- **A**：仅 0b 确认后执行；内容不得超出方案「包含」；每条步骤建议 `manualRef`。导出后 **立刻** 做手册对应 + 步骤划分（[self-check.md](self-check.md)「〇」），未确认进三维/挂课前不要改路由或 seed。
+- **A**：仅 0b 确认后执行；内容不得超出方案「包含」；每条步骤建议 `manualRef`。写题即按规范；导出后 **立刻** 做手册对应 + 步骤划分（[self-check.md](self-check.md)「〇」）+ **考题质量与 A–D 打散（A4b，不等优化指令）**。未确认进三维/挂课前不要改路由或 seed。
 - **B/C**：文档与场景不一致时 **先改 JSON/Pack**，再 `build_sop_docs`；禁止长期双真源。
 - 命令见下；A/C 自查 [self-check.md](self-check.md)；B/C 对照 [reconcile-3d.md](reconcile-3d.md)。
 
@@ -109,6 +111,7 @@ description: >-
 ```powershell
 cd d:\My\dsy\dzw-px
 python docs\sync_entity_pack_fields.py
+python docs\_audit_quiz_answers.py
 python docs\validate_all.py
 python docs\build_sop_docs.py
 ```
@@ -135,12 +138,13 @@ python docs\build_sop_docs.py
 - 用常识或旧稿填手册没有的操作、力矩、件号。  
 - 校验失败仍称「已完成」；**生成后不输出手册对应表**就称阶段 A 完成。  
 - 发现单操作步骤、混章、或「一步 ≥8 OP」后擅自合并/拆步（须先问你）。
+- 把浮层/阶段卷「干扰项近真、长度相近、数值自含、A–D 打散」留到用户说「优化」再做；阶段 A **同一轮必须做完**（[workflow-pipeline.md](workflow-pipeline.md) A4b）。
 
 ## 易遗漏项（方案与自查都要想到）
 
 见 [decision-checklist.md](decision-checklist.md) — 电气配合步骤、公共前置复用、runtime 硬编码、阶段随堂测 vs 步骤内浮层单选题、干扰项来源、免责表述、输入文件版本、新课校验脚本路径等。
 
-**学员提示与拆装闭环**（[op-design.md](op-design.md)）：`guide`/`prompt` 不罗列零件名与方位、禁「本课/本步」；`guide` 与五种 how 一致（§4.2）；手册写了清洁/去毛刺/涂剂的，禁止拆完立刻点回装。B 课沉淀见 [b-course-patterns.md](b-course-patterns.md)（干扰项删除、intake 步表同步、检查件 `⟦⟧` sceneNote；**传动部 5.6+4.3 细化**见同文 §1 传动部表；**浮层/阶段卷正确项 A–D 打散与审计**见同文 §5）。
+**学员提示与拆装闭环**（[op-design.md](op-design.md)）：`guide`/`prompt` 不罗列零件名与方位、禁「本课/本步」；`guide` 与五种 how 一致（§4.2）；手册写了清洁/去毛刺/涂剂的，禁止拆完立刻点回装。B 课沉淀见 [b-course-patterns.md](b-course-patterns.md)（干扰项删除、intake 步表同步、检查件 `⟦⟧` sceneNote；**传动部 5.6+4.3 细化**见同文 §1；**浮层/阶段卷写题规范与 A–D 打散 = 阶段 A 默认**见同文 §5）。
 
 ## 两类实训课程
 
