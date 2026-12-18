@@ -22,8 +22,36 @@ if str(_DOCS_ROOT) not in sys.path:
     sys.path.insert(0, str(_DOCS_ROOT))
 
 from pxz_cad_material import cad_column_for_catalog_row
+from pxz_effect_red import effect_rich_text, strip_red_markup
 
 HERE = _HERE
+
+
+def xlsx_alt_path(path: Path) -> Path:
+    return path.with_name(path.stem + "-新" + path.suffix)
+
+
+def _workbook_save_permission_denied(exc: BaseException) -> bool:
+    if isinstance(exc, PermissionError):
+        return True
+    return isinstance(exc, OSError) and getattr(exc, "errno", None) in (13, 32)
+
+
+def save_workbook_to_path(wb: Workbook, path: Path) -> Path:
+    """写入 path；占用时写 -新 临时表。成功写入正式表时删除既有临时版。"""
+    alt = xlsx_alt_path(path)
+    try:
+        wb.save(path)
+    except (PermissionError, OSError) as exc:
+        if not _workbook_save_permission_denied(exc):
+            raise
+        wb.save(alt)
+        return alt
+    if alt.is_file():
+        alt.unlink()
+    return path
+
+
 JSON_PATH = HERE / "sop-course-entity-s01-s10.json"
 PHASE_QUIZ_PATH = HERE / "pxz-phase-quiz-seeds.json"
 S01_S10_DIR = HERE / "旋回年度检修-S01-S10-课程脚本"
@@ -42,6 +70,9 @@ MD_OMIT_MODEL_CATALOG = True
 MODEL_CATALOG_SHEET_NOTE = (
     "【范围】本表为学员在操作过程中需要交互、判分或与步骤绑定的模型（Web/UE 用 modelId 通信）。"
     "开发搭建场景时可能另加仅用于展示腔体外形、氛围、示意等的模型，一般无 pipeline 编号、不在本表。"
+    "【呈现效果】磨损、污垢、脂层、油膜、防锈薄膜等表述为教学侧意图参考，非强制出模清单；"
+    "落地时由模型师与 UE 按观感与性能商定：做在父件网格/材质、贴花或 UE 显隐与动画均可，"
+    "与「出模/场景绑定」及 JSON modelId 一致即可。"
 )
 
 DEFAULT_UE_BIND_PURPOSE = (
@@ -329,7 +360,8 @@ def write_sheet(wb: Workbook, name: str, headers: list[str], rows: list[list]) -
         ws.cell(1, i, hdr)
     for r, row in enumerate(rows, 2):
         for c, v in enumerate(row, 1):
-            ws.cell(r, c, v if v not in (None, "") else "—")
+            raw = v if v not in (None, "") else "—"
+            ws.cell(r, c, raw)
     last_row = max(1, 1 + len(rows))
     style_header(ws, len(headers), last_row)
     autosize(ws)
@@ -348,18 +380,22 @@ def write_sheet_model_catalog(
     hdr_row = 4
     for i, hdr in enumerate(headers, 1):
         ws.cell(hdr_row, i, hdr)
+    purpose_col = 4  # 作用或呈现效果
     for r, row in enumerate(rows, hdr_row + 1):
         for c, v in enumerate(row, 1):
-            ws.cell(r, c, v if v not in (None, "") else "—")
+            raw = v if v not in (None, "") else "—"
+            ws.cell(r, c, effect_rich_text(str(raw)) if c == purpose_col else raw)
     last_row = hdr_row + max(len(rows), 0)
     for c in range(1, ncol + 1):
         ws.cell(hdr_row, c).font = HEAD
         ws.cell(hdr_row, c).fill = HEAD_FILL
     ws.row_dimensions[hdr_row].height = 22
-    ws.freeze_panes = f"A{hdr_row + 1}"
+    # 冻结表头行 + 前两列（模型编号、模型名称）
+    ws.freeze_panes = f"C{hdr_row + 1}"
     if last_row > hdr_row and ncol >= 1:
         ws.auto_filter.ref = f"A{hdr_row}:{get_column_letter(ncol)}{last_row}"
     autosize(ws, max_w=72)
+    ws.column_dimensions[get_column_letter(1)].width = 14
 
 
 SECTION_FONT = Font(bold=True, size=11)
@@ -487,21 +523,37 @@ def collect_model_scene_usage(phases: list) -> dict[str, str]:
         if note not in buckets.setdefault(mid, []):
             buckets[mid].append(note)
 
+    def tag(sid: str, stitle: str, done: str, kind: str) -> str:
+        base = f"{sid} {stitle}".strip()
+        action = (done or "").strip()
+        if action:
+            return f"{base} · {action}（{kind}）"
+        return f"{base}（{kind}）"
+
     for phase in phases:
         for step in phase.get("steps") or []:
             sid = step.get("id") or ""
             stitle = step.get("title") or ""
-            base = f"{sid} {stitle}".strip()
             for op in step.get("operations") or []:
+                done = op.get("doneLabel") or ""
+                how = op.get("actionType") or op.get("questionType") or ""
                 for t in op.get("targets") or []:
-                    add(t.get("modelId"), f"{base}（点选）")
+                    if how == "hold_tool":
+                        kind = "点选后离台持有"
+                    elif how == "use_tool":
+                        kind = "持工具点选"
+                    elif how == "scene_select":
+                        kind = "多选点选"
+                    else:
+                        kind = "点选"
+                    add(t.get("modelId"), tag(sid, stitle, done, kind))
                 for t in op.get("distractors") or []:
-                    add(t.get("modelId"), f"{base}（干扰）")
+                    add(t.get("modelId"), tag(sid, stitle, done, "干扰"))
                 req = op.get("requireToolId")
                 if req:
-                    add(req, f"{base}（须持工具）")
+                    add(req, tag(sid, stitle, done, "须持工具"))
                 for mid in (op.get("onPass") or {}).get("revealModelIds") or []:
-                    add(mid, f"{base}（答对后出现）")
+                    add(mid, tag(sid, stitle, done, "答对后出现"))
     return {mid: "；".join(v) for mid, v in buckets.items()}
 
 
@@ -541,12 +593,18 @@ def build_model_catalog_rows(
         purpose = model_purpose_text(model)
         if purpose == "—" and role.startswith("UE"):
             purpose = DEFAULT_UE_BIND_PURPOSE
+        usage_txt = usage.get(mid) or "—"
+        explain = ((model or {}).get("sceneExplain") or "").strip()
+        if explain:
+            scene = f"{usage_txt}。{explain}" if usage_txt != "—" else explain
+        else:
+            scene = usage_txt
         return [
             mid,
             name,
             cad_column_for_catalog_row(mid, name, model),
             purpose,
-            usage.get(mid) or "—",
+            scene,
             role,
         ]
 
@@ -555,6 +613,8 @@ def build_model_catalog_rows(
     for m in course.get("models") or []:
         mid = m.get("modelId")
         if not mid or mid in seen:
+            continue
+        if mid not in usage:
             continue
         seen.add(mid)
         name = (m.get("label") or labels.get(mid) or mid).strip()
@@ -771,6 +831,7 @@ def collect_rows(data: dict, phase_seeds: dict | None = None) -> dict:
                         op.get("doneLabel") or "—",
                         op.get("order"),
                         op_type_zh(op),
+                        clip_note_for(op),
                         op.get("guide") or "—",
                         prompt_zh(op),
                         stem_zh(op),
@@ -779,7 +840,6 @@ def collect_rows(data: dict, phase_seeds: dict | None = None) -> dict:
                         op.get("quizId") or "—",
                         labels.get(req, req) if req else "—",
                         op.get("clipId") or clip_id_for_op(op.get("id", "")),
-                        clip_note_for(op),
                         veto_zh(op),
                         extra,
                     ]
@@ -839,9 +899,9 @@ def build_workbook_info_rows(course: dict) -> list[list[str]]:
     if omit07:
         sheet_line = (
             "00说明→01课程→02阶段→03步骤→04操作→05模型清单→06选择题→"
-            "08阶段随堂测（有卷时）→09UE动画"
+            "07阶段随堂测（有卷时）→08UE动画"
         )
-        modes_hint = "本页下文「三种模式」表（不单独建 07 工作表）"
+        modes_hint = "本页下文「三种模式」表（不单独建 07-三种模式对比 工作表）"
     else:
         sheet_line = (
             "00说明→01课程→02阶段→03步骤→04操作→05模型清单→06选择题→07三种模式→"
@@ -863,11 +923,22 @@ def build_workbook_info_rows(course: dict) -> list[list[str]]:
             "（点选、干扰、须持工具、答对后显露等）。"
             "开发/UE 为场景效果可能另加**仅展示用**模型（腔体外壳、氛围件等），通常无 pipeline 编号、**不在本表**。"
             "列：CAD物料编码；作用或呈现效果；场景说明；出模/场景绑定。"
+            "磨损、涂脂/涂油等效果列为参考，模型师出模或 UE 做效果由开发阶段商定。"
             "04-操作与 JSON targets 仍以 modelId 为准。",
         ],
-        ["UE 动画", "见 09-UE动画（animationId、clipId 为英文资源名）"],
+        [
+            "UE 动画",
+            "见 "
+            + ("08-UE动画" if omit07 else "09-UE动画")
+            + "（animationId、clipId 为英文资源名）",
+        ],
         ["三种模式", modes_hint],
-        ["阶段随堂测", "仅演示；见 08-阶段随堂测与 02-阶段「阶段随堂测」列"],
+        [
+            "阶段随堂测",
+            "仅演示；见 "
+            + ("07-阶段随堂测" if omit07 else "08-阶段随堂测")
+            + "与 02-阶段「阶段随堂测」列",
+        ],
         ["筛选", "数据表首行已冻结并启用自动筛选，可按步骤/操作编号筛选"],
         ["工作表顺序", sheet_line],
         ["课程", f"{course.get('id', '')} · {course.get('title', '')}"],
@@ -921,7 +992,7 @@ def build_three_modes_rows() -> list[list]:
     ]
 
 
-def write_xlsx(pack: dict) -> None:
+def write_xlsx(pack: dict) -> Path:
     course = pack["course"]
     wb = Workbook()
     wb.remove(wb.active)
@@ -967,6 +1038,7 @@ def write_xlsx(pack: dict) -> None:
             "操作名称",
             "顺序",
             "操作类型",
+            "动画说明",
             "操作指引",
             "提示",
             "题干",
@@ -975,7 +1047,6 @@ def write_xlsx(pack: dict) -> None:
             "题目编号",
             "须持工具",
             "操作动画 clipId",
-            "动画说明",
             "考核否决",
             "补充",
         ],
@@ -1019,10 +1090,15 @@ def write_xlsx(pack: dict) -> None:
             ["维度", "演示学习", "自主练习", "考核"],
             build_three_modes_rows(),
         )
+    phase_quiz_sheet = (
+        "07-阶段随堂测"
+        if "07-三种模式对比" in XLSX_OMIT_SHEETS
+        else "08-阶段随堂测"
+    )
     if pack.get("phase_quiz_rows"):
         write_sheet(
             wb,
-            "08-阶段随堂测",
+            phase_quiz_sheet,
             [
                 "卷编号",
                 "阶段",
@@ -1039,9 +1115,12 @@ def write_xlsx(pack: dict) -> None:
             pack["phase_quiz_rows"],
         )
 
+    ue_anim_sheet = (
+        "08-UE动画" if "07-三种模式对比" in XLSX_OMIT_SHEETS else "09-UE动画"
+    )
     write_sheet(
         wb,
-        "09-UE动画",
+        ue_anim_sheet,
         [
             "步骤编号",
             "步骤演示 animationId",
@@ -1054,7 +1133,7 @@ def write_xlsx(pack: dict) -> None:
         pack["ue_anim_rows"],
     )
 
-    wb.save(XLSX_PATH)
+    return save_workbook_to_path(wb, XLSX_PATH)
 
 
 def write_choice_md(op: dict) -> list[str]:
@@ -1188,8 +1267,8 @@ def write_md(pack: dict) -> None:
                         op.get("order"),
                         op.get("id"),
                         op.get("doneLabel") or "—",
-                        clip_note_for(op),
                         op_type_zh(op),
+                        strip_red_markup(clip_note_for(op)),
                         op.get("guide") or "—",
                         extra_zh(op, step, labels),
                     ]
@@ -1200,8 +1279,8 @@ def write_md(pack: dict) -> None:
                         "序",
                         "操作编号",
                         "操作名称",
-                        "动画说明",
                         "操作类型",
+                        "动画说明",
                         "操作指引",
                         "补充",
                     ],
@@ -1233,7 +1312,7 @@ def write_md(pack: dict) -> None:
                         lines.append(f"操作指引：{op.get('guide')}")
                     note = clip_note_for(op)
                     if note and note != "—":
-                        lines.append(f"- 动画说明：{note}")
+                        lines.append(f"- 动画说明：{strip_red_markup(note)}")
                     if op.get("prompt"):
                         lines.append(f"提示：{op.get('prompt')}")
                     if op.get("guide") or op.get("prompt"):
@@ -1262,10 +1341,12 @@ def main() -> None:
         print("Updated", JSON_PATH, "(UE animation fields)")
     phase_seeds = load_phase_quiz_seeds()
     pack = collect_rows(data, phase_seeds)
-    write_xlsx(pack)
+    xlsx_written = write_xlsx(pack)
     write_md(pack)
     print("Wrote", MD_PATH)
-    print("Wrote", XLSX_PATH)
+    print("Wrote", xlsx_written)
+    if xlsx_written == xlsx_alt_path(XLSX_PATH):
+        print("(原表被占用，请关闭 Excel 后重命名替换)")
 
 
 if __name__ == "__main__":

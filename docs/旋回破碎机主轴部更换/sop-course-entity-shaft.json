@@ -1,0 +1,3441 @@
+{
+  "schemaVersion": "1.0",
+  "course": {
+    "id": "SOP-PXZ-SHAFT",
+    "title": "旋回破碎机主轴部更换",
+    "device": "PSZ2000-B / PSZ50-65",
+    "notes": "主轴部更换：P01 现场开工 S01–S02；P02 起为 5.3 作业。S01–S31 全部可玩。JSON 操作链不预填 cameraId/clipId（UE 回填）。工装与定锥/横梁已用号复用；G0061B 分件 CC=04 新号。",
+    "cameras": [
+      {
+        "cameraId": "JWPXZ01001",
+        "label": "工装区"
+      },
+      {
+        "cameraId": "JWPXZ01002",
+        "label": "控制室侧"
+      },
+      {
+        "cameraId": "JWPXZ01003",
+        "label": "高压柜"
+      },
+      {
+        "cameraId": "JWPXZ01004",
+        "label": "就地盘"
+      },
+      {
+        "cameraId": "JWPXZ01005",
+        "label": "液压站"
+      },
+      {
+        "cameraId": "JWPXZ01006",
+        "label": "润滑与气源"
+      },
+      {
+        "cameraId": "JWPXZ01007",
+        "label": "厂区全景"
+      },
+      {
+        "cameraId": "JWPXZ01008",
+        "label": "受料斗 / 腔上"
+      },
+      {
+        "cameraId": "JWPXZ01009",
+        "label": "出料仓"
+      },
+      {
+        "cameraId": "JWPXZ04001",
+        "label": "主轴顶部吊环"
+      },
+      {
+        "cameraId": "JWPXZ04002",
+        "label": "主轴服务平台 G1022"
+      },
+      {
+        "cameraId": "JWPXZ04003",
+        "label": "轴套与锁紧区"
+      },
+      {
+        "cameraId": "JWPXZ04004",
+        "label": "主轴下部密封"
+      }
+    ],
+    "models": [
+      {
+        "modelId": "GFPXZ04001",
+        "label": "割炬（氧乙炔）",
+        "sceneNote": "S02 工装多选正选；S11 持枪切切割环及上衬套顶 6～12 mm；S17 持枪切断销钉焊缝。点后离台持有。",
+        "sceneExplain": "手持件：点工具台后离台、右栏显示持有；模型师出模。"
+      },
+      {
+        "modelId": "GFPXZ04002",
+        "label": "角磨机（切割片）",
+        "sceneNote": "S14 持机沿旧轴套全长纵切，切口宽约 1.5～3 mm；S15 在 180° 对侧再切一道。勿伤主轴。",
+        "sceneExplain": "手持件：点工具台后离台、右栏显示持有；模型师出模。"
+      },
+      {
+        "modelId": "GFPXZ04003",
+        "label": "加热毯",
+        "sceneNote": "S20 点选后播出约 2 h 均匀加热压缩动画，轴套内径增量＞0.586 mm 或大于轴颈外径。",
+        "sceneExplain": "模型师出加热毯缠在回装轴套外圆；UE 播加热/热胀示意，温度约 150 ℃。"
+      },
+      {
+        "modelId": "MDPXZ04004",
+        "label": "横梁（机上入口态）",
+        "sceneNote": "S03 开场默认可见横梁仍在机上；Q00 答对后 clip 离体隐藏，显露横梁吊离空位。",
+        "sceneExplain": "入口工况件；可复用横梁课资产。非点选 target，答对后隐藏。"
+      },
+      {
+        "modelId": "MDPXZ04007",
+        "label": "吊环螺栓 G0061B-1",
+        "sceneNote": "S04 ⟦默认螺栓外层带⟧⟦润滑脂（与螺栓同模、不单建润滑脂件）；持布点选后 UE 隐藏脂层或调材质。⟧S05 卸扣连接；S06 脱钩；S30 回装再连接；S31 落座后拆卸扣。",
+        "sceneExplain": "模型师出吊环螺栓；脂层做在螺栓外层。机上与平台、回装共用本 id。"
+      },
+      {
+        "modelId": "TGPXZ04008",
+        "label": "清洁布",
+        "sceneNote": "S04 清脂；S07 清轴套；S08 清下轴颈；S11 清锁紧区；S16 清套装位；S29 清铜套/摩擦盘/下轴颈。",
+        "sceneExplain": "手持件：点工具台后离台、右栏显示持有；模型师出模。"
+      },
+      {
+        "modelId": "MDPXZ04009",
+        "label": "吊钩对中示意",
+        "sceneNote": "S05 点回转吊后准星合上。",
+        "sceneExplain": "UE 状态叠层/准星，不单建网格。",
+        "ueAsset": false
+      },
+      {
+        "modelId": "MDPXZ04010",
+        "label": "主轴（机上）",
+        "sceneNote": "G0061B-3。S06 点选后垂直抽出离开偏心铜套，机上主轴消失。回装落座用 MDPXZ04057，勿与本 id 混用。",
+        "sceneExplain": "模型师出机上主轴总成（含下轴颈可见段）；抽出轨迹不得蹭铜套。"
+      },
+      {
+        "modelId": "MDPXZ04011",
+        "label": "偏心铜套内孔",
+        "sceneNote": "S06 起升 clip 内作为抽出轨迹参照，属偏心套部。回装清洁涂油用 MDPXZ04052。",
+        "sceneExplain": "UE 在偏心套内孔绑碰撞/轨迹，不单建本 id 网格。",
+        "ueAsset": false
+      },
+      {
+        "modelId": "MDPXZ04012",
+        "label": "主轴（平台）",
+        "sceneNote": "S06 落到 G1022 后作为解体对象出现。S23 点选锥面配合面，污垢消失后供衬套接触检查。",
+        "sceneExplain": "模型师出平台上主轴；套装位/下轴颈/外露加工面可同模分区绑热区。"
+      },
+      {
+        "modelId": "MDPXZ04013",
+        "label": "主轴套 G0061B-4（拆除）",
+        "sceneNote": "S04 机上 ⟦默认轴套外圆带⟧⟦润滑脂（脂层在轴套外层、不单建 MD）；持布点选后脂层消失。⟧S07 平台清洁后可检⟦磨损⟧/⟦划伤⟧并出直径与同心度读数；S14 楔开未脱；S15 凿离取下。",
+        "sceneExplain": "机上与平台共用件号。模型师出旧轴套；脂层/磨损做在外圆材质，切口热区见 MDPXZ04026。"
+      },
+      {
+        "modelId": "TGPXZ04014",
+        "label": "外径量具",
+        "sceneNote": "S07 持具点轴套测直径与同心度；S08 持具点下轴颈同样出读数。",
+        "sceneExplain": "手持件：点工具台后离台、右栏显示持有；模型师出模。"
+      },
+      {
+        "modelId": "MDPXZ04015",
+        "label": "主轴下轴颈",
+        "sceneNote": "S08 默认轴颈可见⟦油污⟧/⟦污物⟧（与轴颈同模，不单建油件）；持布点选后露出金属面，可带⟦划伤⟧示意；砂纸修圆后过渡光滑。S29 再清洁后持润滑油点选，轴颈出现⟦油膜⟧（UE 开油膜材质或薄层，至落座前保持）。",
+        "sceneExplain": "可与主轴（平台）同模，热区绑下部轴颈外圆；勿单建油污/油膜件。"
+      },
+      {
+        "modelId": "TGPXZ04016",
+        "label": "细砂纸",
+        "sceneNote": "S08 修下轴颈轻微缺陷；S16 修套装位轻微腐蚀或划伤，点后表面圆滑过渡。",
+        "sceneExplain": "手持件：点工具台后离台、右栏显示持有；模型师出模。"
+      },
+      {
+        "modelId": "MDPXZ04017",
+        "label": "上摩擦盘部 G0061B-10P",
+        "sceneNote": "S09 检查步默认可视化为⟦烧焦⟧/⟦过度磨损⟧示意，配套 Q10 判废/可用。S29 回装入腔前持布点选，上盘须为已清理可用态（烧焦/过磨示意关闭）。",
+        "sceneExplain": "模型师出上摩擦盘部；烧焦/磨损用材质或贴花，S29 切回清洁态。"
+      },
+      {
+        "modelId": "TGPXZ04018",
+        "label": "防锈剂",
+        "sceneNote": "S10 涂平台已敞开机加工面；S16 旧套已拆、新套暂不上时涂套装位。点后离台持有。",
+        "sceneExplain": "手持件：点工具台后离台、右栏显示持有；模型师出模。"
+      },
+      {
+        "modelId": "MDPXZ04019",
+        "label": "主轴（平台）外露机加工面",
+        "sceneNote": "S10 手册 5.3.2（8）：主轴落在 G1022 后、继续深拆前，对本次检查已敞开的机加工面涂防锈（含轴套锁紧区周围、下轴颈已清洁面等已检部位）。持防锈剂点选后表面出现⟦防锈剂薄膜⟧。",
+        "sceneExplain": "UE 在主轴（平台）网格上绑热区，不单建件。",
+        "ueAsset": false
+      },
+      {
+        "modelId": "MDPXZ04020",
+        "label": "切割环 G0061B-7",
+        "sceneNote": "S11 持割炬切透（含上衬套顶 6～12 mm）后持冷凿凿除取下。回装同心用 MDPXZ04047，勿与本拆除件混 id。",
+        "sceneExplain": "模型师出切割环；切口与凿除在本件上播 clip。"
+      },
+      {
+        "modelId": "MDPXZ04021",
+        "label": "锁紧螺母 G0061B-5",
+        "sceneNote": "S11.OP2 ⟦默认螺母/切割环区外层可⟧⟦带脂（不单建润滑脂件），持布点选后脂层消失。⟧S12 持装卸块敲击旋下卸离。回装用 MDPXZ04048。",
+        "sceneExplain": "模型师出拆除态锁紧螺母；半圆部位、销、外层脂可见。"
+      },
+      {
+        "modelId": "TGPXZ04022",
+        "label": "装卸块 G0061B-6",
+        "sceneNote": "S12 持块敲击旋下拆除锁紧螺母；S26 持块锤击拧紧回装锁紧螺母，使半圆部位对齐。",
+        "sceneExplain": "手持件：点工具台后离台、右栏显示持有；模型师出模。"
+      },
+      {
+        "modelId": "TGPXZ04023",
+        "label": "冷凿",
+        "sceneNote": "S11 锤凿去切割环；S14 楔入纵切切口（轴套尚未脱离）；S15 凿离旧轴套。",
+        "sceneExplain": "手持件：点工具台后离台、右栏显示持有；模型师出模。"
+      },
+      {
+        "modelId": "MDPXZ04024",
+        "label": "压板 G0061B-2",
+        "sceneNote": "S13 点选后吊离轴套顶部。回装压板用 MDPXZ04059，与本拆除件分 id。",
+        "sceneExplain": "模型师出压板；S13 时尚带着 M30 孔位空出后吊离。"
+      },
+      {
+        "modelId": "MDPXZ04025",
+        "label": "M30 螺栓与垫圈",
+        "sceneNote": "手册表 4-1：「涂润滑剂」终拧 1004 N·m，干螺纹 1416 N·m。此处润滑剂=紧固前涂在螺栓螺纹上的螺纹润滑剂（机油/指定螺栓润滑剂），不是 S04 清脂那种⟦润滑脂⟧，也不单建润滑剂 MD。S13 持扭矩扳手点选本件卸下（可带旧螺纹脏态）。S22 不单点本件：随压板（回装）入场，螺纹带⟦螺纹润滑剂薄层⟧后四阶段拧至 1004 N·m 并做标记。",
+        "sceneExplain": "模型师出 M30 螺栓+垫圈；拆卸绑在拆除压板孔位，回装随 MDPXZ04059 入场拧紧。"
+      },
+      {
+        "modelId": "MDPXZ04026",
+        "label": "轴套纵向切口",
+        "sceneNote": "S14 持角磨点选后播出纵切，切口宽约 1.5～3 mm；S15 对侧再切一道。",
+        "sceneExplain": "UE 热区绑在旧轴套外圆全长，不单建切口网格。",
+        "ueAsset": false
+      },
+      {
+        "modelId": "MDPXZ04027",
+        "label": "轴套 G0061B-4（回装）",
+        "sceneNote": "S20 持内径量具点选出内径/轴颈外径读数，再加热。S21 顶孔旋入两吊螺栓后套入主轴，顶面高于主轴顶面 5 mm。S25 步首背衬已凝固；点上端螺纹区后⟦切屑⟧/⟦灌注飞溅残料⟧消失，螺纹清洁（残料在轴套螺纹，不在锁紧螺母上）。",
+        "sceneExplain": "模型师出新/回装轴套；顶孔、上端外螺纹须可点；残料贴在上端螺纹外层。"
+      },
+      {
+        "modelId": "MDPXZ04028",
+        "label": "定位销",
+        "sceneNote": "S17 点选后从锁紧螺母销孔退出；S27 锤入回装螺母销孔，半圆部位保持对齐后再焊。",
+        "sceneExplain": "模型师出销钉；拆、装可同件不同姿态。"
+      },
+      {
+        "modelId": "MDPXZ04029",
+        "label": "上衬套 G0061B-8（拆除）",
+        "sceneNote": "S17 焊耳后点选垂直吊离主轴。回装用 MDPXZ04042。",
+        "sceneExplain": "模型师出上衬套；吊耳为临时件 MDPXZ04031。"
+      },
+      {
+        "modelId": "MDPXZ04030",
+        "label": "下衬套 G0061B-9（拆除）",
+        "sceneNote": "S17 点选垂直吊离，主轴锥面露出。回装用 MDPXZ04041。",
+        "sceneExplain": "模型师出下衬套。"
+      },
+      {
+        "modelId": "MDPXZ04031",
+        "label": "衬套吊耳",
+        "sceneNote": "S17 点选后播出焊耳动画，吊耳出现在上、下衬套上；S27 点选后割除消失，衬套组装完成。",
+        "sceneExplain": "临时耳板（小块钢板，常带吊孔），焊在衬套外表面，不是在衬套上掏洞。"
+      },
+      {
+        "modelId": "MDPXZ04032",
+        "label": "下支撑环 G0061B-18",
+        "sceneNote": "S18 点选紧固件后螺钉垫圈卸下，随后与密封环一并取下；检查下支撑环损伤（Q16）。",
+        "sceneExplain": "模型师出下支撑环；紧固件可与环同模或分件。"
+      },
+      {
+        "modelId": "MDPXZ04033",
+        "label": "密封环 G0061B-14P（拆除）",
+        "sceneNote": "S18 点选后密封环与下支撑环吊离。回装用 MDPXZ04050。",
+        "sceneExplain": "模型师出密封环。"
+      },
+      {
+        "modelId": "MDPXZ04034",
+        "label": "上支撑环 G0061B-15",
+        "sceneNote": "S28 点选上、下支撑环配合面后清洁（下环同效），再装密封环使其可在两环间移动。",
+        "sceneExplain": "模型师出上支撑环；S28 清洁热区可绑在环与密封配合面。"
+      },
+      {
+        "modelId": "MDPXZ04035",
+        "label": "防尘环 G0061B-16",
+        "sceneNote": "S19 点选防尘环紧固件，螺栓/螺母/垫圈卸下后取挡油密封。S28 螺栓上提穿过防尘环孔后装垫圈螺母，确认挡油密封垂直、片层不重叠再终紧。",
+        "sceneExplain": "模型师出防尘环；螺栓孔须可穿、可点。"
+      },
+      {
+        "modelId": "MDPXZ04036",
+        "label": "挡油密封（拆除）",
+        "sceneNote": "G0061B-20。S19 点选取下，防尘环孔露出。回装用 MDPXZ04051。",
+        "sceneExplain": "模型师出挡油密封片层。"
+      },
+      {
+        "modelId": "TGPXZ04037",
+        "label": "二硫化钼润滑脂",
+        "sceneNote": "S20 点选离台；持脂点套装位轴颈后出现薄层，供热装。",
+        "sceneExplain": "手持件：点工具台后离台、右栏显示持有；模型师出模。"
+      },
+      {
+        "modelId": "TGPXZ04038",
+        "label": "内径量具",
+        "sceneNote": "S20 持具点回装轴套，显示内径与轴颈外径读数。",
+        "sceneExplain": "手持件：点工具台后离台、右栏显示持有；模型师出模。"
+      },
+      {
+        "modelId": "MDPXZ04039",
+        "label": "主轴轴颈（套装位）",
+        "sceneNote": "S16 拆套后默认外圆带⟦碎屑⟧/⟦污物⟧；持布点选后露出金属面，并带⟦轻微腐蚀⟧/⟦划伤⟧检查示意（与下轴颈同类，不单建缺陷件）。持细砂纸点选后缺陷圆滑过渡；暂不换套时持防锈剂点选出现⟦防锈剂薄膜⟧。S20 回装前再清洁，持二硫化钼点选后配合面出现⟦二硫化钼薄层⟧；S21 热装沿此面套入（点选在轴套，不在本热区）。",
+        "sceneExplain": "UE 热区绑在主轴（平台）轴套配合段外圆，可与 MDPXZ04012 同模分区；碎屑/腐蚀/划伤/防锈/二硫化钼均做在该段外层。"
+      },
+      {
+        "modelId": "TGPXZ04040",
+        "label": "轴套起吊螺栓",
+        "sceneNote": "S21 持螺栓在轴套顶孔 180° 对侧旋入两只并挂起重机；套到位后点选卸下，顶孔空闲以便装压板。S22 装压板前须已拆。",
+        "sceneExplain": "模型师出两只起吊螺栓；与压板 M30 不是同一套螺栓。"
+      },
+      {
+        "modelId": "MDPXZ04041",
+        "label": "下衬套 G0061B-9（回装）",
+        "sceneNote": "S23 点选后靠重力落到主轴下锥面贴合；预紧螺母后再拆螺母查接触时衬套保持不动。",
+        "sceneExplain": "模型师出回装下衬套；锥面配合须可看出贴合。"
+      },
+      {
+        "modelId": "MDPXZ04042",
+        "label": "上衬套 G0061B-8（回装）",
+        "sceneNote": "S23 点选后套入主轴，压在下衬套之上，供楔片与背衬。",
+        "sceneExplain": "模型师出回装上衬套。"
+      },
+      {
+        "modelId": "TGPXZ04043",
+        "label": "硬木楔片",
+        "sceneNote": "S24 持具楔入上、下衬套间，6 块均布留约 5 mm 间隙。S25 步首已拆除。",
+        "sceneExplain": "模型师出 6 块楔片；S25 开场从场景中拿走。"
+      },
+      {
+        "modelId": "TGPXZ04044",
+        "label": "石膏",
+        "sceneNote": "S24.OP3 点选封堵浇注下口；S25 步首场景已拆除。",
+        "sceneExplain": "模型师出封堵石膏；凝固跳转后隐藏。"
+      },
+      {
+        "modelId": "TGPXZ04045",
+        "label": "环氧背衬",
+        "sceneNote": "G0061B/12。S24.OP5 点浇注区后液面升至轴套下 50 mm，不得灌入锁紧螺母下方空隙；S25 开场已凝固。",
+        "sceneExplain": "UE 用液面/体积动画，凝固后为固态背衬；勿灌到螺母下空腔。"
+      },
+      {
+        "modelId": "MDPXZ04046",
+        "label": "衬套间隙浇注区",
+        "sceneNote": "S24 楔片撑开间隙后点选灌注，液面止于轴套下 50 mm。",
+        "sceneExplain": "UE 热区绑在上、下衬套环缝，不单建浇注区网格。",
+        "ueAsset": false
+      },
+      {
+        "modelId": "MDPXZ04047",
+        "label": "切割环 G0061B-7（回装）",
+        "sceneNote": "S25 点选后同心落到上衬套顶；S27 点交界后点焊到上衬套。拆除件是 MDPXZ04020。",
+        "sceneExplain": "模型师出回装切割环；须能看出与上衬套对中及点焊。"
+      },
+      {
+        "modelId": "MDPXZ04048",
+        "label": "锁紧螺母 G0061B-5（回装）",
+        "sceneNote": "拆除件是 MDPXZ04021。半圆部位、销孔、内螺纹须可辨。S23 试装前内螺纹默认可带⟦毛刺⟧/⟦轻微损伤⟧示意，点选试装旋入又取下（须顺畅；课内按可装通过）；预紧后拆下查的是下衬套与锥面接触（热区 MDPXZ04058），不是螺母本体缺陷。S25 重装轻贴切割环（此时轴套上端⟦切屑⟧/⟦灌注飞溅⟧在 MDPXZ04027 上清除，勿做到螺母上）。S26 持防卡剂点选内螺纹出现⟦防卡剂薄层⟧（绑在螺母内螺纹，不单建 MD），再锤击拧紧、半圆对齐。S27 贴合面显示接触面积读数（＞75%）。",
+        "sceneExplain": "模型师出回装锁紧螺母；毛刺/防卡剂做在内螺纹外层或材质，半圆与销孔可点。"
+      },
+      {
+        "modelId": "MDPXZ04060",
+        "label": "锁紧螺母切割环间隙",
+        "sceneNote": "S26 持塞尺点选后显示锁紧螺母–切割环、切割环–上衬套两处间隙读数；不接触区≤周长 25%。",
+        "sceneExplain": "UE 热区绑在两处贴合环缝，不单建件；出读数叠层。",
+        "ueAsset": false
+      },
+      {
+        "modelId": "MDPXZ04049",
+        "label": "销钉焊缝",
+        "sceneNote": "S17 持割炬切断旧焊缝；S27 点选后播出焊接动画，定位销焊固在锁紧螺母上。",
+        "sceneExplain": "UE 热区绑在销与螺母交界，不单建焊缝网格。",
+        "ueAsset": false
+      },
+      {
+        "modelId": "MDPXZ04050",
+        "label": "密封环 G0061B-14P（回装）",
+        "sceneNote": "S28 点选后放到下支撑环上并对齐螺孔，夹在上下支撑环之间可自由移动。",
+        "sceneExplain": "模型师出回装密封环；装上后须看出可轴向窜动、未卡死。"
+      },
+      {
+        "modelId": "MDPXZ04051",
+        "label": "挡油密封（回装）",
+        "sceneNote": "S28 持润滑脂点选安装面后外层出现⟦油脂⟧（禁止干装）；螺栓穿密封孔→上提穿防尘环孔→片层垂直错开不重叠，再上螺母垫圈。",
+        "sceneExplain": "模型师出回装挡油密封；片层须能上提悬挂，涂脂做在安装面外层。"
+      },
+      {
+        "modelId": "MDPXZ04052",
+        "label": "偏心铜套内孔（回装）",
+        "sceneNote": "S29 内孔默认可有⟦碎屑⟧；持布点选后碎屑消失。S29.OP6 clip 与下轴颈同期，内孔出现⟦油膜⟧（即使点选 target 是下轴颈，铜套内壁也要出油膜）。",
+        "sceneExplain": "UE 绑定在铜套内壁材质/薄层，不单建油 MD、不单建碎屑件。",
+        "ueAsset": false
+      },
+      {
+        "modelId": "TGPXZ04053",
+        "label": "润滑油",
+        "sceneNote": "S29 点选离台；持油点下轴颈（clip 同时给铜套内孔上油膜）。",
+        "sceneExplain": "手持件：点工具台后离台、右栏显示持有；模型师出模。"
+      },
+      {
+        "modelId": "MDPXZ04054",
+        "label": "吊钩对中（腔上）",
+        "sceneNote": "S30 主轴吊至铜套正上方后准星合上。",
+        "sceneExplain": "UE 状态叠层，不单建网格。",
+        "ueAsset": false
+      },
+      {
+        "modelId": "MDPXZ04055",
+        "label": "防尘罩（密封环滑过）",
+        "sceneNote": "S31.OP2 落座动画内密封环须滑过防尘罩后主轴完全落位，不单设点选。",
+        "sceneExplain": "UE 在落座 clip 里表现滑过，不单建本 id 点选件。",
+        "ueAsset": false
+      },
+      {
+        "modelId": "MDPXZ04057",
+        "label": "主轴（回装·机上）",
+        "sceneNote": "S31 点选后垂直滑入偏心铜套，密封环滑过防尘罩，完全落位。与拆除用主轴（机上）分 id，避免 collected 占坑。",
+        "sceneExplain": "模型师出回装主轴；下轴颈油膜保持到落座。"
+      },
+      {
+        "modelId": "MDPXZ04058",
+        "label": "衬套预紧接触示意",
+        "sceneNote": "S23 预紧后拆下螺母，点选显示下衬套与主轴锥面接触检查（均匀贴合）。",
+        "sceneExplain": "UE 热区绑在下衬套–锥面贴合带，出接触示意/读数，不单建件。",
+        "ueAsset": false
+      },
+      {
+        "modelId": "MDPXZ04059",
+        "label": "压板 G0061B-2（回装）",
+        "sceneNote": "S22 持扭矩扳手点选后压板就位，M30 螺纹带润滑剂薄层，四阶段拧至 1004 N·m 并做标记。与 S13 拆除压板分 id。",
+        "sceneExplain": "模型师出回装压板+随件 M30；拧紧标记可见。"
+      },
+      {
+        "modelId": "GFPXZ01003",
+        "label": "主轴服务平台 G1022",
+        "sceneNote": "复用年度 GFPXZ01003。S02 工装多选正选；S06 点选后主轴移向平台并落稳。",
+        "sceneExplain": "复用年度平台资产；落点在平台上，勿落到地面。"
+      },
+      {
+        "modelId": "MDPXZ02001",
+        "label": "横梁吊离空位",
+        "sceneNote": "复用定锥 MDPXZ02001。S03 Q00 答对后 onPass 显露。",
+        "sceneExplain": "UE 场景状态/空位示意，不单建交付网格。",
+        "ueAsset": false
+      },
+      {
+        "modelId": "MDPXZ02002",
+        "label": "主轴已吊出位置",
+        "sceneNote": "复用定锥 MDPXZ02002。S06 主轴落到平台后腔位空位示意。",
+        "sceneExplain": "UE 腔位空位状态，不单建网格。",
+        "ueAsset": false
+      },
+      {
+        "modelId": "GFPXZ03002",
+        "label": "液压扭矩扳手",
+        "sceneNote": "复用横梁 GFPXZ03002。S13 持扳手拆 M30；S22 持扳手四阶段紧固压板 M30。",
+        "sceneExplain": "手持件：点工具台后离台、右栏显示持有；模型师出模。"
+      },
+      {
+        "modelId": "TGPXZ03003",
+        "label": "卸扣",
+        "sceneNote": "复用横梁 TGPXZ03003。S02 工装正选；S05 持卸扣连接吊环；S30 回装再连接。",
+        "sceneExplain": "手持件：点工具台后离台、右栏显示持有；模型师出模。"
+      },
+      {
+        "modelId": "TGPXZ03005",
+        "label": "塞尺",
+        "sceneNote": "复用横梁 TGPXZ03005。S26 持尺查两处间隙读数；S27 持尺测锁紧螺母与切割环接触面积。",
+        "sceneExplain": "手持件：点工具台后离台、右栏显示持有；模型师出模。"
+      },
+      {
+        "modelId": "MDPXZ03052",
+        "label": "回转吊",
+        "sceneNote": "复用横梁 MDPXZ03052。S05 点选后吊钩到吊环正上方；S30 点选后主轴对中铜套上方。",
+        "sceneExplain": "复用横梁回转吊；对中后显露准星状态件。"
+      },
+      {
+        "modelId": "MDPXZ03057",
+        "label": "热工许可",
+        "sceneNote": "复用横梁 MDPXZ03057。S02 许可箱打开后与起重、高处一并勾选（切割/焊接）。",
+        "sceneExplain": "复用横梁许可牌。"
+      },
+      {
+        "modelId": "MDPXZ01011",
+        "label": "破碎机（确认已停）",
+        "sceneNote": "S01 点选确认已停。",
+        "sceneExplain": "复用定锥开工件；S01 点选，外观与定锥课同一套资产。"
+      },
+      {
+        "modelId": "MDPXZ01012",
+        "label": "皮带机（确认已停）",
+        "sceneNote": "S01 点选确认已停。",
+        "sceneExplain": "复用定锥开工件；S01 点选，外观与定锥课同一套资产。"
+      },
+      {
+        "modelId": "MDPXZ01031",
+        "label": "西南角警示牌",
+        "sceneNote": "S02 四角警示牌之一。",
+        "sceneExplain": "复用定锥开工件；S02 点选，外观与定锥课同一套资产。"
+      },
+      {
+        "modelId": "MDPXZ01032",
+        "label": "东南角警示牌",
+        "sceneNote": "S02 四角警示牌之一。",
+        "sceneExplain": "复用定锥开工件；S02 点选，外观与定锥课同一套资产。"
+      },
+      {
+        "modelId": "MDPXZ01033",
+        "label": "东北角警示牌",
+        "sceneNote": "S02 四角警示牌之一。",
+        "sceneExplain": "复用定锥开工件；S02 点选，外观与定锥课同一套资产。"
+      },
+      {
+        "modelId": "MDPXZ01034",
+        "label": "西北角警示牌",
+        "sceneNote": "S02 四角警示牌之一。",
+        "sceneExplain": "复用定锥开工件；S02 点选，外观与定锥课同一套资产。"
+      },
+      {
+        "modelId": "MDPXZ01035",
+        "label": "起重许可",
+        "sceneNote": "S02 许可多选正选。",
+        "sceneExplain": "复用定锥开工件；S02 点选，外观与定锥课同一套资产。"
+      },
+      {
+        "modelId": "MDPXZ01036",
+        "label": "高处许可",
+        "sceneNote": "S02 许可多选正选。",
+        "sceneExplain": "复用定锥开工件；S02 点选，外观与定锥课同一套资产。"
+      },
+      {
+        "modelId": "MDPXZ01037",
+        "label": "许可箱",
+        "sceneNote": "S02 点选开箱后显露三项许可。",
+        "sceneExplain": "复用定锥开工件；S02 点选，外观与定锥课同一套资产。"
+      },
+      {
+        "modelId": "MDPXZ01038",
+        "label": "安全帽",
+        "sceneNote": "S02 PPE 多选。",
+        "sceneExplain": "复用定锥开工件；S02 点选，外观与定锥课同一套资产。"
+      },
+      {
+        "modelId": "MDPXZ01039",
+        "label": "安全鞋",
+        "sceneNote": "S02 PPE 多选。",
+        "sceneExplain": "复用定锥开工件；S02 点选，外观与定锥课同一套资产。"
+      },
+      {
+        "modelId": "MDPXZ01040",
+        "label": "防护眼镜",
+        "sceneNote": "S02 PPE 多选。",
+        "sceneExplain": "复用定锥开工件；S02 点选，外观与定锥课同一套资产。"
+      },
+      {
+        "modelId": "MDPXZ01041",
+        "label": "手套",
+        "sceneNote": "S02 PPE 多选。",
+        "sceneExplain": "复用定锥开工件；S02 点选，外观与定锥课同一套资产。"
+      },
+      {
+        "modelId": "GFPXZ01008",
+        "label": "电焊机（工装台）",
+        "sceneNote": "S02 工装多选干扰，点选闪红不计入。",
+        "sceneExplain": "复用定锥；与焊吊耳用电焊机区分。"
+      },
+      {
+        "modelId": "GFPXZ01009",
+        "label": "管道扳手",
+        "sceneNote": "S02 工装多选干扰。",
+        "sceneExplain": "复用定锥干扰件。"
+      },
+      {
+        "modelId": "GFPXZ01010",
+        "label": "手电钻",
+        "sceneNote": "S02 工装多选干扰。",
+        "sceneExplain": "复用定锥干扰件。"
+      },
+      {
+        "modelId": "TGPXZ01016",
+        "label": "开口扳手",
+        "sceneNote": "S02 工装多选干扰。",
+        "sceneExplain": "复用定锥干扰件。"
+      },
+      {
+        "modelId": "GFPXZ02039",
+        "label": "电焊机（焊吊耳）",
+        "sceneNote": "复用定锥 GFPXZ02039。S02 工装正选；S17 焊衬套吊耳时可见焊机/焊把。",
+        "sceneExplain": "复用定锥焊机；与工装台电焊机（干扰）不是同一件。"
+      },
+      {
+        "modelId": "GFPXZ02040",
+        "label": "起重机吊索",
+        "sceneNote": "复用定锥 GFPXZ02040。S02 工装正选；S05 经卸扣连接吊环后受力。",
+        "sceneExplain": "等长吊索；勿做成单根吊带。"
+      },
+      {
+        "modelId": "TGPXZ03006",
+        "label": "防卡剂",
+        "sceneNote": "手册 5.3.6（2）9）。S26 点选离台，持剂点锁紧螺母内螺纹后出现薄层，再锤击终紧。复用横梁 TGPXZ03006。",
+        "sceneExplain": "手持件：点工具台后离台、右栏显示持有；模型师出模。"
+      },
+      {
+        "modelId": "TGPXZ03058",
+        "label": "润滑脂",
+        "sceneNote": "手册 4.6。S28 点选离台，持脂点挡油密封安装面后涂油脂，禁止干装。",
+        "sceneExplain": "手持件：点工具台后离台、右栏显示持有；模型师出模。"
+      }
+    ]
+  },
+  "conventions": {
+    "hierarchy": "课程 → 阶段 → 步骤 → 操作",
+    "howPackMapping": "人读「操作类型」= 课包 how = Web SIM_HOW 五种；禁止「类型+做法」双列；禁止 action+pick+all_any_order",
+    "checkListTitleDefault": "点选清单",
+    "clipNote": "写「点什么 → 场景发生什么」，禁止「××完成确认」类概括",
+    "modelCatalog": "05-模型清单=课内全部 modelId；列「出模/场景绑定」；sceneNote=作用或呈现效果（磨损/脂层等为参考，模型师或 UE 落地）；sceneExplain 追加到场景说明（出模范围/绑哪件）；ueAsset:false 不单建网格",
+    "noConfirmPick": "工序完成不要单独场景点选「确认点」；知识核验用浮层单选",
+    "ids": "定锥/横梁已用号复用；CC=04 新号自管；不新占年度专有 GFPXZ01001",
+    "phaseQuiz": {
+      "demo": "P01、P03、P05、P07 阶段卷仅演示；练习/考核不出",
+      "rollout": "P01 开工；P03 拆吊；P05 平台深拆；P07 回装入腔"
+    }
+  },
+  "phases": [
+    {
+      "id": "P01",
+      "title": "现场开工",
+      "order": 1,
+      "quizzes": [
+        {
+          "id": "pxz-shaft-p01",
+          "title": "现场开工 阶段随堂测"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S01",
+          "title": "调度停机与停稳确认",
+          "order": 1,
+          "manualRef": "手册 3.1.1；表 3-1",
+          "risk": "未办停机或电气未断电关闸就吊主轴，远程启动与残余能量可造成人身伤害。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S01.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "QH01",
+              "doneLabel": "开工条件",
+              "guide": "先确认停机与电气隔离，再到现场核对设备已停稳。",
+              "stem": "吊主轴前，停机与电气隔离应做到哪一步？",
+              "options": [
+                "控制室安排停机、电气断电关闸后，现场逐点确认停稳",
+                "控制室已安排停机即可，现场再口头确认一下就行",
+                "现场确认关联设备停稳即可，停机不必经控制室",
+                "电气已关闸即可开拆，停机手续可事后补全"
+              ],
+              "answer": 0,
+              "explain": "须经控制室安排停机并协调电气断电关闸，现场确认关联设备已停稳后方可进入后续许可与作业。",
+              "clipNote": "弹出四选一；答对后显示两台停机确认体",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ01011",
+                  "MDPXZ01012"
+                ]
+              }
+            },
+            {
+              "id": "S01.OP2",
+              "order": 2,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "设备已停确认",
+              "guide": "点选须确认停稳的设备，全部点到。",
+              "prompt": "点选须停稳的设备",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01011",
+                  "label": "破碎机（确认已停）"
+                },
+                {
+                  "modelId": "MDPXZ01012",
+                  "label": "皮带机（确认已停）"
+                }
+              ],
+              "clipNote": "点破碎机、皮带机后两台均显示已停稳",
+              "unlockQuizId": "QH01",
+              "sceneReveal": "stopConfirm"
+            }
+          ],
+          "cameraId": "JWPXZ01007"
+        },
+        {
+          "id": "S02",
+          "title": "标示、许可与工器具",
+          "order": 2,
+          "manualRef": "手册 3.1.1⑥；3.6；3.4；5.3.2",
+          "risk": "区域未标示、许可或 PPE 不全；缺吊索或服务平台时起吊失稳；切割焊接未办热工许可。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "sceneProps": {
+            "showPermit": true,
+            "showToolsPallet": true
+          },
+          "operations": [
+            {
+              "id": "S02.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "四角警示牌",
+              "guide": "点选现场警示标识，全部落到地面，顺序不限。",
+              "prompt": "点选现场警示标识",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01031",
+                  "label": "西南角警示牌"
+                },
+                {
+                  "modelId": "MDPXZ01032",
+                  "label": "东南角警示牌"
+                },
+                {
+                  "modelId": "MDPXZ01033",
+                  "label": "东北角警示牌"
+                },
+                {
+                  "modelId": "MDPXZ01034",
+                  "label": "西北角警示牌"
+                }
+              ],
+              "clipNote": "点齐四角警示牌后落到地面"
+            },
+            {
+              "id": "S02.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "许可箱",
+              "guide": "打开许可箱，查看作业许可。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01037",
+                  "label": "许可箱"
+                }
+              ],
+              "clipNote": "点许可箱后箱盖打开，显示许可项",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ01035",
+                  "MDPXZ01036",
+                  "MDPXZ03057"
+                ]
+              },
+              "bindFlag": "permitOpen"
+            },
+            {
+              "id": "S02.OP3",
+              "order": 3,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "作业许可",
+              "guide": "作业许可都要勾选，漏一项不能完成。",
+              "prompt": "勾选作业许可",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01035",
+                  "label": "起重许可"
+                },
+                {
+                  "modelId": "MDPXZ01036",
+                  "label": "高处许可"
+                },
+                {
+                  "modelId": "MDPXZ03057",
+                  "label": "热工许可"
+                }
+              ],
+              "clipNote": "点起重许可、高处许可、热工许可后对应项打勾"
+            },
+            {
+              "id": "S02.OP4",
+              "order": 4,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "PPE",
+              "guide": "点齐规定的个体防护，顺序不限。",
+              "prompt": "点选个体防护",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01038",
+                  "label": "安全帽"
+                },
+                {
+                  "modelId": "MDPXZ01039",
+                  "label": "安全鞋"
+                },
+                {
+                  "modelId": "MDPXZ01040",
+                  "label": "防护眼镜"
+                },
+                {
+                  "modelId": "MDPXZ01041",
+                  "label": "手套"
+                }
+              ],
+              "clipNote": "点安全帽、安全鞋、防护眼镜、手套后各项穿戴示意（顺序不限）"
+            },
+            {
+              "id": "S02.OP5",
+              "order": 5,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "拆轴工器具",
+              "guide": "点选本步所需工装；勿点用途不符的工具。",
+              "prompt": "点选本步工装",
+              "targets": [
+                {
+                  "modelId": "GFPXZ01003",
+                  "label": "主轴服务平台 G1022"
+                },
+                {
+                  "modelId": "GFPXZ02040",
+                  "label": "起重机吊索"
+                },
+                {
+                  "modelId": "TGPXZ03003",
+                  "label": "卸扣"
+                },
+                {
+                  "modelId": "GFPXZ04001",
+                  "label": "割炬（氧乙炔）"
+                },
+                {
+                  "modelId": "GFPXZ02039",
+                  "label": "电焊机（焊吊耳）"
+                }
+              ],
+              "clipNote": "点正选工装后变绿；点相近干扰工具后闪红不计入",
+              "distractors": [
+                {
+                  "modelId": "GFPXZ01008",
+                  "label": "电焊机（工装台）"
+                },
+                {
+                  "modelId": "GFPXZ01009",
+                  "label": "管道扳手"
+                },
+                {
+                  "modelId": "GFPXZ01010",
+                  "label": "手电钻"
+                },
+                {
+                  "modelId": "TGPXZ01016",
+                  "label": "开口扳手"
+                }
+              ],
+              "sceneProps": {
+                "showToolsPallet": true
+              }
+            }
+          ],
+          "cameraId": "JWPXZ01007"
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "作业准备",
+      "order": 2,
+      "quizzes": [],
+      "steps": [
+        {
+          "id": "S03",
+          "title": "入口工况确认",
+          "order": 3,
+          "manualRef": "手册 5.3.1；表 2-4",
+          "risk": "横梁未拆除即吊主轴，横梁压在主轴上，起吊会碰撞或拉翻。",
+          "operations": [
+            {
+              "id": "S03.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q00",
+              "doneLabel": "Q00 入口",
+              "guide": "确认横梁已吊离，主轴才能提出到服务平台。",
+              "stem": "准备吊出主轴时，横梁和落点应如何安排？",
+              "options": [
+                "停机后即可吊主轴，横梁可先留在机上占位",
+                "横梁须先吊离，主轴提出后放到服务平台再解体",
+                "电气隔离后即可吊主轴，横梁回头再拆也行",
+                "主轴可在腔内解体，不必吊到服务平台"
+              ],
+              "answer": 1,
+              "explain": "手册 5.3.1：拆卸主轴部之前必须首先拆下横梁部；主轴吊出后应放置在主轴服务平台（G1022）上进行解体。",
+              "clipNote": "弹出四选一；答对后播放横梁离体动画，显露横梁吊离空位",
+              "veto": true,
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ02001"
+                ]
+              },
+              "clipId": "clip.pxz-shaft.s03.op1"
+            }
+          ],
+          "cameraId": "JWPXZ01008"
+        },
+        {
+          "id": "S04",
+          "title": "清理吊环与轴套区润滑脂",
+          "order": 4,
+          "manualRef": "手册 5.3.2（1）",
+          "risk": "吊环或轴套周围油脂未除，卸扣连接不可靠、后续切割易打滑。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S04.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿清洁布",
+              "guide": "点选清洁工具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04008",
+                  "label": "清洁布"
+                }
+              ],
+              "clipNote": "点清洁布后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S04.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "清吊环周围油脂",
+              "guide": "持清洁工具清除吊环螺栓周围的残留润滑脂。",
+              "requireToolId": "TGPXZ04008",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04007",
+                  "label": "吊环螺栓 G0061B-1"
+                }
+              ],
+              "clipNote": "点吊环螺栓 G0061B-1（持清洁布）后外层润滑脂消失，螺纹露出"
+            },
+            {
+              "id": "S04.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "清轴套周围油脂",
+              "guide": "持清洁工具清除轴套周围的残留润滑脂。",
+              "requireToolId": "TGPXZ04008",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04013",
+                  "label": "轴套 G0061B-4"
+                }
+              ],
+              "clipNote": "点轴套 G0061B-4（持清洁布）后外层润滑脂消失，外圆露出"
+            }
+          ],
+          "cameraId": "JWPXZ04001",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "title": "拆吊主轴",
+      "order": 3,
+      "quizzes": [
+        {
+          "id": "pxz-shaft-p03",
+          "title": "拆吊 阶段随堂测"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S05",
+          "title": "回转吊与吊索连接",
+          "order": 5,
+          "manualRef": "手册 5.3.2（2）",
+          "risk": "吊钩不在吊环正上方或单根吊带偏载，起升时主轴倾斜刮套。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S05.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "吊钩对中",
+              "guide": "点选起重设备，使吊钩对中。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03052",
+                  "label": "回转吊"
+                }
+              ],
+              "clipNote": "点回转吊后吊钩移到吊环正上方，对中准星合上",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ04009"
+                ]
+              }
+            },
+            {
+              "id": "S05.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿卸扣",
+              "guide": "点选连接吊具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ03003",
+                  "label": "卸扣"
+                }
+              ],
+              "clipNote": "点卸扣后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S05.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "连接吊环",
+              "guide": "持连接吊具点选吊环，完成与吊索的连接。",
+              "requireToolId": "TGPXZ03003",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04007",
+                  "label": "吊环螺栓 G0061B-1"
+                }
+              ],
+              "clipNote": "点吊环后卸扣闭合，吊索受力"
+            }
+          ],
+          "cameraId": "JWPXZ04001",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S06",
+          "title": "提出主轴并落服务平台",
+          "order": 6,
+          "manualRef": "手册 5.3.2（3）～（4）",
+          "risk": "提升倾斜会刮伤偏心铜套；未落到服务平台即脱钩，主轴倾倒伤人。",
+          "operations": [
+            {
+              "id": "S06.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q06",
+              "doneLabel": "Q06 垂直",
+              "guide": "提出主轴时保持垂直、缓慢，避免蹭铜套。",
+              "stem": "从偏心套里往外提主轴时，吊钩应怎么走？",
+              "options": [
+                "可略倾斜起吊，绕开横梁残件后再慢慢调垂直",
+                "先快速起升脱离铜套，到腔口再校正垂直度",
+                "保持垂直、缓慢提升，避免轴颈蹭偏心铜套",
+                "下部轴颈可贴铜套提出，边提边对中更省力"
+              ],
+              "answer": 2,
+              "explain": "手册 5.3.2（3）：垂直缓慢提升主轴，将其从偏心套部中提出。倾斜会刮铜套。",
+              "clipNote": "弹出四选一；答错考核终止（否决 V01）",
+              "veto": true
+            },
+            {
+              "id": "S06.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "起升",
+              "guide": "点选起升，主轴垂直抽出。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04010",
+                  "label": "主轴（机上）"
+                }
+              ],
+              "clipNote": "点主轴后垂直升起离开偏心铜套，机上主轴消失，抽出轨迹不与铜套接触",
+              "unlockQuizId": "Q06"
+            },
+            {
+              "id": "S06.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "平台落点",
+              "guide": "点选服务平台落位。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ01003",
+                  "label": "主轴服务平台 G1022"
+                }
+              ],
+              "clipNote": "点平台后主轴移向平台上方",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ04012",
+                  "MDPXZ02002"
+                ]
+              }
+            },
+            {
+              "id": "S06.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "落到平台",
+              "guide": "点选落到平台上的主轴。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04012",
+                  "label": "主轴（平台）"
+                }
+              ],
+              "clipNote": "点平台主轴后稳定立放"
+            },
+            {
+              "id": "S06.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "脱钩",
+              "guide": "点选卸扣连接处，断开起重机。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04007",
+                  "label": "吊环螺栓 G0061B-1"
+                }
+              ],
+              "clipNote": "点吊环后卸扣打开，吊钩离开"
+            }
+          ],
+          "cameraId": "JWPXZ04002"
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "title": "检查",
+      "order": 4,
+      "quizzes": [],
+      "steps": [
+        {
+          "id": "S07",
+          "title": "检查轴套",
+          "order": 8,
+          "manualRef": "手册 5.3.2（5）",
+          "risk": "轴套过度磨损未更换，运行中锁紧失效、主轴顶部受损。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S07.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿清洁布",
+              "guide": "点选清洁工具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04008",
+                  "label": "清洁布"
+                }
+              ],
+              "clipNote": "点清洁布后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S07.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "清洁轴套",
+              "guide": "持清洁工具彻底清洁轴套表面。",
+              "requireToolId": "TGPXZ04008",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04013",
+                  "label": "轴套 G0061B-4（拆除检查）"
+                }
+              ],
+              "clipNote": "点轴套后污垢消失，表面可检"
+            },
+            {
+              "id": "S07.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿量具",
+              "guide": "点选测量工具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04014",
+                  "label": "外径量具"
+                }
+              ],
+              "clipNote": "点量具后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S07.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "测直径同心度",
+              "guide": "持测量工具点选轴套，测量直径与同心度。",
+              "requireToolId": "TGPXZ04014",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04013",
+                  "label": "轴套 G0061B-4（拆除检查）"
+                }
+              ],
+              "clipNote": "点轴套后显示直径与同心度读数"
+            },
+            {
+              "id": "S07.OP5",
+              "order": 5,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q08",
+              "doneLabel": "Q08 轴套",
+              "guide": "清洁后查磨损并测量，超标则更换。",
+              "stem": "轴套擦干净后，怎样判断还能不能用？",
+              "options": [
+                "有划伤打磨抛光即可，直径同心度偏差不大可继续用",
+                "轴套为易耗件，本周期内一般不单独换新",
+                "目视无裂纹、剥落即可回装，测量可抽检",
+                "清洁后查磨损损伤划伤，测直径与同心度，超标更换"
+              ],
+              "answer": 3,
+              "explain": "手册 5.3.2（5）：检查表面过度磨损、损伤或划伤；测量轴套直径与同心度，超标则更换。",
+              "clipNote": "弹出四选一；答对后显示直径与同心度读数"
+            }
+          ],
+          "cameraId": "JWPXZ04002",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S08",
+          "title": "检查下轴颈",
+          "order": 9,
+          "manualRef": "手册 5.3.2（6）",
+          "risk": "轴颈损伤未修整即回装，会拉伤偏心铜套。",
+          "operations": [
+            {
+              "id": "S08.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿清洁布",
+              "guide": "点选清洁工具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04008",
+                  "label": "清洁布"
+                }
+              ],
+              "clipNote": "点清洁布后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S08.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "清下轴颈油污",
+              "guide": "持清洁工具清除主轴下轴颈的油污。",
+              "requireToolId": "TGPXZ04008",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04015",
+                  "label": "主轴下轴颈"
+                }
+              ],
+              "clipNote": "点下轴颈后油污消失，加工面露出"
+            },
+            {
+              "id": "S08.OP3",
+              "order": 3,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q09",
+              "doneLabel": "Q09 轴颈",
+              "guide": "轻微划伤可打磨圆滑后再测量。",
+              "stem": "下轴颈上有轻微划伤，现场怎么处理？",
+              "options": [
+                "轻微划伤细砂纸打磨圆滑，再测直径与同心度",
+                "下轴颈任何划伤都判废，必须更换整根主轴",
+                "油污可留着顺带润滑，擦到看不见泥团即可",
+                "下轴颈目视无裂纹即可，不必单独测直径"
+              ],
+              "answer": 0,
+              "explain": "手册 5.3.2（6）：轻微缺陷用细砂纸打磨圆滑过渡，测量直径与同心度。",
+              "clipNote": "弹出四选一；答对后可进行打磨"
+            },
+            {
+              "id": "S08.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿砂纸",
+              "guide": "点选修整工具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04016",
+                  "label": "细砂纸"
+                }
+              ],
+              "clipNote": "点细砂纸后该件离台，右栏显示当前持有",
+              "unlockQuizId": "Q09"
+            },
+            {
+              "id": "S08.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "修整过渡",
+              "guide": "持修整工具点选划伤部位，打磨圆滑过渡。",
+              "requireToolId": "TGPXZ04016",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04015",
+                  "label": "主轴下轴颈"
+                }
+              ],
+              "clipNote": "点划伤后表面圆滑过渡"
+            },
+            {
+              "id": "S08.OP6",
+              "order": 6,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿量具",
+              "guide": "点选测量工具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04014",
+                  "label": "外径量具"
+                }
+              ],
+              "clipNote": "点量具后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S08.OP7",
+              "order": 7,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "测直径同心度",
+              "guide": "持测量工具点选下轴颈，测量直径与同心度。",
+              "requireToolId": "TGPXZ04014",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04015",
+                  "label": "主轴下轴颈"
+                }
+              ],
+              "clipNote": "点下轴颈后显示直径与同心度读数"
+            }
+          ],
+          "cameraId": "JWPXZ04002",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S09",
+          "title": "检查上摩擦盘",
+          "order": 10,
+          "manualRef": "手册 5.3.2（7）",
+          "risk": "上摩擦盘烧焦或过度磨损未更换，轴向支承失效。",
+          "operations": [
+            {
+              "id": "S09.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "目视上盘",
+              "guide": "点选上摩擦盘部，查看损坏、烧焦或过度磨损。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04017",
+                  "label": "上摩擦盘部 G0061B-10P"
+                }
+              ],
+              "clipNote": "点上摩擦盘后表面高亮，可见烧焦与过度磨损区"
+            },
+            {
+              "id": "S09.OP2",
+              "order": 2,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q10",
+              "doneLabel": "Q10 上盘",
+              "guide": "烧焦或过度磨损超标时更换上摩擦盘。",
+              "stem": "上摩擦盘看到烧焦或磨得很深，下一步怎么做？",
+              "options": [
+                "轻微烧焦可打磨修平，不影响轴向受力",
+                "损坏、烧焦或过度磨损超标时更换上摩擦盘",
+                "上摩擦盘可与油缸部同检，此处目视可省略",
+                "主轴能自由转动，上摩擦盘即可判为可用"
+              ],
+              "answer": 1,
+              "explain": "手册 5.3.2（7）：检查有无损坏、烧焦或过度磨损，超标则更换。",
+              "clipNote": "弹出四选一；答对后记录检查结论"
+            }
+          ],
+          "cameraId": "JWPXZ04002",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S10",
+          "title": "外露面涂防锈剂",
+          "order": 11,
+          "manualRef": "手册 5.3.2（8）",
+          "risk": "加工面裸露不防锈，停放期间锈蚀影响回装配合。",
+          "operations": [
+            {
+              "id": "S10.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿防锈剂",
+              "guide": "点选防锈剂。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04018",
+                  "label": "防锈剂"
+                }
+              ],
+              "clipNote": "点防锈剂后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S10.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "涂加工面",
+              "guide": "持防锈剂点选平台上主轴本次检查已敞开的机加工面。",
+              "requireToolId": "TGPXZ04018",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04019",
+                  "label": "主轴（平台）外露机加工面"
+                }
+              ],
+              "clipNote": "点主轴（平台）外露机加工面（持防锈剂）后涂上防锈剂薄膜"
+            }
+          ],
+          "cameraId": "JWPXZ04002",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "title": "平台深拆",
+      "order": 5,
+      "quizzes": [
+        {
+          "id": "pxz-shaft-p05",
+          "title": "平台深拆 阶段随堂测"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S11",
+          "title": "切除并凿除切割环",
+          "order": 11,
+          "manualRef": "手册 5.3.4（1）1）～2）",
+          "risk": "切割过深损伤轴套或主轴。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S11.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿清洁布",
+              "guide": "点选清洁工具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04008",
+                  "label": "清洁布"
+                }
+              ],
+              "clipNote": "点清洁布后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S11.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "清洁锁紧区",
+              "guide": "持清洁工具清除轴套、锁紧螺母与切割环周围残留润滑脂。",
+              "requireToolId": "TGPXZ04008",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04021",
+                  "label": "锁紧螺母 G0061B-5"
+                }
+              ],
+              "clipNote": "点锁紧螺母 G0061B-5（持清洁布）后外层润滑脂消失"
+            },
+            {
+              "id": "S11.OP3",
+              "order": 3,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q12",
+              "doneLabel": "Q12 切割",
+              "guide": "只切切割环及上衬套顶部，避开轴套和主轴。",
+              "stem": "割切割环时，焰口切到哪里为止？",
+              "options": [
+                "沿切割环切到轴套螺纹附近，一次割透更省力",
+                "用角磨切切割环，火苗小一些就不伤主轴",
+                "只切切割环及上衬套顶约 6～12 mm，不伤轴套主轴",
+                "先旋下锁紧螺母再切切割环，切口更好控制"
+              ],
+              "answer": 2,
+              "explain": "手册 5.3.4（1）2）：用割炬切割切割环及上衬套顶部约 6～12 mm，注意不得损伤轴套和主轴。",
+              "clipNote": "弹出四选一；答错考核终止（否决 V02）",
+              "veto": true
+            },
+            {
+              "id": "S11.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿割炬",
+              "guide": "点选切割工具。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ04001",
+                  "label": "割炬（氧乙炔）"
+                }
+              ],
+              "clipNote": "点割炬后该件离台，右栏显示当前持有",
+              "unlockQuizId": "Q12"
+            },
+            {
+              "id": "S11.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "切切割环",
+              "guide": "持切割工具点选切割环，按范围割透。",
+              "requireToolId": "GFPXZ04001",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04020",
+                  "label": "切割环 G0061B-7"
+                }
+              ],
+              "clipNote": "点切割环后播出割炬切割动画，切割环及上衬套顶切口完成"
+            },
+            {
+              "id": "S11.OP6",
+              "order": 6,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿冷凿",
+              "guide": "点选冷凿。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04023",
+                  "label": "冷凿"
+                }
+              ],
+              "clipNote": "点冷凿后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S11.OP7",
+              "order": 7,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "凿除切割环",
+              "guide": "持冷凿点选切割环，用大锤敲击凿除。",
+              "requireToolId": "TGPXZ04023",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04020",
+                  "label": "切割环 G0061B-7"
+                }
+              ],
+              "clipNote": "点切割环（持冷凿）后锤子敲击冷凿，剔除并取下切割环"
+            }
+          ],
+          "cameraId": "JWPXZ04003",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S12",
+          "title": "拆卸锁紧螺母",
+          "order": 12,
+          "manualRef": "手册 5.3.4（1）3）",
+          "risk": "未去切割环即强拧螺母，或敲击伤轴套螺纹。",
+          "operations": [
+            {
+              "id": "S12.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿装卸块",
+              "guide": "点选装卸块。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04022",
+                  "label": "装卸块 G0061B-6"
+                }
+              ],
+              "clipNote": "点装卸块后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S12.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "敲击松螺母",
+              "guide": "持装卸块点选锁紧螺母，用大锤敲击松开。",
+              "requireToolId": "TGPXZ04022",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04021",
+                  "label": "锁紧螺母 G0061B-5"
+                }
+              ],
+              "clipNote": "点锁紧螺母（持装卸块）后大锤敲击数下；过紧时轻微加热螺母后再敲击，螺母松动并旋下卸离"
+            }
+          ],
+          "cameraId": "JWPXZ04003",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S13",
+          "title": "拆主轴套压板与 M30",
+          "order": 13,
+          "manualRef": "手册 5.3.5（1）1）～2）",
+          "risk": "未拆主轴套压板即切割轴套，压板飞溅或切口受阻。",
+          "operations": [
+            {
+              "id": "S13.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿扭矩扳手",
+              "guide": "点选扭矩工具。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ03002",
+                  "label": "液压扭矩扳手"
+                }
+              ],
+              "clipNote": "点液压扭矩扳手后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S13.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "拆 M30",
+              "guide": "持扳手点选压板上的螺栓与垫圈。",
+              "requireToolId": "GFPXZ03002",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04025",
+                  "label": "M30 螺栓与垫圈"
+                }
+              ],
+              "clipNote": "点螺栓后 M30 与垫圈卸下"
+            },
+            {
+              "id": "S13.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "取压板",
+              "guide": "点选压板，将其取下。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04024",
+                  "label": "压板 G0061B-2"
+                }
+              ],
+              "clipNote": "点压板后压板吊离轴套顶部"
+            }
+          ],
+          "cameraId": "JWPXZ04003",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S14",
+          "title": "纵切与楔开主轴套",
+          "order": 14,
+          "manualRef": "手册 5.3.5（1）3）～4）",
+          "risk": "切口伤及主轴；楔入不当轴套未脱。",
+          "operations": [
+            {
+              "id": "S14.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q14",
+              "doneLabel": "Q14 纵切",
+              "guide": "纵切轴套时控制切口宽度，避开主轴。",
+              "stem": "角磨纵切旧轴套时，切口怎么控？",
+              "options": [
+                "切口加深些一次剥离，伤到主轴可事后打磨",
+                "先环向切一圈再轴向撬开，比纵切省时间",
+                "加热轴套软化后整体脱出，可不再纵切割",
+                "沿轴套全长纵切，切口宽约 1.5～3 mm，不伤主轴"
+              ],
+              "answer": 3,
+              "explain": "手册 5.3.5（1）3）：沿轴套全长纵向切割，切口宽约 1.5～3 mm，不得损伤主轴。",
+              "clipNote": "弹出四选一；答错考核终止（否决 V03）",
+              "veto": true
+            },
+            {
+              "id": "S14.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿角磨",
+              "guide": "点选切割机具。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ04002",
+                  "label": "角磨机（切割片）"
+                }
+              ],
+              "clipNote": "点角磨后该件离台，右栏显示当前持有",
+              "unlockQuizId": "Q14"
+            },
+            {
+              "id": "S14.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "纵切轴套",
+              "guide": "持切割机具沿轴套全长点选切口。",
+              "requireToolId": "GFPXZ04002",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04026",
+                  "label": "轴套纵向切口"
+                }
+              ],
+              "clipNote": "点主轴套纵向切口（持角磨）后播出纵切动画，切口宽约 1.5～3 mm"
+            },
+            {
+              "id": "S14.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿冷凿",
+              "guide": "点选分离工具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04023",
+                  "label": "冷凿"
+                }
+              ],
+              "clipNote": "点冷凿后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S14.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "楔开轴套",
+              "guide": "持冷凿点选切口，楔入尝试分离。",
+              "requireToolId": "TGPXZ04023",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04013",
+                  "label": "轴套 G0061B-4（拆除检查）"
+                }
+              ],
+              "clipNote": "点切口楔入冷凿，轴套尚未脱离"
+            }
+          ],
+          "cameraId": "JWPXZ04003",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S15",
+          "title": "再切凿离主轴套",
+          "order": 15,
+          "manualRef": "手册 5.3.5（1）5）～6）",
+          "risk": "180° 切口仍伤及主轴；强行凿离损伤套装位轴颈。",
+          "operations": [
+            {
+              "id": "S15.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿角磨",
+              "guide": "点选切割机具。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ04002",
+                  "label": "角磨机（切割片）"
+                }
+              ],
+              "clipNote": "点角磨后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S15.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "180° 再切",
+              "guide": "持角磨机在对侧纵切一道。",
+              "requireToolId": "GFPXZ04002",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04026",
+                  "label": "主轴套纵向切口"
+                }
+              ],
+              "clipNote": "点主轴套纵向切口（持角磨）后从 180° 对侧再纵切一道"
+            },
+            {
+              "id": "S15.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿冷凿",
+              "guide": "点选冷凿。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04023",
+                  "label": "冷凿"
+                }
+              ],
+              "clipNote": "点冷凿后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S15.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "凿离主轴套",
+              "guide": "点选旧主轴套，用冷凿与锤使其与主轴分离并取下。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04013",
+                  "label": "主轴套 G0061B-4（拆除）"
+                }
+              ],
+              "clipNote": "点旧主轴套（持冷凿）后锤子敲击冷凿，主轴套从主轴脱落并移离"
+            }
+          ],
+          "cameraId": "JWPXZ04003",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S16",
+          "title": "清洁检查主轴（轴套装位）",
+          "order": 16,
+          "manualRef": "手册 5.3.5（1）7）～8）",
+          "risk": "拆套后腐蚀或划伤未处理即停放，影响热装配合；暂不更换须防锈。",
+          "operations": [
+            {
+              "id": "S16.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿清洁布",
+              "guide": "点选清洁工具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04008",
+                  "label": "清洁布"
+                }
+              ],
+              "clipNote": "点清洁布后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S16.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "清洁并检查",
+              "guide": "持清洁布点选主轴轴套装位，清除污物并查看腐蚀或损伤。",
+              "requireToolId": "TGPXZ04008",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04039",
+                  "label": "主轴轴颈（套装位）"
+                }
+              ],
+              "clipNote": "点主轴轴颈（套装位）（持清洁布）后碎屑消失，可见金属面及轻微腐蚀/划伤检查示意"
+            },
+            {
+              "id": "S16.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿砂纸",
+              "guide": "点选细砂纸。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04016",
+                  "label": "细砂纸"
+                }
+              ],
+              "clipNote": "点细砂纸后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S16.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "打磨轻微缺陷",
+              "guide": "持细砂纸点选套装位轻微腐蚀或划伤，手工打磨圆滑过渡。",
+              "requireToolId": "TGPXZ04016",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04039",
+                  "label": "主轴轴颈（套装位）"
+                }
+              ],
+              "clipNote": "点主轴轴颈（套装位）轻微缺陷（持细砂纸）后表面圆滑过渡"
+            },
+            {
+              "id": "S16.OP5",
+              "order": 5,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q29",
+              "doneLabel": "Q29 停放防锈",
+              "guide": "暂时装不上新轴套时，主轴面要涂防锈剂。",
+              "stem": "旧轴套已拆下、新套还上不了，主轴面怎么防护？",
+              "options": [
+                "暂时装不上新轴套时，在主轴表面涂防锈剂",
+                "拆下轴套后主轴加工面可裸放，室内不必涂护",
+                "用液压油薄涂一层代替防锈剂，停放期可延长",
+                "套装位擦净即可，腐蚀损伤下次回装前再处理"
+              ],
+              "answer": 0,
+              "explain": "手册 5.3.5（1）8）：若不能立即更换轴套，在主轴表面涂防锈剂。",
+              "clipNote": "弹出四选一；答对后可涂防锈"
+            },
+            {
+              "id": "S16.OP6",
+              "order": 6,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿防锈剂",
+              "guide": "点选防锈剂。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04018",
+                  "label": "防锈剂"
+                }
+              ],
+              "clipNote": "点防锈剂后该件离台，右栏显示当前持有",
+              "unlockQuizId": "Q29"
+            },
+            {
+              "id": "S16.OP7",
+              "order": 7,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "涂套装位防锈",
+              "guide": "持防锈剂点选主轴套装位加工面，形成防锈薄膜。",
+              "requireToolId": "TGPXZ04018",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04039",
+                  "label": "主轴轴颈（套装位）"
+                }
+              ],
+              "clipNote": "点主轴轴颈（套装位）（持防锈剂）后涂上防锈剂薄膜"
+            }
+          ],
+          "cameraId": "JWPXZ04003",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S17",
+          "title": "拆上、下衬套",
+          "order": 17,
+          "manualRef": "手册 5.3.6（1）",
+          "risk": "未拆销或未切焊缝即强拧锁紧；腔内焊吊耳起吊会伤及壳体。",
+          "operations": [
+            {
+              "id": "S17.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆销",
+              "guide": "点选锁紧螺母中的销，将其取出。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04028",
+                  "label": "定位销"
+                }
+              ],
+              "clipNote": "点销后销钉退出"
+            },
+            {
+              "id": "S17.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿割炬",
+              "guide": "点选切割工具。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ04001",
+                  "label": "割炬（氧乙炔）"
+                }
+              ],
+              "clipNote": "点割炬后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S17.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "切销钉焊缝",
+              "guide": "持切割工具点选销钉焊缝，将其切断。",
+              "requireToolId": "GFPXZ04001",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04049",
+                  "label": "销钉焊缝"
+                }
+              ],
+              "clipNote": "点焊缝后播出切割动画，焊缝断开"
+            },
+            {
+              "id": "S17.OP4",
+              "order": 4,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q15",
+              "doneLabel": "Q15 衬套",
+              "guide": "主轴已吊出后再焊耳起吊衬套。",
+              "stem": "上下衬套要从主轴上吊下来，应在什么位置焊耳起吊？",
+              "options": [
+                "主轴仍在机上时焊吊耳，用行车直接把衬套吊出",
+                "主轴已吊出后焊吊耳，再用起重机把衬套吊离",
+                "先灌溶剂溶背衬，再用橇棍沿锥面逐段撬下",
+                "不焊吊耳，用大楔块从锥面整体打下衬套"
+              ],
+              "answer": 1,
+              "explain": "手册 5.3.6：建议在主轴从破碎机拆下后再拆装衬套；焊吊耳后起重机吊出。",
+              "clipNote": "弹出四选一；答对后可焊耳起吊"
+            },
+            {
+              "id": "S17.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "焊吊耳",
+              "guide": "点选衬套焊耳位置，完成吊耳焊接。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04031",
+                  "label": "衬套吊耳"
+                }
+              ],
+              "clipNote": "点衬套吊耳位置后播出焊吊耳动画，吊耳出现在上下衬套上",
+              "unlockQuizId": "Q15"
+            },
+            {
+              "id": "S17.OP6",
+              "order": 6,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "吊出上衬套",
+              "guide": "点选上衬套，将其吊离主轴。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04029",
+                  "label": "上衬套 G0061B-8（拆除）"
+                }
+              ],
+              "clipNote": "点上衬套后垂直吊离"
+            },
+            {
+              "id": "S17.OP7",
+              "order": 7,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "吊出下衬套",
+              "guide": "点选下衬套，将其吊离主轴。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04030",
+                  "label": "下衬套 G0061B-9（拆除）"
+                }
+              ],
+              "clipNote": "点下衬套后垂直吊离，锥面露出"
+            }
+          ],
+          "cameraId": "JWPXZ04003",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S18",
+          "title": "拆密封环",
+          "order": 18,
+          "manualRef": "手册 5.3.7（1）",
+          "risk": "硬撬密封环损伤下支撑环，回装后密封失效进灰。",
+          "operations": [
+            {
+              "id": "S18.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆支撑环螺钉",
+              "guide": "点选下支撑环紧固件。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04032",
+                  "label": "下支撑环 G0061B-18"
+                }
+              ],
+              "clipNote": "点下支撑环 G0061B-18 紧固件后螺钉垫圈卸下"
+            },
+            {
+              "id": "S18.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "取密封环",
+              "guide": "点选密封环，连同下支撑环取下。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04033",
+                  "label": "密封环 G0061B-14P（拆除）"
+                }
+              ],
+              "clipNote": "点密封环后密封环与下支撑环吊离"
+            },
+            {
+              "id": "S18.OP3",
+              "order": 3,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q16",
+              "doneLabel": "Q16 下支撑环",
+              "guide": "密封环拆下后检查下支撑环，必要时修或换。",
+              "stem": "密封环取下后，下支撑环要不要看、怎么处置？",
+              "options": [
+                "下支撑环浅划伤可继续用，靠密封环补偿",
+                "更换密封环时不必拆检下支撑环，外观即可",
+                "检查下支撑环有无损伤，必要时修复或更换",
+                "损伤处堆焊加厚后打磨，一般不必换件"
+              ],
+              "answer": 2,
+              "explain": "手册 5.3.7（1）：检查下支撑环有无损伤，必要时修复或更换。",
+              "clipNote": "弹出四选一；答对后记录检查结论"
+            }
+          ],
+          "cameraId": "JWPXZ04004"
+        },
+        {
+          "id": "S19",
+          "title": "拆挡油密封",
+          "order": 19,
+          "manualRef": "手册 5.3.7（3）",
+          "risk": "强拆挡油密封造成撕裂或防尘环螺纹损坏。",
+          "operations": [
+            {
+              "id": "S19.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆防尘环螺栓",
+              "guide": "点选防尘环上的螺栓、螺母与垫圈。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04035",
+                  "label": "防尘环 G0061B-16"
+                }
+              ],
+              "clipNote": "点防尘环 G0061B-16 紧固件后螺栓、螺母与垫圈依次卸下"
+            },
+            {
+              "id": "S19.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "取挡油密封",
+              "guide": "点选挡油密封，将其取下。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04036",
+                  "label": "挡油密封（拆除）"
+                }
+              ],
+              "clipNote": "点挡油密封（拆除）后取下，防尘环孔露出"
+            }
+          ],
+          "cameraId": "JWPXZ04004"
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "title": "平台回装",
+      "order": 6,
+      "quizzes": [],
+      "steps": [
+        {
+          "id": "S20",
+          "title": "轴套加热与测量",
+          "order": 20,
+          "manualRef": "手册 5.3.5（2）1）～5）；含（2）3）轴颈涂二硫化钼",
+          "risk": "加热不均或未达过盈间隙即套装，轴套卡死或拉伤轴颈。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S20.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "清洁轴颈",
+              "guide": "点选主轴轴颈，清洁并检查腐蚀或损伤。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04039",
+                  "label": "主轴轴颈（套装位）"
+                }
+              ],
+              "clipNote": "点轴颈后污垢消失，表面可测"
+            },
+            {
+              "id": "S20.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿量具",
+              "guide": "点选测量工具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04038",
+                  "label": "内径量具"
+                }
+              ],
+              "clipNote": "点量具后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S20.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "测内径外径",
+              "guide": "持测量工具分别点选轴套内径与轴颈外径。",
+              "requireToolId": "TGPXZ04038",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04027",
+                  "label": "轴套 G0061B-4（回装）"
+                }
+              ],
+              "clipNote": "点轴套 G0061B-4（回装）（持内径量具）后显示内径与轴颈外径读数"
+            },
+            {
+              "id": "S20.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿二硫化钼脂",
+              "guide": "点选二硫化钼润滑脂。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04037",
+                  "label": "二硫化钼润滑脂"
+                }
+              ],
+              "clipNote": "点润滑脂后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S20.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "涂轴颈薄层",
+              "guide": "持润滑脂在主轴轴颈上涂一薄层二硫化钼润滑脂。",
+              "requireToolId": "TGPXZ04037",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04039",
+                  "label": "主轴轴颈（套装位）"
+                }
+              ],
+              "clipNote": "点轴颈后出现薄层二硫化钼润滑脂"
+            },
+            {
+              "id": "S20.OP6",
+              "order": 6,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q18",
+              "doneLabel": "Q18 加热",
+              "guide": "均匀加热到约 150 ℃，内径够间隙再套。",
+              "stem": "新轴套往主轴上套之前，加热要做到什么程度？",
+              "options": [
+                "明火均匀烤到轴套发红，目测胀开即可往下套",
+                "加热到 80～100 ℃，变色即可套，不必量内径",
+                "涂抹润滑脂后压机冷压套入，一般不必加热轴套",
+                "加热毯或红外约 150 ℃、约 2 h，内径增量超 0.586 mm 再套"
+              ],
+              "answer": 3,
+              "explain": "手册 5.3.5（2）：红外或加热毯均匀加热至约 150 ℃，约 2 h；内径增量＞0.586 mm 或大于轴颈外径即可安装。",
+              "clipNote": "弹出四选一；答对后加热毯可工作"
+            },
+            {
+              "id": "S20.OP7",
+              "order": 7,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "加热轴套",
+              "guide": "点选加热装置，对轴套均匀加热。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ04003",
+                  "label": "加热毯"
+                }
+              ],
+              "clipNote": "点加热毯后播出约 2 h 加热压缩动画，内径增量达标",
+              "unlockQuizId": "Q18"
+            }
+          ],
+          "cameraId": "JWPXZ04003",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S21",
+          "title": "吊螺栓套装轴套",
+          "order": 21,
+          "manualRef": "手册 5.3.5（2）6）～7）",
+          "risk": "顶孔吊螺栓不对或吊装歪斜，轴套无法套入。",
+          "operations": [
+            {
+              "id": "S21.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿起吊螺栓",
+              "guide": "点选轴套起吊螺栓。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04040",
+                  "label": "轴套起吊螺栓"
+                }
+              ],
+              "clipNote": "点起吊螺栓后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S21.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "装吊螺栓",
+              "guide": "持起吊螺栓在轴套顶孔对孔旋入两只。",
+              "requireToolId": "TGPXZ04040",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04027",
+                  "label": "轴套 G0061B-4（回装）"
+                }
+              ],
+              "clipNote": "点轴套顶孔（持吊螺栓）后 180° 对侧旋入两吊螺栓，起重机挂具连接"
+            },
+            {
+              "id": "S21.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "吊装入位",
+              "guide": "点选加热后的轴套，吊入套到主轴上。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04027",
+                  "label": "轴套 G0061B-4（回装）"
+                }
+              ],
+              "clipNote": "点加热后的轴套 G0061B-4 后起重机吊起套入主轴，顶面高于主轴顶面 5 mm"
+            },
+            {
+              "id": "S21.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆起吊螺栓",
+              "guide": "点选起吊螺栓，从轴套顶孔卸下两只。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04040",
+                  "label": "轴套起吊螺栓"
+                }
+              ],
+              "clipNote": "点起吊螺栓后两只卸下，顶孔空闲以便装压板"
+            }
+          ],
+          "cameraId": "JWPXZ04003",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S22",
+          "title": "压板 M30 四阶段紧固",
+          "order": 22,
+          "manualRef": "手册 5.3.5（2）8）；4.1；表 4-1",
+          "risk": "M30 一次拧死压板偏斜，轴套受力不均。",
+          "operations": [
+            {
+              "id": "S22.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q19",
+              "doneLabel": "Q19 顶面高度",
+              "guide": "轴套顶面应高出主轴上表面约 5 mm。",
+              "stem": "轴套套到位后，顶面相对主轴上表面应怎样？",
+              "options": [
+                "轴套上表面高出主轴上表面约 5 mm",
+                "轴套顶面与主轴顶面齐平，压板预紧更均匀",
+                "轴套低于主轴顶面约 5 mm，锁紧螺母更好进",
+                "顶面略低 2～3 mm 即可，压板能把套压住"
+              ],
+              "answer": 0,
+              "explain": "手册 5.3.5（2）7）：轴套上表面须高于主轴上表面 5 mm。",
+              "clipNote": "弹出四选一；答对后可确认紧固方法"
+            },
+            {
+              "id": "S22.OP2",
+              "order": 2,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q20",
+              "doneLabel": "Q20 M30 紧固",
+              "guide": "M30 按四阶段对称交叉，涂润滑剂终拧 1004 N·m。",
+              "stem": "压板 M30 已涂润滑剂，紧固阶段和终拧扭矩选哪组？",
+              "options": [
+                "25%→50%→75%→100% 对角交叉，终拧 1416 N·m",
+                "50%→75%→100%→顺时针逐个复核，对称交叉，终拧 1004 N·m",
+                "75%→100% 两阶段拧紧，终拧 1004 N·m",
+                "100% 一次拧到 1004 N·m，不做顺时针复核"
+              ],
+              "answer": 1,
+              "explain": "手册 4.1、5.3.5（2）8）、表 4-1：50%→75%→100%→顺时针逐个复核，对称交叉；M30 终拧 1004 N·m（润滑剂）。干螺纹为 1416 N·m。",
+              "clipNote": "弹出四选一；答对后可装压板",
+              "unlockQuizId": "Q19"
+            },
+            {
+              "id": "S22.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿扭矩扳手",
+              "guide": "点选扭矩工具。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ03002",
+                  "label": "液压扭矩扳手"
+                }
+              ],
+              "clipNote": "点液压扭矩扳手后该件离台，右栏显示当前持有",
+              "unlockQuizId": "Q20"
+            },
+            {
+              "id": "S22.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "装压板 M30",
+              "guide": "持扳手点选压板与螺栓，按四阶段紧固至规定扭矩。",
+              "requireToolId": "GFPXZ03002",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04059",
+                  "label": "压板 G0061B-2（回装）"
+                }
+              ],
+              "clipNote": "点压板后压板就位，M30 螺纹带润滑剂薄层，按四阶段拧至 1004 N·m 并做标记"
+            }
+          ],
+          "cameraId": "JWPXZ04003",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S23",
+          "title": "衬套就位与接触检查",
+          "order": 23,
+          "manualRef": "手册 5.3.6（2）1）～4）",
+          "risk": "下衬套与锥面接触不均即灌背衬，运行中衬套松动。",
+          "operations": [
+            {
+              "id": "S23.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "清洁锥面",
+              "guide": "点选主轴锥面与衬套配合面，确认清洁无缺陷。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04012",
+                  "label": "主轴（平台）"
+                }
+              ],
+              "clipNote": "点主轴锥面配合面后污垢消失"
+            },
+            {
+              "id": "S23.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "试装螺母",
+              "guide": "点选锁紧螺母，试装确认螺纹顺畅后取下。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04048",
+                  "label": "锁紧螺母 G0061B-5（回装）"
+                }
+              ],
+              "clipNote": "点螺母后试装旋入又取下；试装前内螺纹可带毛刺/轻微损伤示意，旋入顺畅即视为可装"
+            },
+            {
+              "id": "S23.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装下衬套",
+              "guide": "点选下衬套，使其在重力下与下锥面配合。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04041",
+                  "label": "下衬套 G0061B-9（回装）"
+                }
+              ],
+              "clipNote": "点下衬套后落下与锥面贴合"
+            },
+            {
+              "id": "S23.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装上衬套",
+              "guide": "点选上衬套，依次装到主轴上。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04042",
+                  "label": "上衬套 G0061B-8（回装）"
+                }
+              ],
+              "clipNote": "点上衬套后套入主轴"
+            },
+            {
+              "id": "S23.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "预紧螺母",
+              "guide": "点选锁紧螺母，向下旋紧使下衬套与锥面均匀接触。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04048",
+                  "label": "锁紧螺母 G0061B-5（回装）"
+                }
+              ],
+              "clipNote": "点锁紧螺母后向下旋紧，下衬套与锥面贴合均匀"
+            },
+            {
+              "id": "S23.OP6",
+              "order": 6,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆下螺母",
+              "guide": "小心拆下锁紧螺母，保持下衬套不动。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04048",
+                  "label": "锁紧螺母 G0061B-5（回装）"
+                }
+              ],
+              "clipNote": "点锁紧螺母后螺母旋下取下，下衬套保持位置不变"
+            },
+            {
+              "id": "S23.OP7",
+              "order": 7,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "查锥面接触",
+              "guide": "点选接触检查部位，确认下衬套与主轴锥面接触。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04058",
+                  "label": "衬套预紧接触示意"
+                }
+              ],
+              "clipNote": "点衬套预紧接触示意后显示下衬套与锥面接触均匀性检查示意"
+            }
+          ],
+          "cameraId": "JWPXZ04003",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S24",
+          "title": "楔片、石膏与灌背衬",
+          "order": 24,
+          "manualRef": "手册 5.3.6（2）5）～7）",
+          "risk": "背衬灌入锁紧螺母下方空隙，影响锁紧螺母紧固。",
+          "operations": [
+            {
+              "id": "S24.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿楔片",
+              "guide": "点选硬木楔片。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04043",
+                  "label": "硬木楔片"
+                }
+              ],
+              "clipNote": "点楔片后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S24.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "垫 5 mm 间隙",
+              "guide": "持楔片点选上、下衬套之间，形成 5 mm 间隙。",
+              "requireToolId": "TGPXZ04043",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04046",
+                  "label": "衬套间隙浇注区"
+                }
+              ],
+              "clipNote": "持楔片点选上、下衬套之间的浇注热区后，上衬套相对下衬套略微抬起；6 块硬木楔片沿圆周均布楔入并撑住，上下衬套与主轴之间的环形间隙敞开，间隙高度约 5 mm，楔片外露可见"
+            },
+            {
+              "id": "S24.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "石膏封堵",
+              "guide": "点选封堵材料，封住上、下衬套间空隙。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04044",
+                  "label": "石膏"
+                }
+              ],
+              "clipNote": "点石膏后上、下衬套间空隙被石膏封住，防止背衬泄漏"
+            },
+            {
+              "id": "S24.OP4",
+              "order": 4,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q21",
+              "doneLabel": "Q21 灌注高度",
+              "guide": "背衬灌到轴套下约 50 mm，不要灌进螺母下方。",
+              "stem": "上下衬套之间灌环氧时，液面停在哪里、哪里不能灌？",
+              "options": [
+                "灌满至锁紧螺母下方空隙，背衬更紧实不漏",
+                "灌至螺母上沿再刮平，凝固后多出来的凿掉",
+                "灌到轴套下约 50 mm，勿灌进锁紧螺母下方空隙",
+                "先装锁紧螺母定位，再灌背衬防止向上泄漏"
+              ],
+              "answer": 2,
+              "explain": "手册 5.3.6（2）7）：灌注至轴套下 50 mm 处；不得将背衬灌入锁紧螺母下的空隙。",
+              "clipNote": "弹出四选一；答错考核终止（否决 V04）",
+              "veto": true
+            },
+            {
+              "id": "S24.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "灌注背衬",
+              "guide": "点选浇注区，灌入环氧树脂。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04045",
+                  "label": "环氧背衬"
+                }
+              ],
+              "clipNote": "点环氧背衬浇注区后播出灌注动画，液面停在轴套下 50 mm；背衬未灌入锁紧螺母下空隙",
+              "unlockQuizId": "Q21"
+            }
+          ],
+          "cameraId": "JWPXZ04003",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S25",
+          "title": "凝固后装环与重装螺母",
+          "order": 25,
+          "manualRef": "手册 5.3.4（2）1）～3）；5.3.6（2）8）重装锁紧螺母",
+          "risk": "背衬未凝固、楔片未拆除即装螺母；切割环不同心。",
+          "operations": [
+            {
+              "id": "S25.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "清理螺纹",
+              "guide": "点选锁紧螺母配合螺纹区，清除毛刺与灌注残留。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04027",
+                  "label": "轴套 G0061B-4（回装）"
+                }
+              ],
+              "clipNote": "步首时间跳转：背衬已凝固，楔片与石膏已拆除，上衬套落座贴紧背衬；点轴套上端螺纹区后切屑与飞溅残料消失，螺纹清洁"
+            },
+            {
+              "id": "S25.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "放切割环",
+              "guide": "点选切割环，使其在上衬套顶部同心定位。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04047",
+                  "label": "切割环 G0061B-7（回装）"
+                }
+              ],
+              "clipNote": "点切割环后同心落到上衬套顶，与上衬套对中"
+            },
+            {
+              "id": "S25.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "重装锁紧螺母",
+              "guide": "点选锁紧螺母，旋入轴套螺纹直至与切割环贴合。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04048",
+                  "label": "锁紧螺母 G0061B-5（回装）"
+                }
+              ],
+              "clipNote": "点锁紧螺母 G0061B-5（回装）后螺母旋入并轻贴切割环，尚未涂防卡剂、未锤击终紧"
+            }
+          ],
+          "cameraId": "JWPXZ04003",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S26",
+          "title": "间隙检查与螺纹防卡终紧",
+          "order": 26,
+          "manualRef": "手册 5.3.6（2）8）～9）；5.3.4（2）4）～5）",
+          "risk": "间隙超差仍终紧；未涂螺纹防卡剂或锤击不足，锁紧失效。",
+          "operations": [
+            {
+              "id": "S26.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿塞尺",
+              "guide": "点选测量工具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ03005",
+                  "label": "塞尺"
+                }
+              ],
+              "clipNote": "点塞尺后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S26.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "查三处间隙",
+              "guide": "持塞尺点选锁紧螺母、切割环与上衬套配合面，检查间隙。",
+              "requireToolId": "TGPXZ03005",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04060",
+                  "label": "锁紧螺母切割环间隙"
+                }
+              ],
+              "clipNote": "点配合面后显示锁紧螺母与切割环、切割环与上衬套两处间隙读数"
+            },
+            {
+              "id": "S26.OP3",
+              "order": 3,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q23",
+              "doneLabel": "Q23 间隙周长",
+              "guide": "不接触区长度不超过周长的 25%。",
+              "stem": "锁紧螺母重装后用塞尺查间隙，不接触区允许多长？",
+              "options": [
+                "塞尺不接触区长度不超过周长 50%",
+                "允许周向局部不接触，总长不超三分之一即可",
+                "螺母锤击到位即可，塞尺间隙不必逐段量",
+                "塞尺不接触区长度不超过周长 25%"
+              ],
+              "answer": 3,
+              "explain": "手册 5.3.6（2）8）：不接触区域长度不得超过周长的 25%。",
+              "clipNote": "弹出四选一；答对后可涂防卡剂终紧"
+            },
+            {
+              "id": "S26.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿防卡剂",
+              "guide": "点选防卡剂。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ03006",
+                  "label": "防卡剂"
+                }
+              ],
+              "clipNote": "点防卡剂后该件离台，右栏显示当前持有",
+              "unlockQuizId": "Q23"
+            },
+            {
+              "id": "S26.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "涂螺纹防卡剂",
+              "guide": "持防卡剂点选锁紧螺母内螺纹，涂薄层后再拧紧。",
+              "requireToolId": "TGPXZ03006",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04048",
+                  "label": "锁紧螺母 G0061B-5（回装）"
+                }
+              ],
+              "clipNote": "点螺母螺纹后出现薄层防卡剂"
+            },
+            {
+              "id": "S26.OP6",
+              "order": 6,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿装卸块",
+              "guide": "点选装卸块。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04022",
+                  "label": "装卸块 G0061B-6"
+                }
+              ],
+              "clipNote": "点装卸块后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S26.OP7",
+              "order": 7,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "锤击拧紧",
+              "guide": "持装卸块点选锁紧螺母，用大锤锤击拧紧，使半圆部位对齐。",
+              "requireToolId": "TGPXZ04022",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04048",
+                  "label": "锁紧螺母 G0061B-5（回装）"
+                }
+              ],
+              "clipNote": "点锁紧螺母（持装卸块）后大锤敲击拧紧，螺母与切割环紧密贴合，半圆部位对齐"
+            }
+          ],
+          "cameraId": "JWPXZ04003",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S27",
+          "title": "塞尺接触、销焊与割耳",
+          "order": 27,
+          "manualRef": "手册 5.3.4（2）5）～6）；5.3.6（2）9）～10）",
+          "risk": "接触不足即销焊；吊耳未割除碰撞横梁钢套。",
+          "operations": [
+            {
+              "id": "S27.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿塞尺",
+              "guide": "点选测量工具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ03005",
+                  "label": "塞尺"
+                }
+              ],
+              "clipNote": "点塞尺后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S27.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "测接触面积",
+              "guide": "持塞尺点选锁紧螺母与切割环贴合面。",
+              "requireToolId": "TGPXZ03005",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04048",
+                  "label": "锁紧螺母 G0061B-5（回装）"
+                }
+              ],
+              "clipNote": "点贴合面后显示接触面积读数示意"
+            },
+            {
+              "id": "S27.OP3",
+              "order": 3,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q22",
+              "doneLabel": "Q22 接触",
+              "guide": "接触面积应大于 75%，不足则再拧或重放切割环。",
+              "stem": "锁紧螺母拧紧后，与切割环贴合用塞尺怎么判？",
+              "options": [
+                "塞尺接触面积应大于 75%，不足则再拧或重放切割环",
+                "塞尺接触面积大于 50% 即可点焊锁紧",
+                "销孔对齐、半圆对正即可点焊，面积不必细查",
+                "先点焊固定再测接触，不合格割开调整重焊"
+              ],
+              "answer": 0,
+              "explain": "手册 5.3.4（2）5）：接触面积应大于 75%；不足则继续拧紧或重放切割环。",
+              "clipNote": "弹出四选一；答对后可装销"
+            },
+            {
+              "id": "S27.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装入定位销",
+              "guide": "点选定位销，将其装入锁紧螺母销孔。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04028",
+                  "label": "定位销"
+                }
+              ],
+              "clipNote": "点销后销钉锤入锁紧螺母销孔，半圆部位保持对齐",
+              "unlockQuizId": "Q22"
+            },
+            {
+              "id": "S27.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "焊接定位销",
+              "guide": "点选销钉焊缝，将定位销焊在锁紧螺母上。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04049",
+                  "label": "销钉焊缝"
+                }
+              ],
+              "clipNote": "点焊缝位后播出焊接动画，定位销焊固在锁紧螺母上"
+            },
+            {
+              "id": "S27.OP6",
+              "order": 6,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "点焊切割环",
+              "guide": "点选切割环与上衬套交界，将切割环点焊到上衬套。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04047",
+                  "label": "切割环 G0061B-7（回装）"
+                }
+              ],
+              "clipNote": "点交界后播出点焊动画，切割环与上衬套焊连"
+            },
+            {
+              "id": "S27.OP7",
+              "order": 7,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "割除吊耳",
+              "guide": "点选衬套吊耳，将其割除。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04031",
+                  "label": "衬套吊耳"
+                }
+              ],
+              "clipNote": "点吊耳后播出切割动画，上、下衬套上的吊耳消失，衬套组装完成"
+            }
+          ],
+          "cameraId": "JWPXZ04003",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S28",
+          "title": "密封环与挡油密封回装",
+          "order": 28,
+          "manualRef": "手册 5.3.7（2）（4）；4.6",
+          "risk": "密封环卡死不能自由移动；挡油密封重叠导致甩油。",
+          "operations": [
+            {
+              "id": "S28.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "清洁支撑环",
+              "guide": "点选上、下支撑环配合面，进行清洁。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04034",
+                  "label": "上支撑环 G0061B-15"
+                }
+              ],
+              "clipNote": "点上支撑环 G0061B-15 配合面后清洁（下支撑环同效）"
+            },
+            {
+              "id": "S28.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装密封环",
+              "guide": "点选密封环，使其放到下支撑环上并对齐螺孔。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04050",
+                  "label": "密封环 G0061B-14P（回装）"
+                }
+              ],
+              "clipNote": "点密封环 G0061B-14P（回装）后夹在上下支撑环之间，可自由移动"
+            },
+            {
+              "id": "S28.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿润滑脂",
+              "guide": "点选密封件润滑脂。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ03058",
+                  "label": "润滑脂"
+                }
+              ],
+              "clipNote": "点润滑脂后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S28.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "挡油密封涂脂",
+              "guide": "持润滑脂点选挡油密封安装面。",
+              "requireToolId": "TGPXZ03058",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04051",
+                  "label": "挡油密封（回装）"
+                }
+              ],
+              "clipNote": "点挡油密封（回装）安装面（持润滑脂）后涂油脂，准备穿螺栓安装"
+            },
+            {
+              "id": "S28.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "螺栓穿密封孔",
+              "guide": "点选挡油密封，将螺栓穿过密封片上的孔。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04051",
+                  "label": "挡油密封（回装）"
+                }
+              ],
+              "clipNote": "点挡油密封（回装）后螺栓从密封片孔穿出，密封仍平放待上提"
+            },
+            {
+              "id": "S28.OP6",
+              "order": 6,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "上提穿防尘环孔",
+              "guide": "点选挡油密封，向上提起使螺栓穿过防尘环螺栓孔。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04051",
+                  "label": "挡油密封（回装）"
+                }
+              ],
+              "clipNote": "点挡油密封（回装）后上提悬挂，螺栓穿过防尘环孔，片层垂直错开、不重叠"
+            },
+            {
+              "id": "S28.OP7",
+              "order": 7,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装螺母与垫圈",
+              "guide": "点选防尘环紧固件，装上垫圈与螺母。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04035",
+                  "label": "防尘环 G0061B-16"
+                }
+              ],
+              "clipNote": "点防尘环 G0061B-16 各紧固孔位后垫圈与螺母上妥，挡油密封保持悬挂（暂不终紧）"
+            },
+            {
+              "id": "S28.OP8",
+              "order": 8,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "确认并紧固",
+              "guide": "点选防尘环紧固件，确认挡油密封垂直、片层不重叠后拧紧。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04035",
+                  "label": "防尘环 G0061B-16"
+                }
+              ],
+              "clipNote": "点防尘环 G0061B-16 紧固件后确认挡油密封无重叠，螺栓、螺母与垫圈拧紧"
+            }
+          ],
+          "cameraId": "JWPXZ04004",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "title": "主轴回装入腔",
+      "order": 7,
+      "quizzes": [
+        {
+          "id": "pxz-shaft-p07",
+          "title": "回装入腔 阶段随堂测"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S29",
+          "title": "清理铜套与涂油",
+          "order": 29,
+          "manualRef": "手册 5.3.3（1）～（3）",
+          "risk": "铜套内孔有碎屑即下轴，拉伤轴颈或铜套。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S29.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿清洁布",
+              "guide": "点选清洁工具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04008",
+                  "label": "清洁布"
+                }
+              ],
+              "clipNote": "点清洁布后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S29.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "清铜套内孔",
+              "guide": "持清洁工具清理偏心铜套内孔，去除碎屑。",
+              "requireToolId": "TGPXZ04008",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04052",
+                  "label": "偏心铜套内孔（回装）"
+                }
+              ],
+              "clipNote": "点偏心铜套内孔（回装）后碎屑消失"
+            },
+            {
+              "id": "S29.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "查上摩擦盘",
+              "guide": "持清洁工具点选上摩擦盘部，检查并确认已清理。",
+              "requireToolId": "TGPXZ04008",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04017",
+                  "label": "上摩擦盘部 G0061B-10P"
+                }
+              ],
+              "clipNote": "点上摩擦盘部 G0061B-10P（持清洁布）后上盘清洁可用"
+            },
+            {
+              "id": "S29.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "清下轴颈",
+              "guide": "持清洁工具点选主轴下轴颈，清除污物。",
+              "requireToolId": "TGPXZ04008",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04015",
+                  "label": "主轴下轴颈"
+                }
+              ],
+              "clipNote": "点下轴颈后污物消失，表面可涂油"
+            },
+            {
+              "id": "S29.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿润滑油",
+              "guide": "点选润滑油。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ04053",
+                  "label": "润滑油"
+                }
+              ],
+              "clipNote": "点润滑油后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S29.OP6",
+              "order": 6,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "涂轴颈与铜套",
+              "guide": "持润滑油点选下轴颈和铜套内孔。",
+              "requireToolId": "TGPXZ04053",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04015",
+                  "label": "主轴下轴颈"
+                }
+              ],
+              "clipNote": "点主轴下轴颈与偏心铜套内孔（持润滑油）后轴颈与铜套内孔出现油膜"
+            }
+          ],
+          "cameraId": "JWPXZ01008",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S30",
+          "title": "对中吊装",
+          "order": 30,
+          "manualRef": "手册 5.3.3（4）（5）",
+          "risk": "吊钩不在主轴中心正上方，下放倾斜刮铜套。",
+          "operations": [
+            {
+              "id": "S30.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "回转吊对中",
+              "guide": "点选起重设备，使其位于主轴中心上方。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03052",
+                  "label": "回转吊"
+                }
+              ],
+              "clipNote": "点回转吊后吊钩移到平台主轴上方"
+            },
+            {
+              "id": "S30.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿卸扣",
+              "guide": "点选连接吊具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ03003",
+                  "label": "卸扣"
+                }
+              ],
+              "clipNote": "点卸扣后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S30.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "连接吊环",
+              "guide": "持连接吊具点选吊环。",
+              "requireToolId": "TGPXZ03003",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04007",
+                  "label": "吊环螺栓 G0061B-1"
+                }
+              ],
+              "clipNote": "点吊环后卸扣闭合"
+            },
+            {
+              "id": "S30.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "吊至腔上",
+              "guide": "点选腔上对中示意，确认主轴已吊至铜套内孔中心正上方。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04054",
+                  "label": "吊钩对中（腔上）"
+                }
+              ],
+              "clipNote": "点吊钩对中（腔上）后主轴垂直悬在偏心铜套内孔正上方"
+            }
+          ],
+          "cameraId": "JWPXZ04001",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S31",
+          "title": "落座与密封环过防尘罩",
+          "order": 31,
+          "manualRef": "手册 5.3.3（6）（7）",
+          "risk": "强迫落座刮伤铜套；密封环未过防尘罩，含尘空气进入内部。",
+          "operations": [
+            {
+              "id": "S31.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q26",
+              "doneLabel": "Q26 落座",
+              "guide": "主轴应轻松滑入，密封环须滑过防尘罩后落到位。",
+              "stem": "主轴往铜套里下放时，怎样才算落到位？",
+              "options": [
+                "密封环顶防尘罩时可轻敲强迫通过，再检查落位",
+                "主轴轻松滑入铜套，密封环滑过防尘罩后完全落位",
+                "轴颈与铜套可略刮擦对中，落稳后再复检密封",
+                "落座后卸扣暂挂吊环上，防止主轴偏转移位"
+              ],
+              "answer": 1,
+              "explain": "手册 5.3.3（6）：主轴应能轻松滑入偏心铜套；确保密封环滑过防尘罩部，主轴完全下落到位。",
+              "clipNote": "弹出四选一；答对后可下放",
+              "veto": true
+            },
+            {
+              "id": "S31.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "下放落座",
+              "guide": "点选主轴，缓慢下放直至落座。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04057",
+                  "label": "主轴（回装·机上）"
+                }
+              ],
+              "clipNote": "点主轴（回装·机上）后垂直滑入，密封环滑过防尘罩，完全落位",
+              "unlockQuizId": "Q26"
+            },
+            {
+              "id": "S31.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆除吊具",
+              "guide": "点选卸扣，拆除起重机。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ04007",
+                  "label": "吊环螺栓 G0061B-1"
+                }
+              ],
+              "clipNote": "点吊环螺栓 G0061B-1（卸扣）后卸扣打开，吊钩离开"
+            }
+          ],
+          "cameraId": "JWPXZ04001"
+        }
+      ]
+    }
+  ]
+}

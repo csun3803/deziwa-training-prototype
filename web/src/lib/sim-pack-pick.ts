@@ -45,6 +45,13 @@ function targetIds(stepId: string, op: CourseSimOp, index: number, step: PxzStep
     .filter(Boolean) as string[];
 }
 
+function mergeReveal(collected: string[], op: CourseSimOp, done: boolean) {
+  if (!done) return collected;
+  const extra = (op.onPass?.revealModelIds || []).map((id) => id.trim()).filter(Boolean);
+  if (!extra.length) return collected;
+  return [...new Set([...collected, ...extra])];
+}
+
 function pickMeta(scoring: CourseScoring, kind: PickScoringKind, op: CourseSimOp, stepId: string, opId: string): PackPickScore {
   const s = pickScoring(scoring, kind, op.how);
   return {
@@ -125,7 +132,11 @@ export function applyPackPick(
     }
     const flags: Record<string, boolean> = { [opId]: true };
     if (op.bindFlag) flags[op.bindFlag] = true;
-    return { kind: "ok", flags, clearTool: step.id === "S03" };
+    const next = lesson.operations[idx + 1];
+    const held = state.tool?.trim();
+    const keepTool =
+      !!held && next?.how === "持工具点选" && next.requireToolId?.trim() === held;
+    return { kind: "ok", flags, clearTool: !keepTool };
   }
 
   if (ISO_TOOL_IDS.has(pickId) && op.how !== "拿起工具") {
@@ -145,6 +156,16 @@ export function applyPackPick(
     if (op.unlockQuizId && !state.quizOk[op.unlockQuizId]) {
       return { kind: "blocked", teachMsg: "请先完成本题。", ...pickMeta(scoring, "sequenceBlock", op, step.id, opId) };
     }
+    if (op.requireToolId && state.tool !== op.requireToolId) {
+      if (pickId === op.requireToolId) {
+        return { kind: "ok", setTool: op.requireToolId };
+      }
+      return {
+        kind: "wrong",
+        teachMsg: `请先点场景中的 ${pxzPickLabel(op.requireToolId)}。`,
+        ...pickMeta(scoring, "sequenceBlock", op, step.id, opId),
+      };
+    }
     const ids = targetIds(step.id, op, idx, step);
     if (!ids.includes(pickId)) {
       if (ids.length) {
@@ -153,7 +174,7 @@ export function applyPackPick(
       return { kind: "unhandled" };
     }
     if (state.collected.includes(pickId)) return { kind: "ok" };
-    const nextCollected = state.collected.concat(pickId);
+    const nextCollected = mergeReveal(state.collected.concat(pickId), op, ids.every((id) => state.collected.concat(pickId).includes(id)));
     const done = ids.every((id) => nextCollected.includes(id));
     let openQuizId: string | undefined;
     if (done) {
@@ -167,7 +188,10 @@ export function applyPackPick(
 
   if (op.how === "场景点选") {
     const want = op.targets?.[0]?.modelId;
-    if (!want || pickId !== want) return { kind: "unhandled" };
+    if (!want) return { kind: "unhandled" };
+    if (pickId !== want) {
+      return { kind: "wrong", teachMsg: "请点当前可点对象。", ...pickMeta(scoring, "objectWrong", op, step.id, opId) };
+    }
     let openQuizId: string | undefined;
     const next = lesson.operations[idx + 1];
     const listCueAfterPick =
@@ -175,7 +199,11 @@ export function applyPackPick(
     if (next && !listCueAfterPick && isFloatChoiceOp(next)) {
       openQuizId = resolveQuizId(next, step);
     }
-    const nextCollected = state.collected.includes(pickId) ? state.collected : state.collected.concat(pickId);
+    const nextCollected = mergeReveal(
+      state.collected.includes(pickId) ? state.collected : state.collected.concat(pickId),
+      op,
+      true,
+    );
     const flags: Record<string, boolean> = { [opId]: true };
     if (opId === "S04.OP4") flags.accAsked = true;
     if (op.bindFlag) flags[op.bindFlag] = true;

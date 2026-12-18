@@ -1,0 +1,2190 @@
+{
+  "schemaVersion": "1.0",
+  "course": {
+    "id": "SOP-PXZ-BEAM",
+    "title": "旋回破碎机横梁部更换",
+    "device": "PSZ2000-B / PXZ50-65",
+    "notes": "旋回破碎机横梁部更换：P01 现场开工 S01–S02；P02 起为 5.2 作业。S01–S26 全部可玩。JSON 不预填操作 cameraId/clipId（UE 回填）。5.2.2 按手册序（先顶升后吊索）。工装与定锥已用号复用；顶升等定锥没有的件 CC=03 新号。",
+    "cameras": [
+      {
+        "cameraId": "JWPXZ01001",
+        "label": "工装区"
+      },
+      {
+        "cameraId": "JWPXZ01002",
+        "label": "控制室侧"
+      },
+      {
+        "cameraId": "JWPXZ01003",
+        "label": "高压柜"
+      },
+      {
+        "cameraId": "JWPXZ01004",
+        "label": "就地盘"
+      },
+      {
+        "cameraId": "JWPXZ01005",
+        "label": "液压站"
+      },
+      {
+        "cameraId": "JWPXZ01006",
+        "label": "润滑与气源"
+      },
+      {
+        "cameraId": "JWPXZ01007",
+        "label": "厂区全景"
+      },
+      {
+        "cameraId": "JWPXZ01008",
+        "label": "受料斗 / 腔上"
+      },
+      {
+        "cameraId": "JWPXZ01009",
+        "label": "出料仓"
+      },
+      {
+        "cameraId": "JWPXZ03001",
+        "label": "横梁顶部"
+      },
+      {
+        "cameraId": "JWPXZ03002",
+        "label": "法兰周圈"
+      },
+      {
+        "cameraId": "JWPXZ03003",
+        "label": "木垛解体"
+      },
+      {
+        "cameraId": "JWPXZ03004",
+        "label": "环衬底部"
+      }
+    ],
+    "models": [
+      {
+        "modelId": "GFPXZ03001",
+        "label": "横梁液压顶升 G00612B",
+        "sceneNote": "G00612B。S02 点选；S05 接到横梁与上架体接口，检查行程与压力。附件 7：使用前检查连接点。"
+      },
+      {
+        "modelId": "GFPXZ03002",
+        "label": "液压扭矩扳手",
+        "sceneNote": "拆装 M80/M90。S07、S15、S24 点工具台后持有。"
+      },
+      {
+        "modelId": "TGPXZ03003",
+        "label": "卸扣",
+        "sceneNote": "连接吊耳与吊索。S02 点选。"
+      },
+      {
+        "modelId": "TGPXZ03004",
+        "label": "凿子",
+        "sceneNote": "清除帽/臂料仓积料。S04 点工具台后持有。"
+      },
+      {
+        "modelId": "TGPXZ03005",
+        "label": "塞尺",
+        "sceneNote": "测法兰间隙。S23、S25 持有。"
+      },
+      {
+        "modelId": "TGPXZ03006",
+        "label": "防卡剂",
+        "sceneNote": "S21 点后离台持有；持具点上架体锥形座、横梁锥面后出现⟦防卡剂薄层⟧（绑在锥面外层，不单建 MD）。"
+      },
+      {
+        "modelId": "MDPXZ03007",
+        "label": "横梁帽料仓积料",
+        "sceneNote": "点横梁帽料仓积料后积料消失，帽吊耳露出。"
+      },
+      {
+        "modelId": "MDPXZ03008",
+        "label": "臂衬板料仓积料",
+        "sceneNote": "点臂衬板料仓积料后积料消失，臂吊耳露出。"
+      },
+      {
+        "modelId": "MDPXZ03009",
+        "label": "横梁帽吊耳",
+        "sceneNote": "清料后显露。"
+      },
+      {
+        "modelId": "MDPXZ03010",
+        "label": "左臂吊耳",
+        "sceneNote": "系等长吊索。"
+      },
+      {
+        "modelId": "MDPXZ03011",
+        "label": "右臂吊耳",
+        "sceneNote": "系等长吊索。"
+      },
+      {
+        "modelId": "MDPXZ03012",
+        "label": "吊钩对中示意",
+        "ueAsset": false,
+        "sceneNote": "S06 点回转吊后准星合上；UE 状态，不单建网格。"
+      },
+      {
+        "modelId": "MDPXZ03014",
+        "label": "顶升装置接口",
+        "ueAsset": false,
+        "sceneNote": "热区。S05 接装；S08.OP1 伸长顶开锥面。"
+      },
+      {
+        "modelId": "MDPXZ03015",
+        "label": "横梁连接螺栓 G0062-17",
+        "sceneNote": "周圈 M80。S07 持扳手卸下。"
+      },
+      {
+        "modelId": "MDPXZ03018",
+        "label": "锥面顶开缝",
+        "ueAsset": false,
+        "sceneNote": "S08 顶升伸长后显露缝。"
+      },
+      {
+        "modelId": "MDPXZ03020",
+        "label": "横梁部",
+        "sceneNote": "G0062B-2。S08 落到木垛后保持。"
+      },
+      {
+        "modelId": "MDPXZ03021",
+        "label": "横梁木垛",
+        "sceneNote": "远离设备的木垛或基座。"
+      },
+      {
+        "modelId": "MDPXZ03022",
+        "label": "横梁锥面",
+        "sceneNote": "S09 检查步默认可视⟦压痕⟧/⟦接触不均⟧；S21 持防卡剂点选后污垢消失并出现⟦防卡剂薄层⟧（绑锥面外层，不单建 MD）。"
+      },
+      {
+        "modelId": "MDPXZ03023",
+        "label": "横梁臂",
+        "sceneNote": "S09 检查步默认可视⟦裂纹⟧/⟦冲刷⟧示意。"
+      },
+      {
+        "modelId": "MDPXZ03024",
+        "label": "横梁帽止口",
+        "sceneNote": "S09 检查步默认可视⟦毛刺⟧/配合面；S16 点后毛刺清除，止口露出金属本色。"
+      },
+      {
+        "modelId": "MDPXZ03025",
+        "label": "关节轴承间隙测点",
+        "ueAsset": false,
+        "sceneNote": "S10 显示 1～1.14 mm，最大 3.71 mm。"
+      },
+      {
+        "modelId": "MDPXZ03026",
+        "label": "臂衬板",
+        "sceneNote": "G0062-1。S10 检查步默认可视⟦磨损⟧/⟦裂纹⟧示意，配套 Q10 判废；S15 吊出；S16 吊入（同件或换新由判废）。"
+      },
+      {
+        "modelId": "MDPXZ03027",
+        "label": "环衬板（代表）",
+        "sceneNote": "S10 检查用代表件；默认可视⟦磨损⟧/⟦裂纹⟧示意，配套 Q10 判废。"
+      },
+      {
+        "modelId": "MDPXZ03028",
+        "label": "横梁帽",
+        "sceneNote": "G0062-4。S11 吊离；S16 帽落止口（同件或换新由判废）。"
+      },
+      {
+        "modelId": "MDPXZ03029",
+        "label": "防尘罩",
+        "sceneNote": "G0062-5P。S10 检查步默认可视⟦老化破损⟧；S11 取下；S14 回装为可用态（老化示意关闭）。"
+      },
+      {
+        "modelId": "MDPXZ03030",
+        "label": "压环",
+        "sceneNote": "G0062B-6。S11 拆；S14 回装压紧。"
+      },
+      {
+        "modelId": "MDPXZ03031",
+        "label": "横梁钢套",
+        "sceneNote": "G0062B-18。S12.OP1 ⟦默认钢套外圆/钢套区域带残留油脂（脂层在钢套外层、不单建 MD）；点选清除后脂层消失。⟧S12 抽出；S14 回装。"
+      },
+      {
+        "modelId": "MDPXZ03032",
+        "label": "关节轴承",
+        "sceneNote": "G0062-11。从钢套宽口取出/装入。"
+      },
+      {
+        "modelId": "MDPXZ03033",
+        "label": "压板",
+        "sceneNote": "G0062-21。S13 拆装密封。"
+      },
+      {
+        "modelId": "MDPXZ03034",
+        "label": "L 型骨架密封",
+        "sceneNote": "G0062-22。S10 检查步默认可视⟦老化⟧；S13 更换为新件（老化示意关闭）。"
+      },
+      {
+        "modelId": "MDPXZ03035",
+        "label": "臂衬板螺母 M90",
+        "sceneNote": "S15 拆卸。"
+      },
+      {
+        "modelId": "MDPXZ03036",
+        "label": "臂衬板连接螺栓",
+        "sceneNote": "G0062-3。回装须先装螺栓。"
+      },
+      {
+        "modelId": "MDPXZ03037",
+        "label": "环衬板螺母 M36",
+        "sceneNote": "S17 先拆。"
+      },
+      {
+        "modelId": "MDPXZ03038",
+        "label": "环衬板焊接吊耳",
+        "sceneNote": "临时焊耳。S17 拆除焊；S19 回装焊；S20 割除。"
+      },
+      {
+        "modelId": "MDPXZ03039",
+        "label": "环衬板（首块）",
+        "sceneNote": "S17 完整拆除。"
+      },
+      {
+        "modelId": "MDPXZ03040",
+        "label": "环衬板（其余）",
+        "sceneNote": "S18 压缩拆除。"
+      },
+      {
+        "modelId": "MDPXZ03041",
+        "label": "环衬配合面",
+        "ueAsset": false,
+        "sceneNote": "S19 清理热区。"
+      },
+      {
+        "modelId": "MDPXZ03042",
+        "label": "环衬板（回装·首块）",
+        "sceneNote": "S19 先装螺栓再吊入。同件或换新由判废。"
+      },
+      {
+        "modelId": "MDPXZ03043",
+        "label": "环衬板（回装·其余）",
+        "sceneNote": "S20 压缩安装。同件或换新由判废。"
+      },
+      {
+        "modelId": "MDPXZ03044",
+        "label": "待割焊接吊耳",
+        "sceneNote": "S20 点后割除。"
+      },
+      {
+        "modelId": "MDPXZ03045",
+        "label": "双头螺柱 G0062-7",
+        "sceneNote": "S10 查螺纹伸长；S21 确认到位。重要部位不得重复使用。"
+      },
+      {
+        "modelId": "MDPXZ03046",
+        "label": "上架体锥形座",
+        "sceneNote": "S09 检查步默认可视⟦锈蚀⟧/⟦接触痕迹⟧；S21 持防卡剂点选后污垢清除并出现⟦防卡剂薄层⟧（绑锥座外层，不单建 MD）。"
+      },
+      {
+        "modelId": "MDPXZ03047",
+        "label": "上架体螺孔",
+        "ueAsset": false,
+        "sceneNote": "S22 落座对孔热区。"
+      },
+      {
+        "modelId": "MDPXZ03048",
+        "label": "法兰间隙测点",
+        "ueAsset": false,
+        "sceneNote": "S23/S25 塞尺测点。"
+      },
+      {
+        "modelId": "MDPXZ03049",
+        "label": "M80 螺母垫圈",
+        "sceneNote": "S24 四阶段紧固。"
+      },
+      {
+        "modelId": "MDPXZ03052",
+        "label": "回转吊",
+        "sceneNote": "S06/S08/S22 对中与起升。"
+      },
+      {
+        "modelId": "MDPXZ03053",
+        "label": "吊索护角",
+        "sceneNote": "S06 系索后出现。"
+      },
+      {
+        "modelId": "MDPXZ03055",
+        "label": "横梁内孔",
+        "ueAsset": false,
+        "sceneNote": "S12 回装前清洁去毛刺热区。"
+      },
+      {
+        "modelId": "MDPXZ03056",
+        "label": "密封安装面",
+        "ueAsset": false,
+        "sceneNote": "S13 装密封前清洁热区。"
+      },
+      {
+        "modelId": "MDPXZ03057",
+        "label": "热工许可",
+        "sceneNote": "手册 3.6。S02 与起重、高处一并勾选；环衬焊耳/割耳。"
+      },
+      {
+        "modelId": "TGPXZ03058",
+        "label": "润滑脂",
+        "sceneNote": "手册 4.6。S13 密封件涂油脂后安装，禁止干装。"
+      },
+      {
+        "modelId": "MDPXZ01011",
+        "label": "破碎机（确认已停）",
+        "sceneNote": "复用定锥开工件。"
+      },
+      {
+        "modelId": "MDPXZ01012",
+        "label": "皮带机（确认已停）",
+        "sceneNote": "复用定锥开工件。"
+      },
+      {
+        "modelId": "MDPXZ01031",
+        "label": "西南角警示牌",
+        "sceneNote": "复用定锥开工件。"
+      },
+      {
+        "modelId": "MDPXZ01032",
+        "label": "东南角警示牌",
+        "sceneNote": "复用定锥开工件。"
+      },
+      {
+        "modelId": "MDPXZ01033",
+        "label": "东北角警示牌",
+        "sceneNote": "复用定锥开工件。"
+      },
+      {
+        "modelId": "MDPXZ01034",
+        "label": "西北角警示牌",
+        "sceneNote": "复用定锥开工件。"
+      },
+      {
+        "modelId": "MDPXZ01035",
+        "label": "起重许可",
+        "sceneNote": "复用定锥开工件。"
+      },
+      {
+        "modelId": "MDPXZ01036",
+        "label": "高处许可",
+        "sceneNote": "复用定锥开工件。"
+      },
+      {
+        "modelId": "MDPXZ01037",
+        "label": "许可箱",
+        "sceneNote": "复用定锥开工件。"
+      },
+      {
+        "modelId": "MDPXZ01038",
+        "label": "安全帽",
+        "sceneNote": "复用定锥开工件。"
+      },
+      {
+        "modelId": "MDPXZ01039",
+        "label": "安全鞋",
+        "sceneNote": "复用定锥开工件。"
+      },
+      {
+        "modelId": "MDPXZ01040",
+        "label": "防护眼镜",
+        "sceneNote": "复用定锥开工件。"
+      },
+      {
+        "modelId": "MDPXZ01041",
+        "label": "手套",
+        "sceneNote": "复用定锥开工件。"
+      },
+      {
+        "modelId": "GFPXZ01008",
+        "label": "电焊机（工装台）",
+        "sceneNote": "S02 干扰。复用定锥。"
+      },
+      {
+        "modelId": "GFPXZ01009",
+        "label": "管道扳手",
+        "sceneNote": "S02 干扰。复用定锥。"
+      },
+      {
+        "modelId": "GFPXZ01010",
+        "label": "手电钻",
+        "sceneNote": "S02 干扰。复用定锥。"
+      },
+      {
+        "modelId": "TGPXZ01016",
+        "label": "开口扳手",
+        "sceneNote": "S02 干扰。复用定锥。"
+      },
+      {
+        "modelId": "GFPXZ02039",
+        "label": "电焊机（焊吊耳）",
+        "sceneNote": "复用定锥 GFPXZ02039。"
+      },
+      {
+        "modelId": "GFPXZ02040",
+        "label": "起重机吊索",
+        "sceneNote": "复用定锥 GFPXZ02040。等长吊索。"
+      }
+    ]
+  },
+  "conventions": {
+    "hierarchy": "课程 → 阶段 → 步骤 → 操作",
+    "howPackMapping": "人读「操作类型」= 课包 how = Web SIM_HOW 五种；禁止「类型+做法」双列；禁止 action+pick+all_any_order",
+    "checkListTitleDefault": "点选清单",
+    "clipNote": "写「点什么 → 场景发生什么」，禁止「××完成确认」类概括",
+    "modelCatalog": "05-模型清单=课内全部 modelId；列「出模/场景绑定」；ueAsset:false 在 sceneNote 写明 UE 如何体现",
+    "noConfirmPick": "工序完成不要单独场景点选「确认点」；知识核验用浮层单选",
+    "ids": "定锥已用号复用；CC=03 新号自管；不新占年度专有 GFPXZ01001",
+    "phaseQuiz": {
+      "demo": "P01、P03、P05、P07 阶段卷仅演示；练习/考核不出",
+      "rollout": "P01 开工；P03 拆吊；P05 木垛子件；P07 回装前"
+    }
+  },
+  "phases": [
+    {
+      "id": "P01",
+      "title": "现场开工",
+      "order": 1,
+      "quizzes": [
+        {
+          "id": "pxz-beam-p01",
+          "title": "现场开工 阶段随堂测"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S01",
+          "title": "调度停机与停稳确认",
+          "order": 1,
+          "manualRef": "手册 3.1.1；表 3-1",
+          "risk": "未办停机或电气未断电关闸就拆横梁，远程启动与残余能量可造成人身伤害。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S01.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "QH01",
+              "doneLabel": "开工条件",
+              "guide": "明确调度停机与电气断电关闸均已落实，再到现场确认设备停稳。",
+              "stem": "开展横梁部检修前，调度与电气应满足什么要求？",
+              "options": [
+                "已向控制室办理检修并安排停机，电气已断电关闸，再到现场逐点确认",
+                "控制室已安排停机即可，现场不必再确认停稳",
+                "现场确认设备停稳即可，停机不必经控制室安排",
+                "电气已关闸即可先拆，停机手续可后补"
+              ],
+              "answer": 0,
+              "explain": "须经控制室安排停机并协调电气断电关闸，现场确认关联设备已停稳后方可进入后续许可与作业。",
+              "clipNote": "弹出四选一；答对后显示两台停机确认体",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ01011",
+                  "MDPXZ01012"
+                ]
+              }
+            },
+            {
+              "id": "S01.OP2",
+              "order": 2,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "设备已停确认",
+              "guide": "点选须确认停稳的设备，全部点到。",
+              "prompt": "点选须停稳的设备",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01011",
+                  "label": "破碎机（确认已停）"
+                },
+                {
+                  "modelId": "MDPXZ01012",
+                  "label": "皮带机（确认已停）"
+                }
+              ],
+              "clipNote": "点破碎机、皮带机后两台均显示已停稳",
+              "unlockQuizId": "QH01",
+              "sceneReveal": "stopConfirm"
+            }
+          ],
+          "cameraId": "JWPXZ01007"
+        },
+        {
+          "id": "S02",
+          "title": "标示、许可与工器具",
+          "order": 2,
+          "manualRef": "手册 3.1.1⑥；3.6；3.4；5.2.2",
+          "risk": "区域未标示、许可或 PPE 不全；缺顶升或等长吊索时锥面与吊装失稳；焊割环衬吊耳未办热工许可。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "sceneProps": {
+            "showPermit": true,
+            "showToolsPallet": true
+          },
+          "operations": [
+            {
+              "id": "S02.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "四角警示牌",
+              "guide": "点选现场警示标识，全部落到地面，顺序不限。",
+              "prompt": "点选现场警示标识",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01031",
+                  "label": "西南角警示牌"
+                },
+                {
+                  "modelId": "MDPXZ01032",
+                  "label": "东南角警示牌"
+                },
+                {
+                  "modelId": "MDPXZ01033",
+                  "label": "东北角警示牌"
+                },
+                {
+                  "modelId": "MDPXZ01034",
+                  "label": "西北角警示牌"
+                }
+              ],
+              "clipNote": "点齐四角警示牌后落到地面"
+            },
+            {
+              "id": "S02.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "许可箱",
+              "guide": "打开许可箱，查看作业许可。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01037",
+                  "label": "许可箱"
+                }
+              ],
+              "clipNote": "点许可箱后箱盖打开，显示许可项",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ01035",
+                  "MDPXZ01036",
+                  "MDPXZ03057"
+                ]
+              },
+              "bindFlag": "permitOpen"
+            },
+            {
+              "id": "S02.OP3",
+              "order": 3,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "作业许可",
+              "guide": "作业许可都要勾选，漏一项不能完成。",
+              "prompt": "勾选作业许可",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01035",
+                  "label": "起重许可"
+                },
+                {
+                  "modelId": "MDPXZ01036",
+                  "label": "高处许可"
+                },
+                {
+                  "modelId": "MDPXZ03057",
+                  "label": "热工许可"
+                }
+              ],
+              "clipNote": "点起重许可、高处许可、热工许可后对应项打勾"
+            },
+            {
+              "id": "S02.OP4",
+              "order": 4,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "PPE",
+              "guide": "点齐规定的个体防护，顺序不限。",
+              "prompt": "点选个体防护",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01038",
+                  "label": "安全帽"
+                },
+                {
+                  "modelId": "MDPXZ01039",
+                  "label": "安全鞋"
+                },
+                {
+                  "modelId": "MDPXZ01040",
+                  "label": "防护眼镜"
+                },
+                {
+                  "modelId": "MDPXZ01041",
+                  "label": "手套"
+                }
+              ],
+              "clipNote": "点安全帽、安全鞋、防护眼镜、手套后各项穿戴示意（顺序不限）"
+            },
+            {
+              "id": "S02.OP5",
+              "order": 5,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "拆梁工器具",
+              "guide": "点选本步所需工装；勿点用途不符的工具。",
+              "prompt": "点选本步工装",
+              "targets": [
+                {
+                  "modelId": "GFPXZ03001",
+                  "label": "横梁液压顶升 G00612B"
+                },
+                {
+                  "modelId": "GFPXZ03002",
+                  "label": "液压扭矩扳手"
+                },
+                {
+                  "modelId": "GFPXZ02040",
+                  "label": "起重机吊索"
+                },
+                {
+                  "modelId": "TGPXZ03003",
+                  "label": "卸扣"
+                },
+                {
+                  "modelId": "GFPXZ02039",
+                  "label": "电焊机（焊吊耳）"
+                }
+              ],
+              "clipNote": "点正选工装后变绿；点相近干扰工具后闪红不计入",
+              "distractors": [
+                {
+                  "modelId": "GFPXZ01008",
+                  "label": "电焊机（工装台）"
+                },
+                {
+                  "modelId": "GFPXZ01009",
+                  "label": "管道扳手"
+                },
+                {
+                  "modelId": "GFPXZ01010",
+                  "label": "手电钻"
+                },
+                {
+                  "modelId": "TGPXZ01016",
+                  "label": "开口扳手"
+                }
+              ],
+              "sceneProps": {
+                "showToolsPallet": true
+              }
+            }
+          ],
+          "cameraId": "JWPXZ01007"
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "作业准备",
+      "order": 2,
+      "quizzes": [],
+      "steps": [
+        {
+          "id": "S03",
+          "title": "入口工况确认",
+          "order": 3,
+          "manualRef": "手册 5.2.1；表 2-4",
+          "risk": "未隔离或受料斗未清空即拆梁，锥面未松或积料超载会导致失稳坠物。",
+          "operations": [
+            {
+              "id": "S03.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q00",
+              "doneLabel": "Q00 入口",
+              "guide": "先明确停机隔离与受料斗清理完成后，才能组织拆横梁。",
+              "stem": "拆卸横梁部前，现场应同时满足哪一项？",
+              "options": [
+                "已停机隔离即可拆除，受料斗可边拆边清",
+                "破碎机已停机隔离，且受料斗已清理",
+                "受料斗已清空即可起吊，电气隔离可后补",
+                "可先松周圈螺栓助松锥面，故未隔离时也可拆螺栓起吊"
+              ],
+              "answer": 1,
+              "explain": "手册 5.2.1、表 2-4：拆除须在受料斗清理且破碎机停机隔离后进行；可先松周圈螺栓助松锥面，但不能未隔离就拆螺栓起吊。",
+              "clipNote": "弹出四选一；答对后进入清料，未通过不得系索顶升",
+              "veto": true
+            }
+          ],
+          "cameraId": "JWPXZ01008"
+        },
+        {
+          "id": "S04",
+          "title": "清理横梁帽与臂料仓",
+          "order": 4,
+          "manualRef": "手册 3.2；5.2.1；5.2.7",
+          "risk": "料仓积料未清净，吊耳不可见；残料最多约 10 t，起吊易超载。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S04.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿凿子",
+              "guide": "点选清料工具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ03004",
+                  "label": "凿子"
+                }
+              ],
+              "clipNote": "点凿子后该件离台，右栏显示当前持有凿子"
+            },
+            {
+              "id": "S04.OP2",
+              "order": 2,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "料仓清料",
+              "guide": "点选积料并清除，直至吊耳露出。",
+              "prompt": "点选积料",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03007",
+                  "label": "横梁帽料仓积料"
+                },
+                {
+                  "modelId": "MDPXZ03008",
+                  "label": "臂衬板料仓积料"
+                }
+              ],
+              "clipNote": "点帽料仓积料后积料消失露出帽吊耳；点臂料仓积料后露出两侧臂吊耳",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ03009",
+                  "MDPXZ03010",
+                  "MDPXZ03011"
+                ]
+              },
+              "requireToolId": "TGPXZ03004"
+            }
+          ],
+          "cameraId": "JWPXZ03001",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "title": "横梁总成拆除",
+      "order": 3,
+      "quizzes": [
+        {
+          "id": "pxz-beam-p03",
+          "title": "拆吊 阶段随堂测"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S05",
+          "title": "顶升装置接装",
+          "order": 5,
+          "manualRef": "手册 5.2.2（1）；附件 7",
+          "risk": "未检查油缸行程与压力即拆栓或起吊，锥面易咬死、失稳。",
+          "operations": [
+            {
+              "id": "S05.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿顶升",
+              "guide": "点选顶升工装。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ03001",
+                  "label": "横梁液压顶升 G00612B"
+                }
+              ],
+              "clipNote": "点顶升装置后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S05.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "接顶升",
+              "guide": "持顶升工装点选接口，接好后检查行程与压力。",
+              "requireToolId": "GFPXZ03001",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03014",
+                  "label": "顶升装置接口"
+                }
+              ],
+              "clipNote": "点接口后油缸与软管接上，压力正常指示亮"
+            }
+          ],
+          "cameraId": "JWPXZ03001",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S06",
+          "title": "回转吊与等长吊索",
+          "order": 6,
+          "manualRef": "手册 5.2.2（2）；3.3",
+          "risk": "吊钩不对中或吊索不等长，起吊斜拉碰撞中架体。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S06.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "吊钩对中",
+              "guide": "点选起重设备，使吊钩对中。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03052",
+                  "label": "回转吊"
+                }
+              ],
+              "clipNote": "点回转吊后吊钩移到横梁帽正上方，对中准星合上",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ03012"
+                ]
+              }
+            },
+            {
+              "id": "S06.OP2",
+              "order": 2,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "等长吊索",
+              "guide": "点选吊点，系上等长吊索并加护角。",
+              "prompt": "点选吊点并系索",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03010",
+                  "label": "左臂吊耳"
+                },
+                {
+                  "modelId": "MDPXZ03011",
+                  "label": "右臂吊耳"
+                }
+              ],
+              "clipNote": "点左、右臂吊耳后等长吊索系上，护角出现",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ03053"
+                ]
+              }
+            }
+          ],
+          "cameraId": "JWPXZ03001"
+        },
+        {
+          "id": "S07",
+          "title": "拆连接螺栓",
+          "order": 7,
+          "manualRef": "手册 5.2.2（3）",
+          "risk": "未接顶升即拆完螺栓或硬拽锥面，损伤锥面或失稳。",
+          "operations": [
+            {
+              "id": "S07.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿扭矩扳手",
+              "guide": "点选扭矩工具。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ03002",
+                  "label": "液压扭矩扳手"
+                }
+              ],
+              "clipNote": "点液压扭矩扳手后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S07.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "拆 M80",
+              "guide": "持扳手点选周圈连接件，逐个卸下。",
+              "requireToolId": "GFPXZ03002",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03015",
+                  "label": "横梁连接螺栓 G0062-17"
+                }
+              ],
+              "clipNote": "点周圈螺栓后螺栓逐个卸下"
+            },
+            {
+              "id": "S07.OP3",
+              "order": 3,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q06",
+              "doneLabel": "Q06 锥面",
+              "guide": "判断锥面咬死时应如何松开。",
+              "stem": "横梁与上架体锥面咬死，正确松开方式？",
+              "options": [
+                "先松周圈螺栓后，用起重机上提挣开锥面",
+                "顶升接好后先试吊，锥面不开再用油缸顶",
+                "用横梁液压顶升装置顶开锥面后再垂直起吊",
+                "拆尽连接螺栓后直接垂直起吊，油缸仅作保险"
+              ],
+              "answer": 2,
+              "explain": "手册 5.2.2：用 G00612B 顶开锥面后再垂直起吊；不得用起重机上提挣开，也不得拆完螺栓直接起吊。",
+              "clipNote": "弹出四选一；答对后可进入顶开起吊"
+            }
+          ],
+          "cameraId": "JWPXZ03001",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S08",
+          "title": "顶开锥面、起吊与落木垛",
+          "order": 8,
+          "manualRef": "手册 5.2.2（4）（5）（6）；3.3",
+          "risk": "吊物下方站人、未计残料、斜拉或落点不当，可坠物、碰撞或损伤加工面。",
+          "operations": [
+            {
+              "id": "S08.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "顶开锥面",
+              "guide": "点选顶升，顶开配合面。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03014",
+                  "label": "顶升装置接口"
+                }
+              ],
+              "clipNote": "点顶升油缸后锥面分开，缝可见",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ03018"
+                ]
+              }
+            },
+            {
+              "id": "S08.OP2",
+              "order": 2,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q07",
+              "doneLabel": "Q07 起吊",
+              "guide": "起吊前核算重量并确认下方禁区无人。",
+              "stem": "起吊横梁时重量与现场纪律，哪项正确？",
+              "options": [
+                "按净重约 34 t 核算，臂内残料可不计；下方及轨迹严禁站人",
+                "按约 34 t 加残料核算；指挥可在吊物下方观察是否水平",
+                "按约 44 t 固定值核算即可，残料变化不必计；下方禁区无人",
+                "按约 34 t 另加臂内残料（最多 10 t）核算；下方及轨迹严禁站人"
+              ],
+              "answer": 3,
+              "explain": "手册 5.2.1、3.3：重量约 33 775.7 kg，臂内残料最多加 10 t；下方及轨迹严禁站人。",
+              "clipNote": "弹出四选一；答错考核终止",
+              "veto": true
+            },
+            {
+              "id": "S08.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "起吊",
+              "guide": "点选起重设备起升，保持水平垂直上升。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03052",
+                  "label": "回转吊"
+                }
+              ],
+              "clipNote": "点回转吊起升后横梁水平垂直上升，离开上架体"
+            },
+            {
+              "id": "S08.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "落木垛",
+              "guide": "点选存放位置，将部件水平落下。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03021",
+                  "label": "横梁木垛"
+                }
+              ],
+              "clipNote": "点木垛后横梁水平落到木垛上并脱钩",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ03020"
+                ]
+              }
+            }
+          ],
+          "cameraId": "JWPXZ03003"
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "title": "检查与判废",
+      "order": 4,
+      "quizzes": [],
+      "steps": [
+        {
+          "id": "S09",
+          "title": "锥面与横梁本体检查",
+          "order": 9,
+          "manualRef": "手册 5.2.3",
+          "risk": "锥面损伤会导致横梁下沉、螺栓松动；帽止口损伤须更换。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S09.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "本体检查",
+              "guide": "点选关键检查部位，查看压痕、裂纹与配合面。",
+              "prompt": "点选关键检查部位",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03022",
+                  "label": "横梁锥面"
+                },
+                {
+                  "modelId": "MDPXZ03046",
+                  "label": "上架体锥形座"
+                },
+                {
+                  "modelId": "MDPXZ03023",
+                  "label": "横梁臂"
+                },
+                {
+                  "modelId": "MDPXZ03024",
+                  "label": "横梁帽止口"
+                }
+              ],
+              "clipNote": "点横梁锥面后特写已有压痕与接触不均；点上架体锥面后特写锈蚀与接触痕迹；点臂后特写裂纹冲刷示意；点止口后特写配合面与毛刺"
+            }
+          ],
+          "cameraId": "JWPXZ03003"
+        },
+        {
+          "id": "S10",
+          "title": "轴承、密封与衬板判废",
+          "order": 10,
+          "manualRef": "手册 5.2.3；表 8-1",
+          "risk": "超限件回装会导致轴承过热、密封失效或衬板脱落。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S10.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "易损件检查",
+              "guide": "点选关键检查部位，查看间隙、密封与衬板状态。",
+              "prompt": "点选关键检查部位",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03025",
+                  "label": "关节轴承间隙测点"
+                },
+                {
+                  "modelId": "MDPXZ03034",
+                  "label": "L 型骨架密封"
+                },
+                {
+                  "modelId": "MDPXZ03029",
+                  "label": "防尘罩"
+                },
+                {
+                  "modelId": "MDPXZ03026",
+                  "label": "臂衬板"
+                },
+                {
+                  "modelId": "MDPXZ03027",
+                  "label": "环衬板（代表）"
+                },
+                {
+                  "modelId": "MDPXZ03045",
+                  "label": "双头螺柱 G0062-7"
+                }
+              ],
+              "clipNote": "点测点后特写间隙 1～1.14 mm 标尺（最大 3.71 mm）；点密封、防尘罩后特写已有老化破损；点臂衬、环衬后特写已有磨损裂纹；点螺柱后特写螺纹伸长检查"
+            },
+            {
+              "id": "S10.OP2",
+              "order": 2,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q10",
+              "doneLabel": "Q10 判废",
+              "guide": "按检查结果选择正确处置。",
+              "stem": "检查发现衬板开裂或轴承间隙超限时，正确做法是？",
+              "options": [
+                "超限件按判废更换；M80 螺柱重要部位不得重复使用",
+                "衬板开裂须换，轴承间隙超限可修刮后回装",
+                "轴承超限须换，M80 螺柱检查无损伤可重复使用",
+                "密封老化须换，衬板开裂可继续用到下次大修"
+              ],
+              "answer": 0,
+              "explain": "手册 5.2.3、表 8-1：超限更换；M80 螺柱重要部位不得重复使用。",
+              "clipNote": "弹出四选一；答对后进入木垛子件更换"
+            }
+          ],
+          "cameraId": "JWPXZ03003"
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "title": "木垛子件",
+      "order": 5,
+      "quizzes": [
+        {
+          "id": "pxz-beam-p05",
+          "title": "轴承密封 阶段随堂测"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S11",
+          "title": "拆横梁帽与防尘压环",
+          "order": 11,
+          "manualRef": "手册 5.2.5（1）～（3）",
+          "risk": "未拆帽即拆臂衬或钢套，顺序错误损坏止口与压环。",
+          "operations": [
+            {
+              "id": "S11.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "吊横梁帽",
+              "guide": "点选上部罩件并吊离。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03028",
+                  "label": "横梁帽"
+                }
+              ],
+              "clipNote": "点横梁帽后帽从止口吊离，放到木垛侧"
+            },
+            {
+              "id": "S11.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆防尘罩",
+              "guide": "点选防尘件并取下。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03029",
+                  "label": "防尘罩"
+                }
+              ],
+              "clipNote": "点防尘罩后罩体取下，钢套区域露出"
+            },
+            {
+              "id": "S11.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆压环",
+              "guide": "点选压紧件并取下。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03030",
+                  "label": "压环"
+                }
+              ],
+              "clipNote": "点压环后螺栓松开，压环取下"
+            }
+          ],
+          "cameraId": "JWPXZ03003"
+        },
+        {
+          "id": "S12",
+          "title": "拆出关节轴承与横梁钢套",
+          "order": 12,
+          "manualRef": "手册 5.2.5（4）～（6）及清洁去毛刺",
+          "risk": "未清油脂或未去毛刺即回装，压环拧紧不均会导致轴承总成偏斜或未压紧。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S12.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "清钢套区油脂",
+              "guide": "点选横梁钢套区域外层残留润滑脂并清除。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03031",
+                  "label": "横梁钢套"
+                }
+              ],
+              "clipNote": "点横梁钢套后外层油脂消失，配合面露出"
+            },
+            {
+              "id": "S12.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "抽出钢套",
+              "guide": "点选配合套件并抽出。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03031",
+                  "label": "横梁钢套"
+                }
+              ],
+              "clipNote": "点钢套后钢套与关节轴承一并从横梁内孔抽出"
+            },
+            {
+              "id": "S12.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "取轴承",
+              "guide": "点选轴承，从套件宽口取出。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03032",
+                  "label": "关节轴承"
+                }
+              ],
+              "clipNote": "点关节轴承后轴承从钢套宽口取出"
+            },
+            {
+              "id": "S12.OP4",
+              "order": 4,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "清洁去毛刺",
+              "guide": "点选待清洁的配合面并去毛刺。",
+              "prompt": "点选待清洁配合面",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03031",
+                  "label": "横梁钢套"
+                },
+                {
+                  "modelId": "MDPXZ03055",
+                  "label": "横梁内孔"
+                }
+              ],
+              "clipNote": "点钢套后内孔与外圆污垢毛刺清除；点横梁内孔后孔壁清洁"
+            }
+          ],
+          "cameraId": "JWPXZ03003"
+        },
+        {
+          "id": "S13",
+          "title": "更换 L 型骨架密封",
+          "order": 13,
+          "manualRef": "手册 5.2.6；4.6",
+          "risk": "横梁未吊出或钢套未拆就换密封，无法正确安装唇口；密封干装会导致漏脂。",
+          "operations": [
+            {
+              "id": "S13.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆压板",
+              "guide": "点选压紧件，取下旧密封。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03033",
+                  "label": "压板"
+                }
+              ],
+              "clipNote": "点压板后螺钉松开，旧密封取下"
+            },
+            {
+              "id": "S13.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "清洁安装面",
+              "guide": "点选密封安装面并清洁。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03056",
+                  "label": "密封安装面"
+                }
+              ],
+              "clipNote": "点安装面后污垢清除，金属面露出"
+            },
+            {
+              "id": "S13.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿润滑脂",
+              "guide": "点选润滑材料。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ03058",
+                  "label": "润滑脂"
+                }
+              ],
+              "clipNote": "点润滑脂后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S13.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "涂脂装密封",
+              "guide": "持润滑材料点选待装密封件，涂脂后按垫片、压板顺序压上，禁止干装。",
+              "requireToolId": "TGPXZ03058",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03034",
+                  "label": "L 型骨架密封"
+                }
+              ],
+              "clipNote": "点新密封后涂油脂，垫片与压板依次压上"
+            },
+            {
+              "id": "S13.OP5",
+              "order": 5,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q13",
+              "doneLabel": "Q13 唇口",
+              "guide": "确认密封安装要点。",
+              "stem": "更换横梁 L 型骨架密封时，哪项正确？",
+              "options": [
+                "唇口方向随安装方便确定，压板对角点焊防松",
+                "唇口方向正确、无扭曲，压板压紧均匀",
+                "唇口允许少量扭曲，只要涂脂充分",
+                "先装压板再塞入密封，唇口朝向钢套宽口"
+              ],
+              "answer": 1,
+              "explain": "手册 5.2.6：唇口方向正确、无扭曲，压板压紧均匀；不得点焊压板或先装压板再塞密封。",
+              "clipNote": "弹出四选一；答对后密封保持压紧"
+            }
+          ],
+          "cameraId": "JWPXZ03003",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S14",
+          "title": "回装关节轴承与横梁钢套",
+          "order": 14,
+          "manualRef": "手册 5.2.5 回装段",
+          "risk": "未去毛刺或压环拧紧不均会导致轴承总成偏斜或未压紧。",
+          "operations": [
+            {
+              "id": "S14.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装入轴承",
+              "guide": "点选轴承，从宽口装入套件。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03032",
+                  "label": "关节轴承"
+                }
+              ],
+              "clipNote": "点关节轴承后轴承从钢套宽口装入"
+            },
+            {
+              "id": "S14.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "回装钢套",
+              "guide": "点选套件，装入内孔并贴紧支撑面。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03031",
+                  "label": "横梁钢套"
+                }
+              ],
+              "clipNote": "点钢套后钢套装入横梁内孔，下端面贴紧支撑环，键固定"
+            },
+            {
+              "id": "S14.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "压紧压环",
+              "guide": "点选压紧件并均匀拧紧。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03030",
+                  "label": "压环"
+                }
+              ],
+              "clipNote": "点压环后螺栓均匀拧紧，防止轴承总成偏斜"
+            },
+            {
+              "id": "S14.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "回装防尘罩",
+              "guide": "点选防尘件并装回。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03029",
+                  "label": "防尘罩"
+                }
+              ],
+              "clipNote": "点防尘罩后罩体装回钢套上方"
+            }
+          ],
+          "cameraId": "JWPXZ03003"
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "title": "横梁帽、臂衬与环衬",
+      "order": 6,
+      "quizzes": [],
+      "steps": [
+        {
+          "id": "S15",
+          "title": "拆卸横梁臂衬板",
+          "order": 15,
+          "manualRef": "手册 5.2.7（1）",
+          "risk": "未先拆帽即拆臂衬损伤止口；斜吊或碰撞导致衬板坠物、螺纹拉毛。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S15.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿扳手",
+              "guide": "点选扭矩工具。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ03002",
+                  "label": "液压扭矩扳手"
+                }
+              ],
+              "clipNote": "点液压扭矩扳手后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S15.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "拆臂衬螺母",
+              "guide": "持扳手点选衬板连接螺母与垫圈。",
+              "requireToolId": "GFPXZ03002",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03035",
+                  "label": "臂衬板螺母 M90"
+                }
+              ],
+              "clipNote": "点螺母后 M90 螺母与垫圈卸下"
+            },
+            {
+              "id": "S15.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆臂衬螺栓",
+              "guide": "点选衬板连接螺栓并抽出。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03036",
+                  "label": "臂衬板连接螺栓"
+                }
+              ],
+              "clipNote": "点螺栓后 G0062-3 抽出"
+            },
+            {
+              "id": "S15.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "吊出臂衬",
+              "guide": "点选衬板吊点，垂直吊出。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03026",
+                  "label": "臂衬板"
+                }
+              ],
+              "clipNote": "点臂衬板后衬板垂直吊离横梁臂"
+            }
+          ],
+          "cameraId": "JWPXZ03003",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S16",
+          "title": "回装臂衬与横梁帽",
+          "order": 16,
+          "manualRef": "手册 5.2.7（2）",
+          "risk": "止口毛刺未除则帽偏斜；未先穿螺栓即吊衬，衬板偏斜、M90 受力不均。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S16.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "清理臂面",
+              "guide": "点选待装部位并清理。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03023",
+                  "label": "横梁臂"
+                }
+              ],
+              "clipNote": "点横梁臂后污垢清除，臂孔露出"
+            },
+            {
+              "id": "S16.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "先装臂衬螺栓",
+              "guide": "点选连接螺栓，先穿入臂孔。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03036",
+                  "label": "臂衬板连接螺栓"
+                }
+              ],
+              "clipNote": "点螺栓后螺栓先穿入臂孔，待衬板引导"
+            },
+            {
+              "id": "S16.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "检查止口",
+              "guide": "点选配合止口并去除毛刺。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03024",
+                  "label": "横梁帽止口"
+                }
+              ],
+              "clipNote": "点止口后毛刺清除，止口露出金属本色"
+            },
+            {
+              "id": "S16.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "吊入臂衬",
+              "guide": "点选衬板吊装穿孔就位。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03026",
+                  "label": "臂衬板"
+                }
+              ],
+              "clipNote": "点臂衬后衬板吊入穿孔，螺栓引导对准"
+            },
+            {
+              "id": "S16.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "帽落止口",
+              "guide": "点选上部罩件，水平落到止口。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03028",
+                  "label": "横梁帽"
+                }
+              ],
+              "clipNote": "点横梁帽后罩件水平落到止口"
+            }
+          ],
+          "cameraId": "JWPXZ03003"
+        },
+        {
+          "id": "S17",
+          "title": "拆首块环衬板",
+          "order": 17,
+          "manualRef": "手册 5.2.8（1）～（5）",
+          "risk": "未办热工许可或未焊吊耳即起吊，或螺栓方向错误损伤环衬孔。",
+          "operations": [
+            {
+              "id": "S17.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆环衬螺母",
+              "guide": "点选环衬连接螺母与垫圈。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03037",
+                  "label": "环衬板螺母 M36"
+                }
+              ],
+              "clipNote": "点螺母后 M36 螺母与垫圈卸下"
+            },
+            {
+              "id": "S17.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "焊吊耳",
+              "guide": "点选焊位，焊上吊耳。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03038",
+                  "label": "环衬板焊接吊耳"
+                }
+              ],
+              "clipNote": "点焊位后吊耳焊在环衬板中心",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ03038"
+                ]
+              }
+            },
+            {
+              "id": "S17.OP3",
+              "order": 3,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q16",
+              "doneLabel": "Q16 顺序",
+              "guide": "确认首块环衬拆除顺序。",
+              "stem": "拆除环衬板时，正确顺序是？",
+              "options": [
+                "拆螺母后直接起吊，现场原厂吊耳可继续用",
+                "先焊吊耳再拆螺母，螺栓从顶部向下打出",
+                "先拆螺母，中心焊接吊耳，自下向上推螺栓后再吊出",
+                "保留旧焊耳，拆螺母后从顶部打出螺栓再吊"
+              ],
+              "answer": 2,
+              "explain": "手册 5.2.8：拆螺母后在中心焊接吊耳，自下向上推螺栓，再起吊。",
+              "clipNote": "弹出四选一；答对后可推栓吊出"
+            },
+            {
+              "id": "S17.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "吊出首块",
+              "guide": "点选首块衬板，推栓后垂直吊离。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03039",
+                  "label": "环衬板（首块）"
+                }
+              ],
+              "clipNote": "点首块后螺栓自下推出，衬板垂直离开横梁"
+            }
+          ],
+          "cameraId": "JWPXZ03004"
+        },
+        {
+          "id": "S18",
+          "title": "拆除其余环衬板",
+          "order": 18,
+          "manualRef": "手册 5.2.8（5）",
+          "risk": "其余环衬未拆净即回装，螺栓孔对不齐。",
+          "operations": [
+            {
+              "id": "S18.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆其余环衬",
+              "guide": "点选其余衬板，按首块同样套路拆除至全部吊离。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03040",
+                  "label": "环衬板（其余）"
+                }
+              ],
+              "clipNote": "点其余环衬后按焊耳—推栓—吊出短动画拆至清空"
+            }
+          ],
+          "cameraId": "JWPXZ03004"
+        },
+        {
+          "id": "S19",
+          "title": "回装首块环衬板",
+          "order": 19,
+          "manualRef": "手册 5.2.8（6）",
+          "risk": "未焊吊耳或未先装螺栓即吊装，螺栓无法穿过横梁孔。",
+          "operations": [
+            {
+              "id": "S19.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "清理配合面",
+              "guide": "点选配合面并清理。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03041",
+                  "label": "环衬配合面"
+                }
+              ],
+              "clipNote": "点配合面后污垢清除，金属面露出"
+            },
+            {
+              "id": "S19.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "焊吊耳",
+              "guide": "点选焊位，焊上吊耳。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03038",
+                  "label": "环衬板焊接吊耳"
+                }
+              ],
+              "clipNote": "点焊位后吊耳焊在回装首块中心",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ03038"
+                ]
+              }
+            },
+            {
+              "id": "S19.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装首块",
+              "guide": "先点选螺栓，再点选首块吊装穿孔就位。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03042",
+                  "label": "环衬板（回装·首块）"
+                }
+              ],
+              "clipNote": "点首块后螺栓先装、衬板吊入并引导螺栓穿过横梁孔"
+            }
+          ],
+          "cameraId": "JWPXZ03004"
+        },
+        {
+          "id": "S20",
+          "title": "回装其余环衬板并割吊耳",
+          "order": 20,
+          "manualRef": "手册 5.2.8（6）",
+          "risk": "未全部就位即拧螺母，或焊耳未割除刮碰物料。",
+          "operations": [
+            {
+              "id": "S20.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装其余环衬",
+              "guide": "点选其余衬板就位，全部就位后再按扭矩紧固。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03043",
+                  "label": "环衬板（回装·其余）"
+                }
+              ],
+              "clipNote": "点其余环衬后焊耳并吊入就位，全部就位后螺母垫圈按扭矩拧紧"
+            },
+            {
+              "id": "S20.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "割吊耳",
+              "guide": "点选焊接吊耳，割除至表面无残留。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03044",
+                  "label": "待割焊接吊耳"
+                }
+              ],
+              "clipNote": "点焊耳后割除，环衬表面无残留"
+            }
+          ],
+          "cameraId": "JWPXZ03004"
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "title": "横梁总成回装",
+      "order": 7,
+      "quizzes": [
+        {
+          "id": "pxz-beam-p07",
+          "title": "回装 阶段随堂测"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S21",
+          "title": "确认螺柱与锥面准备",
+          "order": 21,
+          "manualRef": "手册 5.2.4（1）（2）",
+          "risk": "螺柱不到位或横梁、上架体锥面有异物未涂防卡剂，落座偏斜、间隙不均。",
+          "operations": [
+            {
+              "id": "S21.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "螺柱到位",
+              "guide": "点选螺柱，确认已安装到位。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03045",
+                  "label": "双头螺柱 G0062-7"
+                }
+              ],
+              "clipNote": "点螺柱后螺柱显示已拧入上架体"
+            },
+            {
+              "id": "S21.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿防卡剂",
+              "guide": "点选防卡剂。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ03006",
+                  "label": "防卡剂"
+                }
+              ],
+              "clipNote": "点防卡剂后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S21.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "涂上架体锥面",
+              "guide": "持防卡剂点选上架体锥形配合面，清洁后涂一薄层。",
+              "requireToolId": "TGPXZ03006",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03046",
+                  "label": "上架体锥形座"
+                }
+              ],
+              "clipNote": "点上架体锥形座后污垢清除并出现薄层防卡剂"
+            },
+            {
+              "id": "S21.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "涂横梁锥面",
+              "guide": "持防卡剂点选横梁锥形配合面，清洁后涂一薄层。",
+              "requireToolId": "TGPXZ03006",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03022",
+                  "label": "横梁锥面"
+                }
+              ],
+              "clipNote": "点横梁锥面后污垢清除并出现薄层防卡剂"
+            }
+          ],
+          "cameraId": "JWPXZ03002",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S22",
+          "title": "吊装落座与对孔",
+          "order": 22,
+          "manualRef": "手册 5.2.4（3）（4）",
+          "risk": "未再系等长吊索、吊钩不对中或落座过快，碰撞螺柱或锥面拉毛。",
+          "operations": [
+            {
+              "id": "S22.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "等长吊索",
+              "guide": "点选吊点，系上等长吊索并加护角。",
+              "prompt": "点选吊点并系索",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03010",
+                  "label": "左臂吊耳"
+                },
+                {
+                  "modelId": "MDPXZ03011",
+                  "label": "右臂吊耳"
+                }
+              ],
+              "clipNote": "点左、右臂吊耳后等长吊索系上，护角出现",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ03053"
+                ]
+              }
+            },
+            {
+              "id": "S22.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "吊钩对中",
+              "guide": "点选起重设备，使吊钩对中并确认水平。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03052",
+                  "label": "回转吊"
+                }
+              ],
+              "clipNote": "点回转吊后吊钩在帽正上方，横梁保持水平"
+            },
+            {
+              "id": "S22.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "落座对孔",
+              "guide": "点选螺孔，缓慢落座使螺柱对齐。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03047",
+                  "label": "上架体螺孔"
+                }
+              ],
+              "clipNote": "点螺孔后横梁落到上架体，螺柱穿过对应孔"
+            }
+          ],
+          "cameraId": "JWPXZ03002"
+        },
+        {
+          "id": "S23",
+          "title": "落座后水平与法兰间隙",
+          "order": 23,
+          "manualRef": "手册 5.2.4（5）",
+          "risk": "横梁不水平即拧 M80，圆周间隙无法均匀。",
+          "operations": [
+            {
+              "id": "S23.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿塞尺",
+              "guide": "点选测量工具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ03005",
+                  "label": "塞尺"
+                }
+              ],
+              "clipNote": "点塞尺后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S23.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "测间隙",
+              "guide": "持测量工具点选间隙测点，确认水平。",
+              "requireToolId": "TGPXZ03005",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03048",
+                  "label": "法兰间隙测点"
+                }
+              ],
+              "clipNote": "点法兰间隙后显示圆周测点读数，横梁水平指示亮"
+            }
+          ],
+          "cameraId": "JWPXZ03002",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S24",
+          "title": "M80 螺母紧固",
+          "order": 24,
+          "manualRef": "手册 5.2.4（6）；4.1；表 4-1",
+          "risk": "一次拧死导致横梁偏斜；未按对称交叉则间隙不均。",
+          "operations": [
+            {
+              "id": "S24.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿扭矩扳手",
+              "guide": "点选扭矩工具。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ03002",
+                  "label": "液压扭矩扳手"
+                }
+              ],
+              "clipNote": "点液压扭矩扳手后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S24.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "装 M80 螺母",
+              "guide": "持扳手点选螺母与垫圈。",
+              "requireToolId": "GFPXZ03002",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03049",
+                  "label": "M80 螺母垫圈"
+                }
+              ],
+              "clipNote": "点螺母后垫圈与螺母装上法兰"
+            },
+            {
+              "id": "S24.OP3",
+              "order": 3,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q23",
+              "doneLabel": "Q23 四阶段",
+              "guide": "选择 M80 正确紧固方法。",
+              "stem": "横梁 M80 螺栓正确紧固方法？",
+              "options": [
+                "25% → 50% → 75% → 100%，对角交叉",
+                "75% → 100% 两阶段对角拧死",
+                "100% 一次到位后，再顺时针逐个复核",
+                "50% → 75% → 100% → 顺时针逐个复核，对称交叉"
+              ],
+              "answer": 3,
+              "explain": "手册 4.1：四阶段 50%→75%→100%→顺时针逐个复核，对称交叉；扭矩见表 4-1。",
+              "clipNote": "弹出四选一；答对后螺栓按四阶段拧到规定扭矩并做标记"
+            }
+          ],
+          "cameraId": "JWPXZ03002",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S25",
+          "title": "圆周间隙复核",
+          "order": 25,
+          "manualRef": "手册 5.2.4（7）；4.1.1",
+          "risk": "圆周间隙不均表示横梁未坐实，运行中螺栓易松。",
+          "operations": [
+            {
+              "id": "S25.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿塞尺",
+              "guide": "点选测量工具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ03005",
+                  "label": "塞尺"
+                }
+              ],
+              "clipNote": "点塞尺后该件离台，右栏显示当前持有"
+            },
+            {
+              "id": "S25.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "圆周测间隙",
+              "guide": "持测量工具沿圆周点选间隙测点。",
+              "requireToolId": "TGPXZ03005",
+              "targets": [
+                {
+                  "modelId": "MDPXZ03048",
+                  "label": "法兰间隙测点"
+                }
+              ],
+              "clipNote": "点测点后圆周各点读数显示均匀"
+            }
+          ],
+          "cameraId": "JWPXZ03002",
+          "sceneProps": {
+            "showToolsPallet": true
+          }
+        },
+        {
+          "id": "S26",
+          "title": "复紧计划与完工移交",
+          "order": 26,
+          "manualRef": "手册 4.1.1；2.3 H5",
+          "risk": "漏做 24 h 与 1 周复紧，锥面沉降后螺栓松动。",
+          "operations": [
+            {
+              "id": "S26.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q25",
+              "doneLabel": "Q25 复紧",
+              "guide": "确认横梁螺栓复紧节点。",
+              "stem": "横梁 M80 安装后，复紧应如何安排？",
+              "options": [
+                "运行 24 h 复紧一次，运行 1 周后再复紧一次",
+                "试车结束复紧一次即可",
+                "运行 8 h 与 24 h 各复紧一次",
+                "运行 1 周复紧一次，24 h 节点可取消"
+              ],
+              "answer": 0,
+              "explain": "手册 4.1.1：运行 24 h 复紧一次，运行 1 周后再复紧一次。",
+              "clipNote": "弹出四选一；答对后移交记录保持"
+            }
+          ],
+          "cameraId": "JWPXZ01007"
+        }
+      ]
+    }
+  ]
+}

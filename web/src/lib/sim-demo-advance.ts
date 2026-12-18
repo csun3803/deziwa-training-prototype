@@ -53,6 +53,9 @@ export function demoPackAdvanceAction(
     return { type: "none" };
   }
   if (isSceneMultiSelect(op)) {
+    if (op.requireToolId && state.tool !== op.requireToolId) {
+      return { type: "pick", id: op.requireToolId };
+    }
     const ids = resolveTargets(step.id, op, idx, step)
       .map((t) => t.modelId)
       .filter(Boolean) as string[];

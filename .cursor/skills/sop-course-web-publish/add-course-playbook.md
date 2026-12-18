@@ -1,22 +1,23 @@
 # 在现有项目上新增一门课程（以 `pxz-annual` 为范本）
 
-阶段 **C** 冻结后再做本清单。**新课默认 = 在 `web/` 上再挂一门课**，不是从零搭平台。
+阶段 **A** 导出且你确认进三维/挂课后做本清单（**与 B 默认同步**，不必等 C 冻结）。**新课默认 = 在 `web/` 上再挂一门课**，不是从零搭平台。
 
-## 0. 进入 D 前
+## 0. 进入 B+D 前
 
 - [ ] `python docs/validate_all.py` 通过（entity ↔ Pack ↔ how）
-- [ ] 你已确认：**可挂课**（脚本 / OP 不再大改）
-- [ ] 已定 **courseId**（kebab，如 `pxz-annual`、`sop-pxz-concave`），与路由 `/course/:id`、`/sim/:id` 一致
+- [ ] 手册对应已做过；你已确认：**可进三维** / **可挂课** / **一起做**
+- [ ] 已定 **courseId**（kebab，如 `pxz-concave`、`pxz-beam`），与路由 `/course/:id`、`/sim/:id` 一致
 - [ ] 已定 **仿真壳层策略**（见 §4）：旋回同款 pack 引擎 vs 旧版 `SimPage` 简化三维
 
 ---
 
-## 1. 内容真源（阶段 C 产出，D 只绑定）
+## 1. 内容真源（阶段 A 产出，B+D 绑定；对照期回写走 C）
 
-| 产物 | 旋回范例 | 新课通常位置 |
+| 产物 | 定锥范例（推荐对照） | 新课通常位置 |
 |---|---|---|
-| 步骤 / OP 实体 | `docs/sop-course-entity-s01-s10.json` | `docs/sop-course-entity-*.json` |
-| 课包（sections、operations、scoring） | `web/src/data/pxzAnnualPack.ts` | `web/src/data/<slug>Pack.ts` |
+| 步骤 / OP 实体 | `docs/旋回破碎机定锥衬板更换/sop-course-entity-concave.json` | `docs/<课程名>/sop-course-entity-*.json` |
+| 人读 md + xlsx | `docs/旋回破碎机定锥衬板更换/旋回破碎机定锥衬板更换-S01-S16-课程脚本/` | `docs/<课程名>/<批次>-课程脚本/` |
+| 课包（sections、operations、scoring） | `web/src/data/pxzConcavePack.ts` | `web/src/data/<slug>Pack.ts` |
 | 浮层单选题兜底（可选） | `web/src/data/pxzQuizBank.ts` | 同课 `*QuizBank.ts` 或 pack 内嵌 stem |
 | 步骤 overlay（无 pack 回落） | `web/src/data/pxzAnnual.ts` | 仅旋回类引擎需要；见 `docs/runtime-config-gap.md` |
 | 机位 / 模型主数据 | `web/src/data/pxzPipelineIds.ts` | 新课三维编号表 |
@@ -25,12 +26,13 @@ Pack 与实体字段同步（旋回管线）：
 
 ```powershell
 cd d:\My\dsy\dzw-px
-node scripts\sync-entity-pipeline.mjs
 python docs\sync_entity_pack_fields.py
 python docs\validate_all.py
 ```
 
-课包结构要点（对照 `PXZ_ANNUAL_PACK`）：
+同步说明见各课 `docs/<课程名>/entity-sync.md`（含 `_gen_*_pipeline_ids.py`）。`migrate*Pack` 会从种子重灌 Pack；改课后清浏览器培训 localStorage 或硬刷新管理端。
+
+课包结构要点（对照 `PXZ_CONCAVE_PACK` 或 `PXZ_ANNUAL_PACK`）：
 
 - `sections[].title` ↔ 管理端 / 学员端「章」
 - `sections[].phaseId` ↔ 演示阶段分组（`phase-quiz.ts`）
@@ -82,26 +84,37 @@ python docs\validate_all.py
 
 | 类型 | 路由 | 实现 |
 |---|---|---|
-| 旋回类 pack 引擎（演示/练习/考核三模式） | `/sim/pxz-annual?mode=demo\|practice\|exam` | `SimPage` → `PxzAnnualPage` |
-| 旧原型三维（衬板/认知） | `/sim/liner`, `/sim/cogn` | `SimPage` → `SagSimPage` |
+| Pack 引擎（演示/练习/考核） | `/sim/<courseId>?mode=…` | `SimPage` → `PxzAnnualPage`（`courseId` 驱动 pack） |
+| 年度旋回 | `/sim/pxz-annual` | 同上（引擎内仍有年度回落，见 `runtime-config-gap.md`） |
+| 已定锥 B 课 | `/sim/pxz-concave` | 同上 |
+| 已定横梁 B 课 | `/sim/pxz-beam` | 同上 |
+| 旧原型三维 | `/sim/liner`, `/sim/cogn` | `SagSimPage` |
 
-**第二门「旋回同款」课当前不能仅靠 seed**：`PxzAnnualPage`、`session.pxzPractice` / `pxzDemo`、`phase-quiz` / `CoursePage` / `domain.courseProgress` 等多处写死 `pxz-annual`。
+### 第三门 SOP 课怎么挂（默认）
 
-推荐路径（与用户确认后选一条）：
+1. **`SimPage.tsx`**：为新 `courseId` 增加分支，仍渲染 **`PxzAnnualPage`**（与定锥/横梁相同），**不要**默认复制整页。  
+2. **`seed.ts`**：`COURSE_PACKS`、`TEACH_COURSES`、`LEARNER_PROTOTYPE_COURSE_IDS`（学员目录白名单）。  
+3. **阶段卷**：`migrate<Slug>Quizzes` 或 `teachCourses.quizzes`（年度特供 `migratePxzAnnualQuizzes` 仅 `pxz-annual`）。  
+4. **三维**：训练层 / pick 坐标 → [b-course-patterns.md](../sop-course-script/b-course-patterns.md) §3。
 
-1. **通用化**（中长期）：`PxzAnnualPage` 收 `courseId`，session 改为 `session.simSop[courseId]`，phase-quiz 去掉 `pxz-annual` 字面量 — 一门实现多课共用。  
-2. **复制改造**（短期）：新 `*SimPage.tsx`，复制 `PxzAnnualPage` 并替换 id / pack 常量 / 三维场景配置。  
-3. **仅管理端可见**：只挂 `teachCourses` + pack，仿真页下一迭代再做（学员进 `/sim/new-id` 会落到 `SagSimPage`，不符合 SOP 剧本）。
+未在 `SimPage` 挂上的 `courseId` 会落到 **`SagSimPage`**（非 SOP 剧本）。
 
-`SimPage.tsx` 分叉示例：
+### 何时才复制或拆页
+
+- **复制 `PxzAnnualPage`**：仅当新设备/壳层与旋回完全不同（当前无此需求）。  
+- **仅管理端、暂不做三维**：只挂 `teachCourses` + pack；学员 `/sim/new-id` 不可用，须明示。
+
+`SimPage.tsx` 示例：
 
 ```ts
-if (id === "pxz-annual") return <PxzAnnualPage ... />;
-// if (id === "your-course") return <YourCoursePage ... />;
+const PACK_ENGINE_IDS = new Set(["pxz-annual", "pxz-concave", "pxz-beam", "your-course"]);
+if (id && PACK_ENGINE_IDS.has(id)) return <PxzAnnualPage courseId={id} ... />;
 return <SagSimPage id={id} />;
 ```
 
-Pack 内课时链接：`courseLessonHref(courseId, "三维实训")` → `/sim/<courseId>`（`refreshLessonHrefs` 会刷 pack）。
+（以仓库现行 `SimPage.tsx` 为准；新 ID 按上表集合扩展。）
+
+Pack 课时链：`courseLessonHref(courseId, "三维实训")` → `/sim/<courseId>`。
 
 ---
 
@@ -118,7 +131,7 @@ Pack 内课时链接：`courseLessonHref(courseId, "三维实训")` → `/sim/<c
 | 练习及格线提示 | `pack.scoring.practicePassLine` | 读 `pxzPractice.score` |
 | 是否在「我的课程」出现 | `learnerCourses` ← `personTasks[].objectId` | 须有已发布 `teachCourses` + 个人任务 |
 
-**学员看不见新课**：检查 `teachCourses.status === "已发布"` 且该学员 `personTasks` 含 `type: "课程", objectId: <courseId>`（D 默认不自动加任务）。
+**学员看不见新课**：检查 `teachCourses.status === "已发布"` 且该学员 `personTasks` 含 `type: "课程", objectId: <courseId>`（D 默认不自动加任务）。原型学员目录另有白名单 `LEARNER_PROTOTYPE_COURSE_IDS`（`pxz-annual` / `pxz-concave` / `pxz-beam`）：新课要进学员端须写入该数组。
 
 进度：`learnerCourseProgressBreakdown`；旋回额外认 `session.sim.done.pxz`、演示/练习完结。
 
@@ -177,10 +190,34 @@ npm run dev
 
 ---
 
-## 9. 旋回 `pxz-annual` 文件索引（对照用）
+## 9. 文件索引（对照用）
+
+**定锥 `pxz-concave`（文档 + 挂课范例）**
 
 ```
-docs/sop-course-entity-s01-s10.json
+docs/旋回破碎机定锥衬板更换/sop-course-entity-concave.json
+docs/旋回破碎机定锥衬板更换/旋回破碎机定锥衬板更换-S01-S16-课程脚本/
+docs/旋回破碎机定锥衬板更换/entity-sync.md
+web/src/data/pxzConcavePack.ts
+web/src/data/pxzConcavePhaseQuizzes.ts
+web/src/data/pxzConcavePipelineIds.ts
+```
+
+**横梁 `pxz-beam`（B 课，挂课对标定锥）**
+
+```
+docs/旋回破碎机横梁部更换/sop-course-entity-beam.json
+docs/旋回破碎机横梁部更换/旋回破碎机横梁部更换-S01-S26-课程脚本/
+web/src/data/pxzBeamPack.ts
+web/src/data/pxzBeamPhaseQuizzes.ts
+web/src/data/pxzBeamPipelineIds.ts
+```
+
+**年度 `pxz-annual`（引擎回落较多，见 runtime-config-gap）**
+
+```
+docs/旋回破碎机年度检修/sop-course-entity-s01-s10.json
+docs/旋回破碎机年度检修/旋回年度检修-S01-S10-课程脚本/
 docs/pxz-phase-quiz-seeds.json
 web/src/data/pxzAnnualPack.ts      # COURSE_PACKS 真源
 web/src/data/pxzPhaseQuizzes.ts

@@ -1,5 +1,6 @@
 import { todayYmd } from "@/lib/clone";
 import { learnerUserKey, normalizeTplTaskType } from "@/lib/domain";
+import { isLearnerPrototypeCourse } from "@/lib/sop-sim-session";
 import {
   dispatchCoursePersonTasksForUser,
   dispatchJobById,
@@ -129,6 +130,7 @@ export function syncDispatchCoursePersonStatuses(data: TrainingData) {
 }
 
 export function learnerCanEnterCourse(data: TrainingData, person: string, courseId: string) {
+  if (!isLearnerPrototypeCourse(courseId)) return { ok: false as const, reason: "no-task" };
   const tasks = coursePersonTasksForLearner(data, person, courseId);
   if (!tasks.length) return { ok: false as const, reason: "no-task" };
   syncDispatchCoursePersonStatuses(data);

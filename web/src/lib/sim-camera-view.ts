@@ -18,6 +18,10 @@ export const CAM_ID_TO_VIEW: Record<string, string> = {
   JWPXZ02002: "concave-layer",
   JWPXZ02003: "concave-pour",
   JWPXZ02004: "concave-gap",
+  JWPXZ03001: "beam-top",
+  JWPXZ03002: "beam-flange",
+  JWPXZ03003: "beam-wood",
+  JWPXZ03004: "beam-rim",
 };
 
 const LESSON_CAMERA_ZH: Record<string, string> = {
@@ -34,6 +38,10 @@ const LESSON_CAMERA_ZH: Record<string, string> = {
   一层衬板作业: "concave-layer",
   浇注侧视: "concave-pour",
   层间间隙: "concave-gap",
+  横梁顶部: "beam-top",
+  法兰周圈: "beam-flange",
+  木垛解体: "beam-wood",
+  环衬底部: "beam-rim",
 };
 
 export function cameraIdToView(cameraId: string | undefined): string | null {

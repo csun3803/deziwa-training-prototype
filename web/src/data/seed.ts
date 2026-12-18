@@ -3,6 +3,7 @@
 
 import { PXZ_ANNUAL_PACK } from "./pxzAnnualPack";
 import { PXZ_CONCAVE_PACK } from "./pxzConcavePack";
+import { PXZ_BEAM_PACK } from "./pxzBeamPack";
 
 export const STORE_KEY = "dzw-px-demo-v10";
 
@@ -12,15 +13,9 @@ export const USERS = {
 };
 
 export const TODOS = [
-  { title: "2026-11 机修岗理论考试", sub: "11 月班次 · 16 题四题型 · 窗口内待考", tone: "urgent", href: "#/exam?sid=ex-theory-11" },
-  { title: "机修岗理论达标考", sub: "入岗班次 · 可补考", tone: "week", href: "#/exam?sid=ex-safe-open" },
   { title: "旋回破碎机年度主要机械检修", sub: "实训待完成 · S01–S10", tone: "urgent", href: "#/sim/pxz-annual" },
-  { title: "定锥衬板更换", sub: "实训待完成 · S01–S16", tone: "urgent", href: "#/sim/pxz-concave" },
-  { title: "半自磨机衬板更换 SOP", sub: "实训待完成", tone: "urgent", href: "#/sim/liner" },
-  { title: "球磨机故障排查", sub: "实训未完成，剩余 2 步", tone: "week", href: "#/course/cogn" },
-  { title: "月度安全柜坊复训", sub: "年度必修，已逾期 1 天", tone: "urgent", href: "#/course/safe" },
-  { title: "联轴器对中矫正 SOP", sub: "实训未完成，剩余 2 步", tone: "week", href: "#/sim/liner" },
-  { title: "出料粒度异常分析", sub: "实训未完成，剩余 2 步", tone: "week", href: "#/course/cogn" }
+  { title: "旋回破碎机定锥衬板更换", sub: "实训待完成 · S01–S16", tone: "urgent", href: "#/sim/pxz-concave" },
+  { title: "旋回破碎机横梁部更换", sub: "实训待完成 · S01–S26", tone: "urgent", href: "#/sim/pxz-beam" },
 ];
 
 export const STAFF_NAV = [
@@ -60,7 +55,8 @@ export const COURSES = [
   { id: "cogn", type: "cogn", title: "半自磨机结构认知", kind: "设备认知", hours: "1.5 h", org: "机电部", points: 4, desc: "认整机、衬板、进料端、传动与高风险作业区。" },
   { id: "liner", type: "sop", title: "半自磨机衬板更换 SOP", kind: "三维实训", hours: "2.0 h", org: "机电部", points: 6, desc: "停电挂牌、泄压、拆螺栓、吊装、检查、复位。练考同一脚本。" },
   { id: "pxz-annual", type: "sop", title: "旋回破碎机年度主要机械检修", kind: "三维实训", hours: "2.0 h", org: "机电部", points: 6, desc: "PXZ50-65 年度部分解体 S01–S10：工具核对、停机隔离、泄压验能、许可清料。练习阶段末随堂测过关后解锁下阶段；考核不出阶段卷。" },
-  { id: "pxz-concave", type: "sop", title: "定锥衬板更换", kind: "三维实训", hours: "2.5 h", org: "机电部", points: 6, desc: "PSZ2000-B 定锥衬板更换 S01–S16：现场开工 + 作业准备、拆除、安装背衬。演示阶段末随堂测；练习/考核不出阶段卷。" },
+  { id: "pxz-concave", type: "sop", title: "旋回破碎机定锥衬板更换", kind: "三维实训", hours: "2.5 h", org: "机电部", points: 6, desc: "PSZ2000-B 定锥衬板更换 S01–S16：现场开工 + 作业准备、拆除、安装背衬。演示阶段末随堂测；练习/考核不出阶段卷。" },
+  { id: "pxz-beam", type: "sop", title: "旋回破碎机横梁部更换", kind: "三维实训", hours: "3.0 h", org: "机电部", points: 6, desc: "PSZ2000-B 横梁部更换 S01–S26：现场开工、总成拆吊、判废、木垛子件、臂衬环衬、回装。演示阶段末随堂测；练习/考核不出阶段卷。" },
   { id: "safe", type: "web", title: "机修岗位安全知识", kind: "理论", hours: "1.0 h", org: "安环部", points: 4, desc: "机械伤害、触电、介质与吊装作业要点。" }
 ];
 
@@ -69,6 +65,7 @@ export const CHAPTERS = {
   liner: ["作业前安全条件", "拆装顺序与工具", "吊装与就位", "复位与试车条件"],
   "pxz-annual": ["技术准备", "隔离验能", "许可清料"],
   "pxz-concave": ["现场开工", "作业准备", "拆除", "安装背衬"],
+  "pxz-beam": ["现场开工", "作业准备", "横梁总成拆除", "检查与判废", "木垛子件", "横梁帽、臂衬与环衬", "横梁总成回装"],
   safe: ["机械伤害", "电气隔离", "介质与粉尘", "高处与吊装"]
 };
 
@@ -98,6 +95,7 @@ export const COURSE_PACKS = {
   },
   "pxz-annual": PXZ_ANNUAL_PACK,
   "pxz-concave": PXZ_CONCAVE_PACK,
+  "pxz-beam": PXZ_BEAM_PACK,
   liner: {
     code: "SOP-SAG-Liner",
     sections: [
@@ -252,7 +250,8 @@ export const TEACH_COURSE_CREATE_TYPES = TEACH_COURSE_TYPES;
 
 export const TEACH_COURSES = [
   { id: "pxz-annual", title: "旋回破碎机年度主要机械检修", type: "三维实训", ver: "v0.2", status: "已发布", posts: "机修", hours: "2.0 h", chapters: ["技术准备", "隔离验能", "许可清料"] },
-  { id: "pxz-concave", title: "定锥衬板更换", type: "三维实训", ver: "v0.3", status: "已发布", posts: "机修", hours: "2.5 h", chapters: ["现场开工", "作业准备", "拆除", "安装背衬"] },
+  { id: "pxz-concave", title: "旋回破碎机定锥衬板更换", type: "三维实训", ver: "v0.3", status: "已发布", posts: "机修", hours: "2.5 h", chapters: ["现场开工", "作业准备", "拆除", "安装背衬"] },
+  { id: "pxz-beam", title: "旋回破碎机横梁部更换", type: "三维实训", ver: "v0.1", status: "已发布", posts: "机修", hours: "3.0 h", chapters: ["现场开工", "作业准备", "横梁总成拆除", "检查与判废", "木垛子件", "横梁帽、臂衬与环衬", "横梁总成回装"] },
   { id: "crush-cogn", title: "破碎机结构认知", type: "设备认知", ver: "v1.0", status: "已发布", posts: "机修 / 设备操作", hours: "1.5 h", chapters: ["颚板与动颚", "飞轮与防护", "给料口风险"] },
   { id: "cogn", title: "半自磨机结构认知", type: "设备认知", ver: "v1.2", status: "已发布", posts: "机修 / 设备操作", hours: "1.5 h", chapters: ["工艺位置与物料走向", "筒体与衬板结构", "传动与润滑点", "检修与吊装区域"] },
   { id: "liner", title: "半自磨机衬板更换 SOP", type: "三维实训", ver: "v1.2", status: "已发布", posts: "机修", hours: "2.0 h", chapters: ["停电挂牌", "泄压确认", "拆衬板螺栓", "吊装衬板", "检查更换", "复位试车"] },
@@ -343,6 +342,7 @@ export const TPL_TASKS = [
   { id: "tt-mx-4", tplId: "ptpl-mx-onboard", type: "试卷", objectId: "paper-liner", itemId: "ci-mx-exam-liner", countEval: true, order: 3, preId: "tt-mx-3", retrainOnFail: true },
   { id: "tt-mx-pxz", tplId: "ptpl-mx-onboard", type: "课程", objectId: "pxz-annual", itemId: "", countEval: false, order: 8, preId: "" },
   { id: "tt-mx-pxz-concave", tplId: "ptpl-mx-onboard", type: "课程", objectId: "pxz-concave", itemId: "", countEval: false, order: 10, preId: "" },
+  { id: "tt-mx-pxz-beam", tplId: "ptpl-mx-onboard", type: "课程", objectId: "pxz-beam", itemId: "", countEval: false, order: 11, preId: "" },
   { id: "tt-mx-pxz-exam", tplId: "ptpl-mx-onboard", type: "试卷", objectId: "paper-pxz", itemId: "", countEval: false, order: 9, preId: "", retrainOnFail: false },
   { id: "tt-mx-5", tplId: "ptpl-mx-onboard", type: "课程", objectId: "align-sop", itemId: "ci-mx-tool", countEval: true, order: 4, preId: "" },
   { id: "tt-mx-6", tplId: "ptpl-mx-onboard", type: "课程", objectId: "safe", itemId: "ci-mx-safe", countEval: true, order: 5, preId: "" },
@@ -490,6 +490,7 @@ export const PERSON_TASKS = [
   { id: "pt-g3", person: "刚工", planId: "tpl-mx-onboard", tplTaskId: "tt-mx-3", type: "课程", objectId: "liner", itemId: "ci-mx-sop", countEval: true, status: "进行中", progress: 50, due: "2026-11-20", doneAt: "", lastLearnAt: "2026-11-20 14:30", scoreRef: "", waiveReason: "" },
   { id: "pt-g-pxz", person: "刚工", planId: "tpl-mx-onboard", tplTaskId: "tt-mx-pxz", type: "课程", objectId: "pxz-annual", itemId: "", countEval: false, status: "未开始", progress: 0, due: "2026-11-20", doneAt: "", scoreRef: "", waiveReason: "" },
   { id: "pt-g-pxz-concave", person: "刚工", planId: "tpl-mx-onboard", tplTaskId: "tt-mx-pxz-concave", type: "课程", objectId: "pxz-concave", itemId: "", countEval: false, status: "未开始", progress: 0, due: "2026-12-20", doneAt: "", scoreRef: "", waiveReason: "" },
+  { id: "pt-g-pxz-beam", person: "刚工", planId: "tpl-mx-onboard", tplTaskId: "tt-mx-pxz-beam", type: "课程", objectId: "pxz-beam", itemId: "", countEval: false, status: "未开始", progress: 0, due: "2026-12-20", doneAt: "", scoreRef: "", waiveReason: "" },
   { id: "pt-g-pxz-exam", person: "刚工", planId: "tpl-mx-onboard", tplTaskId: "tt-mx-pxz-exam", type: "试卷", objectId: "paper-pxz", itemId: "", countEval: false, status: "未开始", progress: 0, due: "2026-11-20", doneAt: "", scoreRef: "ex-pxz-open", waiveReason: "" },
   { id: "pt-g4", person: "刚工", planId: "tpl-mx-onboard", tplTaskId: "tt-mx-4", type: "试卷", objectId: "paper-liner", itemId: "ci-mx-exam-liner", countEval: true, status: "未开始", progress: 0, due: "2026-11-20", doneAt: "", scoreRef: "ex-liner-open", waiveReason: "" },
   { id: "pt-g5", person: "刚工", planId: "tpl-mx-onboard", tplTaskId: "tt-mx-5", type: "课程", objectId: "align-sop", itemId: "ci-mx-tool", countEval: true, status: "未开始", progress: 0, due: "2026-11-20", doneAt: "", scoreRef: "", waiveReason: "" },

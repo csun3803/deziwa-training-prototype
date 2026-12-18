@@ -42,6 +42,7 @@ import {
 } from "@/lib/sim-course-nav";
 import {
   buildDockChecks,
+  currentHeldDockText,
   currentOpGuideFromPack,
   currentOpIdResolved,
   resolveOpId,
@@ -83,6 +84,7 @@ import { demoPackAdvanceAction } from "@/lib/sim-demo-advance";
 import { viewForStep } from "@/lib/sim-camera-view";
 import {
   packLessonByStep,
+  collectCourseSceneModelIds,
   ensureLearnerQuizPin,
   gradeQuizAnswers,
   quizScorePercent,
@@ -219,6 +221,7 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
   const courseHref = `/course/${courseId}`;
   const simHref = `/sim/${courseId}`;
   const isConcave = courseId === "pxz-concave";
+  const isBeam = courseId === "pxz-beam";
 
   const savedPractice = data ? sopPractice(data.session, courseId) : undefined;
   const savedDemo = data ? sopDemo(data.session, courseId) : undefined;
@@ -235,8 +238,10 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
   }, [searchStep, teach, mode]);
 
   useEffect(() => {
-    if (!data || !user || mode === "exam") return;
-    const gate = learnerCanEnterCourse(data, user.name, courseId);
+    if (!user || mode === "exam") return;
+    const live = getTrainingData();
+    if (!live) return;
+    const gate = learnerCanEnterCourse(live, user.name, courseId);
     if (!gate.ok) {
       void navigate({ to: "/learn" });
       return;
@@ -249,7 +254,7 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
       const mins = Math.max(1, Math.round(sec / 60));
       commit((d) => addCourseLearnMinutes(d, user.name, courseId, mins));
     };
-  }, [commit, courseId, data, mode, navigate, user]);
+  }, [commit, courseId, mode, navigate, user]);
   const [doneIds, setDoneIds] = useState<string[]>(() => {
     if (mode === "demo") return savedDemo?.doneIds || [];
     if (mode === "practice") return savedPractice?.doneIds || [];
@@ -374,6 +379,10 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
     });
   }, [commit, data, phaseQuiz?.id, teachCourse]);
   const packLesson = packLessonByStep(teachCourse?.pack, stepId);
+  const courseModelIds = useMemo(
+    () => collectCourseSceneModelIds(teachCourse?.pack),
+    [teachCourse?.pack],
+  );
   const playableList = useMemo(() => playableStepsForCourse(teachCourse), [teachCourse]);
   const treeGroups = useMemo(() => groupStepsForCourse(teachCourse), [teachCourse]);
   const visibleTreeGroups = useMemo(
@@ -388,8 +397,18 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
     () => (data ? learnerChapterFlatUnits(data, courseId) : null),
     [data, courseId, data?.session.pxzDemo, data?.session.simSop, data?.session.quizById, data?.session.quizRecById],
   );
-  const courseTitle = teachCourse?.title || (isConcave ? "定锥衬板更换" : PXZ_COURSE_TITLE);
-  const courseCode = teachCourse?.pack?.code || (isConcave ? "SOP-PXZ-CONCAVE" : "SOP-PXZ-ANNUAL");
+  const courseTitle =
+    teachCourse?.title ||
+    (isBeam
+      ? "旋回破碎机横梁部更换"
+      : isConcave
+        ? "旋回破碎机定锥衬板更换"
+        : courseId === "pxz-shaft"
+          ? "旋回破碎机主轴部更换"
+          : PXZ_COURSE_TITLE);
+  const courseCode =
+    teachCourse?.pack?.code ||
+    (isBeam ? "SOP-PXZ-BEAM" : isConcave ? "SOP-PXZ-CONCAVE" : "SOP-PXZ-ANNUAL");
   const step = useMemo(() => {
     const fromPlayable = playableList.find((s) => s.id === stepId);
     const base = fromPlayable || playableList[0] || PXZ_STEPS[0];
@@ -444,6 +463,13 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
       ? derivedHighlight(step, collected, flags, tool, quizOk, packLesson, simState)
       : null;
   const concaveWorkStep = isConcave && parseInt(stepId.slice(1), 10) >= 3;
+  const beamWorkStep = isBeam && parseInt(stepId.slice(1), 10) >= 4;
+  const beamWoodLayout =
+    isBeam && (parseInt(stepId.slice(1), 10) >= 8 || collected.includes("MDPXZ03020"));
+  const heldDock = useMemo(
+    () => currentHeldDockText(packLesson, step, simState, pxzPickLabel),
+    [packLesson, step, simState],
+  );
 
   const visual = useMemo(
     () => ({
@@ -471,13 +497,16 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
       barrierHoist: barrierHoistFromPack(packLesson, step, simState),
       showNameplates: false,
       showConcaveLayer: concaveWorkStep,
+      showBeamLayer: beamWorkStep,
+      showBeamWoodLayout: beamWoodLayout,
       cavityOpen:
         concaveWorkStep &&
         (!!quizOk.Q00 || collected.includes("MDPXZ02001") || collected.includes("MDPXZ02002")),
       sceneTargets: (currentPackOp?.targets || []).map((t) => t.modelId).filter(Boolean) as string[],
       stepId,
+      courseModelIds,
     }),
-    [view, locateKey, highlight, flash, collected, flags, tool, step, packLesson, simState, sceneLayers, teach, concaveWorkStep, quizOk, currentPackOp, stepId],
+    [view, locateKey, highlight, flash, collected, flags, tool, step, packLesson, simState, sceneLayers, teach, concaveWorkStep, beamWorkStep, beamWoodLayout, quizOk, currentPackOp, stepId, courseModelIds],
   );
   const checks = useMemo(
     () => buildDockChecks(packLesson, step, simState, mode),
@@ -934,6 +963,9 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
       }
       return;
     }
+    if (isBeam && step.id === "S15" && nxt.id === "S16") {
+      setCollected((c) => c.filter((id) => id !== "MDPXZ03026" && id !== "MDPXZ03036"));
+    }
     setStepId(nxt.id);
     setHint("");
     locate();
@@ -1248,7 +1280,8 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
     const les = packLessonByStep(teachCourse?.pack, st.id);
     const dropIds = new Set<string>(st.collect || []);
     const dropFlags = new Set<string>();
-    (les?.operations || []).forEach((op) => {
+    (les?.operations || []).forEach((op, i) => {
+      dropFlags.add(resolveOpId(st.id, op, i));
       (op.targets || []).forEach((t) => {
         if (t.modelId) dropIds.add(t.modelId);
       });
@@ -1836,10 +1869,10 @@ export function PxzAnnualPage({ courseId = "pxz-annual" }: { courseId?: string }
                 ) : null}
               </section>
             ) : null}
-            {step.tools ? (
+            {heldDock.show ? (
               <section className="sim-block">
                 <p className="aside-label">当前持有</p>
-                <p className="sim-msg">{step.tools.find((t) => t.id === tool && t.ok)?.name || "未拿起"}</p>
+                <p className="sim-msg">{heldDock.text}</p>
               </section>
             ) : null}
             {showDockRisk ? (

@@ -1,4 +1,4 @@
-/** 定锥 v2：由 docs/定锥衬板更换/sop-course-entity-concave.json 生成；勿手改 */
+/** 定锥 v2：由 docs/旋回破碎机定锥衬板更换/sop-course-entity-concave.json 生成；勿手改 */
 
 import type { CourseCameraEntry, CourseModelEntry } from "@/types/training";
 
@@ -27,7 +27,6 @@ export const PXZ_CONCAVE_MODEL_MASTER: CourseModelEntry[] = [
   { modelId: "GFPXZ02040", label: "起重机吊索" },
   { modelId: "MDPXZ01011", label: "破碎机（确认已停）" },
   { modelId: "MDPXZ01012", label: "皮带机（确认已停）" },
-  { modelId: "MDPXZ01013", label: "给料设备（确认已停）" },
   { modelId: "MDPXZ01031", label: "西南角警示牌" },
   { modelId: "MDPXZ01032", label: "东南角警示牌" },
   { modelId: "MDPXZ01033", label: "东北角警示牌" },

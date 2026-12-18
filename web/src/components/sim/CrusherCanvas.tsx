@@ -9,6 +9,12 @@ import {
   concaveCueGone,
   concaveRevealPlaced,
   concaveStepNo,
+  BEAM_REVEAL_SET,
+  BEAM_VISIBLE_SET,
+  BEAM_REVEAL_FROM_STEP,
+  beamCueGone,
+  beamRevealPlaced,
+  applyBeamPickPositions,
   type CrusherBuilt,
 } from "@/components/sim/CrusherModel";
 
@@ -32,6 +38,10 @@ export type CrusherVisual = {
   showDiagnose?: boolean;
   /** 定锥课：显示腔内点选层 */
   showConcaveLayer?: boolean;
+  /** 横梁课：显示横梁点选层 */
+  showBeamLayer?: boolean;
+  /** 横梁木垛解体：点选件对齐木垛上的横梁 */
+  showBeamWoodLayout?: boolean;
   /** 定锥课：Q00 通过后横梁/主轴吊离 */
   cavityOpen?: boolean;
   /** 当前操作可点的 modelId（用于一块一块显现） */
@@ -45,6 +55,8 @@ export type CrusherVisual = {
   showNameplates?: boolean;
   /** 预留：默认 true；三模式均允许环视，机位仍随步骤 locateKey 切换 */
   allowOrbit?: boolean;
+  /** 本课操作链用到的 modelId；有则隐藏共用场景里其它课的点选件 */
+  courseModelIds?: string[];
 };
 
 type Handle = {
@@ -58,6 +70,25 @@ function asStd(mat: THREE.Material | THREE.Material[]): THREE.MeshStandardMateri
   const m = Array.isArray(mat) ? mat[0] : mat;
   if (m && "emissive" in m) return m as THREE.MeshStandardMaterial;
   return null;
+}
+
+function applyCourseModelFilter(model: CrusherBuilt, courseModelIds?: string[]) {
+  if (!courseModelIds?.length) return;
+  const allow = new Set(courseModelIds);
+  model.pickables.forEach((obj) => {
+    const id = String(obj.userData.pickId || "");
+    if (!id) return;
+    obj.visible = allow.has(id);
+  });
+  model.root.traverse((obj) => {
+    if (!obj.userData.hideIfNoCoursePick) return;
+    let any = false;
+    obj.traverse((child) => {
+      const id = String(child.userData.pickId || "");
+      if (id && allow.has(id)) any = true;
+    });
+    if (!any) obj.visible = false;
+  });
 }
 
 function isPickVisible(obj: THREE.Object3D) {
@@ -330,7 +361,9 @@ function build(
       model.dischargeLayer.visible = !!visual.showDischarge;
       model.diagnoseLayer.visible = !!visual.showDiagnose;
       const concaveOn = !!visual.showConcaveLayer;
+      const beamOn = !!visual.showBeamLayer;
       model.concaveLayer.visible = concaveOn;
+      model.beamLayer.visible = beamOn;
       scene.fog = concaveOn ? new THREE.FogExp2(0x0c1624, 0.002) : new THREE.FogExp2(0x0c1624, 0.016);
       camera.fov = concaveOn ? 50 : 43;
       camera.updateProjectionMatrix();
@@ -383,10 +416,24 @@ function build(
         }
         obj.visible = !concaveCueGone(cue, visual.stepId, collectedSet);
       });
-      const showNames = !!visual.showNameplates;
-      model.nameplates.forEach((plate) => {
-        plate.visible = showNames && isPickVisible(plate.parent ?? plate);
+      model.beamLayer.traverse((obj) => {
+        const cue = obj.userData.beamCue as string | undefined;
+        if (!cue) return;
+        if (BEAM_VISIBLE_SET.has(cue)) {
+          obj.visible = collectedSet.has(cue);
+          return;
+        }
+        if (BEAM_REVEAL_SET.has(cue) || BEAM_REVEAL_FROM_STEP[cue]) {
+          const placed = beamRevealPlaced(cue, visual.stepId, collectedSet);
+          const next = (visual.sceneTargets || []).find(
+            (id) => !collectedSet.has(id) && !beamRevealPlaced(id, visual.stepId, collectedSet),
+          );
+          obj.visible = placed || cue === next;
+          return;
+        }
+        obj.visible = !beamCueGone(cue, visual.stepId, collectedSet);
       });
+      if (beamOn) applyBeamPickPositions(model.beamLayer, !!visual.showBeamWoodLayout);
       const orbit = visual.allowOrbit !== false;
       controls.enableRotate = orbit;
       controls.enablePan = orbit;
@@ -403,6 +450,11 @@ function build(
         locating = true;
       }
       applyBarrierHoist(visual);
+      applyCourseModelFilter(model, visual.courseModelIds);
+      const showNamesAfter = !!visual.showNameplates;
+      model.nameplates.forEach((plate) => {
+        plate.visible = showNamesAfter && isPickVisible(plate.parent ?? plate);
+      });
     },
     dispose() {
       disposed = true;

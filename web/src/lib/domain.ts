@@ -15,6 +15,8 @@ import { learnerCourseProgressBreakdown } from "@/lib/phase-quiz";
 import {
   clearSopPhaseQuizMarks,
   clearSopSimProgress,
+  isLearnerPrototypeCourse,
+  isLearnerPrototypeSimTarget,
   isSopPackSim,
   sopDemo,
   sopPractice,
@@ -224,6 +226,7 @@ export function learnerCourses(data: TrainingData) {
   data.personTasks.forEach((t) => {
     if (t.person !== u.name) return;
     if (isPaperTplTask(t.type)) return;
+    if (!isLearnerPrototypeCourse(t.objectId)) return;
     if (ids.indexOf(t.objectId) < 0) ids.push(t.objectId);
   });
   return ids
@@ -536,7 +539,12 @@ export function learnerSessions(data: TrainingData) {
   if (!u) return [];
   return data.sessions
     .map((ex, i) => ({ ex, i }))
-    .filter(({ ex }) => Boolean(ex.tplId?.trim()) && ex.rows.some((r) => r.name === u.name))
+    .filter(
+      ({ ex }) =>
+        Boolean(ex.tplId?.trim()) &&
+        ex.rows.some((r) => r.name === u.name) &&
+        isLearnerPrototypeSimTarget(examSimCourseId(ex)),
+    )
     .sort((a, b) => {
       const ap = isPxzExamSession(a.ex) ? 0 : 1;
       const bp = isPxzExamSession(b.ex) ? 0 : 1;

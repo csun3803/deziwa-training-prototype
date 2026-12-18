@@ -1730,7 +1730,7 @@ function CourseModelModal({
           return false;
         }
         if (!CONVENTIONAL_MODEL_ID.test(id)) {
-          setError("编号格式：MD/GF/TG + 三位流水号（如 MD001、GF002）");
+          setError("编号格式：v2 十位全码（如 MDPXZ01003、GFPXZ02038）");
           return false;
         }
         if (!label.trim()) {
@@ -1755,7 +1755,7 @@ function CourseModelModal({
             setModelId(e.target.value);
             if (error) setError("");
           }}
-          placeholder="MD001"
+          placeholder="MDPXZ01003"
         />
       </label>
       <label className="field-lab">
@@ -1814,7 +1814,7 @@ function CourseCameraModal({
           return false;
         }
         if (!CONVENTIONAL_CAMERA_ID.test(id)) {
-          setError("编号格式：JW + 三位流水号（如 JW001）");
+          setError("编号格式：v2 十位全码（如 JWPXZ01001）");
           return false;
         }
         if (!label.trim()) {
@@ -1839,7 +1839,7 @@ function CourseCameraModal({
             setCameraId(e.target.value);
             if (error) setError("");
           }}
-          placeholder="JW001"
+          placeholder="JWPXZ01001"
         />
       </label>
       <label className="field-lab">

@@ -1,7 +1,20 @@
 import type { PxzDemoSess, PxzPracticeSess, SessionState } from "@/types/training";
 
+/** 原型学员端只挂这三门：年度 + 定锥 + 横梁 */
+export const LEARNER_PROTOTYPE_COURSE_IDS = ["pxz-annual", "pxz-concave", "pxz-beam"] as const;
+
+export function isLearnerPrototypeCourse(courseId: string) {
+  return (LEARNER_PROTOTYPE_COURSE_IDS as readonly string[]).includes(courseId);
+}
+
+/** 三维实训卷：无 sim 课（理论）放行；有 sim 课则须在学员白名单内 */
+export function isLearnerPrototypeSimTarget(simCourseId?: string | null) {
+  if (!simCourseId) return true;
+  return isLearnerPrototypeCourse(simCourseId);
+}
+
 export function isSopPackSim(courseId: string) {
-  return courseId === "pxz-annual" || courseId === "pxz-concave";
+  return isLearnerPrototypeCourse(courseId);
 }
 
 function bundleOf(session: SessionState, courseId: string) {

@@ -8,7 +8,10 @@ import sys
 
 DOCS = Path(__file__).parent
 ANNUAL = DOCS / "旋回破碎机年度检修"
-CONCAVE = DOCS / "定锥衬板更换"
+CONCAVE = DOCS / "旋回破碎机定锥衬板更换"
+BEAM = DOCS / "旋回破碎机横梁部更换"
+SHAFT = DOCS / "旋回破碎机主轴部更换"
+DRIVE = DOCS / "旋回破碎机传动部与联轴部更换"
 sys.path.insert(0, str(ANNUAL))
 
 from export_entity_xlsx import pack_how_from_op
@@ -18,6 +21,9 @@ WEB_DATA = DOCS.parent / "web" / "src" / "data"
 COURSES: list[tuple[Path, Path, str]] = [
     (ANNUAL / "sop-course-entity-s01-s10.json", WEB_DATA / "pxzAnnualPack.ts", "SOP-PXZ-ANNUAL"),
     (CONCAVE / "sop-course-entity-concave.json", WEB_DATA / "pxzConcavePack.ts", "SOP-PXZ-CONCAVE"),
+    (BEAM / "sop-course-entity-beam.json", WEB_DATA / "pxzBeamPack.ts", "SOP-PXZ-BEAM"),
+    (SHAFT / "sop-course-entity-shaft.json", WEB_DATA / "pxzShaftPack.ts", "SOP-PXZ-SHAFT"),
+    (DRIVE / "sop-course-entity-drive.json", WEB_DATA / "pxzDrivePack.ts", "SOP-PXZ-DRIVE"),
 ]
 
 OP_HOW_RE = __import__("re").compile(

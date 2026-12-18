@@ -25,4 +25,4 @@ python docs\validate_all.py
 python docs\build_sop_docs.py
 ```
 
-课包：`web/src/data/pxzAnnualPack.ts`。定锥课见 [`../定锥衬板更换/`](../定锥衬板更换/)。新建课见 [`../_template-course/`](../_template-course/)。
+课包：`web/src/data/pxzAnnualPack.ts`。定锥课见 [`../旋回破碎机定锥衬板更换/`](../旋回破碎机定锥衬板更换/)。新建课见 [`../_template-course/`](../_template-course/)。

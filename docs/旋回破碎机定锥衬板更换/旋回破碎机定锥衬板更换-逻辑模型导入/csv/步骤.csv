@@ -1,0 +1,17 @@
+﻿步骤ID,阶段ID,课包ID,步骤编号,步骤名称,排序,风险提示
+pxz-concave-v01-S01,pxz-concave-v01-P01,pxz-concave-v01,S01,调度停机与停稳确认,1,未办停机或电气未断电关闸就进腔，气割焊接与上电风险可能导致人身伤害。
+pxz-concave-v01-S02,pxz-concave-v01-P01,pxz-concave-v01,S02,标示、许可与工器具,2,区域未标示、许可或 PPE 不全；换板工具缺项影响气割吊装封缝。
+pxz-concave-v01-S03,pxz-concave-v01-P02,pxz-concave-v01,S03,入口工况确认,3,横梁或主轴未拆除不得在腔内组织切割换板。
+pxz-concave-v01-S04,pxz-concave-v01-P02,pxz-concave-v01,S04,搭设脚手架,4,未搭设稳固脚手架，腔壁作业坠落或工具掉落伤人。
+pxz-concave-v01-S05,pxz-concave-v01-P02,pxz-concave-v01,S05,覆盖偏心套区,5,切割碎屑或背衬落入偏心套会损伤铜套与摩擦副。
+pxz-concave-v01-S06,pxz-concave-v01-P02,pxz-concave-v01,S06,清理腔内积料,6,腔内积料与残留背衬未清，切割与吊运时滑落伤人。
+pxz-concave-v01-S07,pxz-concave-v01-P03,pxz-concave-v01,S07,切开衬板接缝,7,热喷切割切入壳体会削弱中架体强度。氧乙炔/热喷切割须办热工作业许可并佩戴防护用品；切割旧衬板及残留背衬可能释放有毒或刺激性烟气，按背衬（Korrobond 65）MSDS 与动火规定防护。
+pxz-concave-v01-S08,pxz-concave-v01-P03,pxz-concave-v01,S08,吊出首块衬板,8,吊点不牢、吊物下方有人，起吊造成挤压或砸伤。
+pxz-concave-v01-S09,pxz-concave-v01-P03,pxz-concave-v01,S09,拆完一层衬板,9,层内残留块未清，影响背衬施工质量。
+pxz-concave-v01-S10,pxz-concave-v01-P03,pxz-concave-v01,S10,拆除其余衬板层,10,须自下而上逐层拆除，注意吊运清场。
+pxz-concave-v01-S11,pxz-concave-v01-P03,pxz-concave-v01,S11,清除残留背衬,11,残留背衬影响新衬板贴合与浇注。
+pxz-concave-v01-S12,pxz-concave-v01-P04,pxz-concave-v01,S12,清洁内腔检查垫板,12,垫板损坏未修，新衬板支撑不良。
+pxz-concave-v01-S13,pxz-concave-v01-P04,pxz-concave-v01,S13,安装一层衬板,13,未先放垫板填料、衬板未推靠壳体或封缝不严，背衬泄漏或衬板挤紧。
+pxz-concave-v01-S14,pxz-concave-v01-P04,pxz-concave-v01,S14,浇注一层背衬,14,浇注高度不当、重缝或配比错误导致背衬失效、衬板松动。
+pxz-concave-v01-S15,pxz-concave-v01-P04,pxz-concave-v01,S15,安装其余衬板层,15,层间填料不足或环衬板下口间隙不够，影响上层安装与环衬板就位。
+pxz-concave-v01-S16,pxz-concave-v01-P04,pxz-concave-v01,S16,割除吊耳,16,吊耳遗留影响投料或划伤皮带。

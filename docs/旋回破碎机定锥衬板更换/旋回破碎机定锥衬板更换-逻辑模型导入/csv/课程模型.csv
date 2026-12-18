@@ -1,0 +1,59 @@
+﻿模型行ID,课程ID,模型编号,名称,备注
+pxz-concave-GFPXZ01008,pxz-concave,GFPXZ01008,电焊机（工装台）,
+pxz-concave-GFPXZ01009,pxz-concave,GFPXZ01009,管道扳手,
+pxz-concave-GFPXZ01010,pxz-concave,GFPXZ01010,手电钻,
+pxz-concave-GFPXZ02038,pxz-concave,GFPXZ02038,脚手架,腔内作业通道与护栏。S02 点选 腔内脚手架搭设位 搭设位后从腔底搭至作业面并保持就位。
+pxz-concave-GFPXZ02039,pxz-concave,GFPXZ02039,电焊机（焊吊耳）,焊吊耳用场景工装。S06.OP3 焊耳时可见焊机/焊把。
+pxz-concave-GFPXZ02040,pxz-concave,GFPXZ02040,起重机吊索,吊出/吊入衬板的起升件。S06.OP5 挂钩挂在吊耳上后垂直起升，衬板离开中架体；S07、S11 同类吊运须可见吊索与垂直起升，勿做成衬板原地消失。
+pxz-concave-MDPXZ01011,pxz-concave,MDPXZ01011,破碎机（确认已停）,
+pxz-concave-MDPXZ01012,pxz-concave,MDPXZ01012,皮带机（确认已停）,
+pxz-concave-MDPXZ01031,pxz-concave,MDPXZ01031,西南角警示牌,
+pxz-concave-MDPXZ01032,pxz-concave,MDPXZ01032,东南角警示牌,
+pxz-concave-MDPXZ01033,pxz-concave,MDPXZ01033,东北角警示牌,
+pxz-concave-MDPXZ01034,pxz-concave,MDPXZ01034,西北角警示牌,
+pxz-concave-MDPXZ01035,pxz-concave,MDPXZ01035,起重许可,
+pxz-concave-MDPXZ01036,pxz-concave,MDPXZ01036,高处许可,
+pxz-concave-MDPXZ01037,pxz-concave,MDPXZ01037,许可箱,
+pxz-concave-MDPXZ01038,pxz-concave,MDPXZ01038,安全帽,
+pxz-concave-MDPXZ01039,pxz-concave,MDPXZ01039,安全鞋,
+pxz-concave-MDPXZ01040,pxz-concave,MDPXZ01040,防护眼镜,
+pxz-concave-MDPXZ01041,pxz-concave,MDPXZ01041,手套,
+pxz-concave-MDPXZ02001,pxz-concave,MDPXZ02001,横梁吊离空位,入口工况。S01 Q00 答对后腔体切到横梁、主轴已吊离（clip，非点选）；UE 用场景状态/空位示意，不单建交付网格。
+pxz-concave-MDPXZ02002,pxz-concave,MDPXZ02002,主轴已吊出位置,与 腔内脚手架搭设位 同批 Q00 通过后显露的工况示意；UE 场景状态，非点选 target。
+pxz-concave-MDPXZ02003,pxz-concave,MDPXZ02003,腔内脚手架搭设位,点选热区。UE 在腔底/壳体内表面绑碰撞与高亮（腔内脚手架搭设位），点后 脚手架 脚手架出现；模型师不单独出该热区网格。
+pxz-concave-MDPXZ02004,pxz-concave,MDPXZ02004,偏心套覆盖物,保护偏心套，防止碎屑与背衬进入。S03 点 偏心套外露区域 后铺开；具体覆盖材种手册未规定，需现场确认。
+pxz-concave-MDPXZ02005,pxz-concave,MDPXZ02005,偏心套外露区域,点选热区。UE 在偏心套外露部位绑 偏心套外露区域，点后铺开 腔内脚手架搭设位 覆盖物；模型师不单独出热区件。
+pxz-concave-MDPXZ02006,pxz-concave,MDPXZ02006,腔顶积料,清腔。点后积料消失。
+pxz-concave-MDPXZ02007,pxz-concave,MDPXZ02007,一层旧衬板积料,清腔。点后积料去掉，露出衬板表面。
+pxz-concave-MDPXZ02008,pxz-concave,MDPXZ02008,一层残留背衬块,清腔。点后该处化合物清除，壳体露出。
+pxz-concave-MDPXZ02011,pxz-concave,MDPXZ02011,1#旧定锥衬板（代表）,首块旧衬板。S05 沿缝开槽；S06 撬离壳体、焊上吊耳后由吊索垂直吊离中架体（勿原地消失）。
+pxz-concave-MDPXZ02014,pxz-concave,MDPXZ02014,焊接吊耳,临时耳板（小块钢板，常带吊孔穿卸扣），焊在衬板外表面，不是在衬板上掏洞。S06.OP3 焊上首块；S06.OP5 挂钩起吊；新板装完后 S14 割除，表面无残留。
+pxz-concave-MDPXZ02015,pxz-concave,MDPXZ02015,1#旧衬板（第2块）,1# 层其余旧板。S07 点选后吊离中架体。
+pxz-concave-MDPXZ02016,pxz-concave,MDPXZ02016,1#旧衬板（第3块）,1# 层其余旧板。S07 点选后吊离中架体。
+pxz-concave-MDPXZ02017,pxz-concave,MDPXZ02017,1#旧衬板（第4块）,1# 层其余旧板。S07 点选后吊离中架体。
+pxz-concave-MDPXZ02018,pxz-concave,MDPXZ02018,1#旧衬板（第5块）,1# 层其余旧板。S07 点选后吊离中架体。
+pxz-concave-MDPXZ02019,pxz-concave,MDPXZ02019,2#旧衬板层,2# 旧层压缩表现。点后按切割—吊出套路拆除至该层清空。
+pxz-concave-MDPXZ02020,pxz-concave,MDPXZ02020,3#旧衬板层,3# 旧层压缩表现。点后按切割—吊出套路拆除至该层清空。
+pxz-concave-MDPXZ02021,pxz-concave,MDPXZ02021,4#旧衬板层,4# 旧层压缩表现。点后按切割—吊出套路拆除至该层清空。
+pxz-concave-MDPXZ02022,pxz-concave,MDPXZ02022,壳体内壁残留背衬,拆除后残留化合物。点后剥落清除，露出清洁壳体。
+pxz-concave-MDPXZ02023,pxz-concave,MDPXZ02023,中架体内腔,点选热区。UE 在腔体内表面绑 封缝/接缝区，点后清洁动画；模型师不单独出「内腔」网格。
+pxz-concave-MDPXZ02024,pxz-concave,MDPXZ02024,下架体垫板（有损伤示意）,检查对象。点后特写可见裂纹或凹坑；Q08 通过后保持可安装状态。
+pxz-concave-MDPXZ02025,pxz-concave,MDPXZ02025,垫板上填料排,支承填料排（S11.OP1）。铺在垫板上供新衬板落座；与 填料/腻子 封缝腻子不是同一件。
+pxz-concave-MDPXZ02026,pxz-concave,MDPXZ02026,1#新衬板（第1块）,1# 层新板。S11 点选后下放、推靠壳体并落在已铺填料的垫板上。
+pxz-concave-MDPXZ02027,pxz-concave,MDPXZ02027,1#新衬板（第2块）,1# 层新板。S11 点选后就位，落在垫板填料上。
+pxz-concave-MDPXZ02028,pxz-concave,MDPXZ02028,1#新衬板（第3块）,1# 层新板。S11 点选后就位，落在垫板填料上。
+pxz-concave-MDPXZ02029,pxz-concave,MDPXZ02029,1#新衬板（第4块）,1# 层新板。S11 点选后就位，落在垫板填料上。
+pxz-concave-MDPXZ02030,pxz-concave,MDPXZ02030,1#新衬板（第5块）,1# 层新板。S11 点选后就位，落在垫板填料上。
+pxz-concave-MDPXZ02031,pxz-concave,MDPXZ02031,封缝/接缝区,点选热区。UE 在衬板接缝处绑碰撞/高亮，点后 填料/腻子 封缝动画；模型师不单独出接缝区网格。
+pxz-concave-MDPXZ02032,pxz-concave,MDPXZ02032,背衬浇注观察口,点选热区。UE 在壳体观察位绑 偏心套外露区域，点后播背衬液面升至约 3/4 层高；模型师不单独出观察口件。
+pxz-concave-MDPXZ02033,pxz-concave,MDPXZ02033,层间试堆衬板列,点后每层一块衬板竖叠至破碎机顶部，层间标出理论 5 mm 填料厚度。
+pxz-concave-MDPXZ02034,pxz-concave,MDPXZ02034,环衬板下口,点选热区。UE 在腔顶绑 腔内脚手架搭设位；点半透明下沿参照与试堆顶尺寸示意，不单建环衬板件。
+pxz-concave-MDPXZ02035,pxz-concave,MDPXZ02035,2#新衬板层,2# 新层压缩表现。点后试堆收起，该层就位、封缝并浇注背衬。
+pxz-concave-MDPXZ02036,pxz-concave,MDPXZ02036,3#新衬板层,3# 新层压缩表现。点后该层就位、封缝并浇注背衬。
+pxz-concave-MDPXZ02037,pxz-concave,MDPXZ02037,4#新衬板层,4# 新层压缩表现。点后该层就位、封缝并浇注背衬。
+pxz-concave-TGPXZ01016,pxz-concave,TGPXZ01016,开口扳手,
+pxz-concave-TGPXZ02009,pxz-concave,TGPXZ02009,热喷枪（氧乙炔）,手持切割工具。点工具台后离台、右栏显示持有；持枪点 1# 层接缝沿缝开槽，壳体无切口。
+pxz-concave-TGPXZ02010,pxz-concave,TGPXZ02010,手持热喷枪,持枪状态（工具台领取热喷枪后的持有体）。S07 持枪点 1# 层接缝开槽；UE 绑手上/持具姿态，不单建与台位重复的网格。
+pxz-concave-TGPXZ02012,pxz-concave,TGPXZ02012,楔子/撬杆,手持撬具。点工具台后离台；持具点已开缝的首块衬板，将该块撬离壳体。
+pxz-concave-TGPXZ02013,pxz-concave,TGPXZ02013,手持撬具,持撬状态（工具台领取楔子/撬杆后的持有体）。S08 持具撬起首块衬板；UE 绑手上/持具姿态。
+pxz-concave-TGPXZ02041,pxz-concave,TGPXZ02041,填料/腻子,封缝用腻子/填料件（S11.OP5 必出）。点选 封缝/接缝区 接缝区后，填料塞入板缝、腻子封严边缘与底部。与 垫板上填料排 垫板支承填料排区分：本件用于板缝封堵。

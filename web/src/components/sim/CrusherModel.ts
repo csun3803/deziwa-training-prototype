@@ -64,6 +64,10 @@ function cylinder(
   return item;
 }
 
+function markCoursePickStation(obj: THREE.Object3D) {
+  obj.userData.hideIfNoCoursePick = true;
+}
+
 function tagGroup(group: THREE.Object3D, pickId: string, pickables?: THREE.Object3D[]) {
   group.userData.pickId = pickId;
   group.traverse((child) => {
@@ -162,6 +166,7 @@ function createIsoToolBench(
   const bench = new THREE.Group();
   bench.name = "ENV_ISO_Bench";
   bench.position.set(1.28, 0, 0);
+  markCoursePickStation(bench);
   parent.add(bench);
   box("ENV_ISO_Stand", [0.58, 0.78, 1.78], [0, 0.39, 0], materials.darkCast, bench);
   box("ENV_ISO_Deck", [0.62, 0.06, 1.84], [0, 0.81, 0], materials.cast, bench);
@@ -261,6 +266,7 @@ export type CrusherBuilt = {
   dischargeLayer: THREE.Group;
   diagnoseLayer: THREE.Group;
   concaveLayer: THREE.Group;
+  beamLayer: THREE.Group;
   nameplates: THREE.Object3D[];
 };
 
@@ -374,6 +380,7 @@ function addConcaveTrainingPicks(
   const layer = new THREE.Group();
   layer.name = "ENV_CONCAVE_Training";
   layer.visible = false;
+  markCoursePickStation(layer);
   root.add(layer);
 
   const rim = new THREE.DirectionalLight(0xe8f2fb, 1.35);
@@ -481,6 +488,197 @@ function addConcaveTrainingPicks(
   worldPick("MDPXZ02001", "横梁吊离空位", [1.6, 0.08, 0.5], [0, 5.58, 0.35], materials.ghost);
   worldPick("MDPXZ02002", "主轴已吊出", [0.32, 0.2, 0.32], [0, 2.85, 0.12], materials.ghost);
   worldPick("MDPXZ02004", "偏心套覆盖物", [0.9, 0.52, 0.5], [0, 0.68, 0.2], materials.paintedYellow);
+
+  return layer;
+}
+
+const BEAM_HIDE_ON_COLLECT = new Set([
+  "MDPXZ03007",
+  "MDPXZ03008",
+  "MDPXZ03026",
+  "MDPXZ03039",
+  "MDPXZ03040",
+  "MDPXZ03044",
+]);
+
+const BEAM_REVEAL_ON_COLLECT = new Set([
+  "MDPXZ03012",
+  "MDPXZ03018",
+  "MDPXZ03020",
+  "MDPXZ03042",
+  "MDPXZ03043",
+  "MDPXZ03044",
+  "MDPXZ03053",
+]);
+
+const BEAM_VISIBLE_WHEN_COLLECTED = new Set(["MDPXZ03009", "MDPXZ03010", "MDPXZ03011", "MDPXZ03012", "MDPXZ03053"]);
+
+export const BEAM_REVEAL_FROM_STEP: Record<string, string> = {
+  MDPXZ03021: "S08",
+  MDPXZ03020: "S08",
+  MDPXZ03026: "S15",
+  MDPXZ03042: "S19",
+  MDPXZ03043: "S20",
+  MDPXZ03044: "S20",
+};
+
+export const BEAM_GONE_AFTER_STEP: Record<string, string> = {
+  MDPXZ03007: "S04",
+  MDPXZ03008: "S04",
+  MDPXZ03039: "S17",
+  MDPXZ03040: "S18",
+  MDPXZ03044: "S20",
+};
+
+export function beamStepNo(stepId: string | undefined) {
+  const n = Number(String(stepId || "").replace(/^S/i, ""));
+  return Number.isFinite(n) ? n : 0;
+}
+
+export function beamCueGone(cue: string, stepId: string | undefined, collected: Set<string>) {
+  if (collected.has(cue) && BEAM_HIDE_ON_COLLECT.has(cue)) return true;
+  const after = BEAM_GONE_AFTER_STEP[cue];
+  if (!after) return false;
+  return beamStepNo(stepId) > beamStepNo(after);
+}
+
+export function beamRevealPlaced(cue: string, stepId: string | undefined, collected: Set<string>) {
+  if (collected.has(cue)) return true;
+  const from = BEAM_REVEAL_FROM_STEP[cue];
+  if (!from) return false;
+  return beamStepNo(stepId) > beamStepNo(from);
+}
+
+export const BEAM_REVEAL_SET = BEAM_REVEAL_ON_COLLECT;
+export const BEAM_VISIBLE_SET = BEAM_VISIBLE_WHEN_COLLECTED;
+
+/** 横梁仍在破碎机位时的点选，木垛阶段也不平移 */
+const BEAM_PICK_STAYS_ON_CRUSHER = new Set([
+  "MDPXZ03007",
+  "MDPXZ03008",
+  "MDPXZ03009",
+  "MDPXZ03010",
+  "MDPXZ03011",
+  "MDPXZ03012",
+  "MDPXZ03014",
+  "MDPXZ03015",
+  "MDPXZ03018",
+  "MDPXZ03021",
+  "MDPXZ03052",
+  "MDPXZ03053",
+]);
+
+function beamWoodPosition(id: string, crusherPos: XYZ, explicit?: XYZ): XYZ {
+  if (explicit) return explicit;
+  if (BEAM_PICK_STAYS_ON_CRUSHER.has(id)) return crusherPos;
+  if (id === "MDPXZ03020") return crusherPos;
+  if (id === "MDPXZ03046") return [1.22, 1.18, 5.92];
+  return [crusherPos[0], crusherPos[1] - 4.78, crusherPos[2] + 6.85];
+}
+
+export function applyBeamPickPositions(layer: THREE.Group, onWood: boolean) {
+  layer.children.forEach((g) => {
+    const crusher = g.userData.beamCrusherPos as XYZ | undefined;
+    if (!crusher) return;
+    const wood = (g.userData.beamWoodPos as XYZ | undefined) || crusher;
+    const p = onWood ? wood : crusher;
+    g.position.set(p[0], p[1], p[2]);
+  });
+}
+
+function addBeamTrainingPicks(
+  root: THREE.Group,
+  materials: {
+    paintedBlue: THREE.Material;
+    paintedYellow: THREE.Material;
+    paintedTeal: THREE.Material;
+    cast: THREE.Material;
+    darkCast: THREE.Material;
+    machined: THREE.Material;
+    liner: THREE.Material;
+    safety: THREE.Material;
+    green: THREE.Material;
+    red: THREE.Material;
+    ghost: THREE.Material;
+    rubber: THREE.Material;
+  },
+  pickables: THREE.Object3D[],
+  nameplates: THREE.Object3D[],
+) {
+  const layer = new THREE.Group();
+  layer.name = "ENV_BEAM_Training";
+  layer.visible = false;
+  markCoursePickStation(layer);
+  root.add(layer);
+
+  const beamPick = (id: string, label: string, size: XYZ, pos: XYZ, mat: THREE.Material, woodPos?: XYZ) => {
+    const g = new THREE.Group();
+    const wood = beamWoodPosition(id, pos, woodPos);
+    g.userData.beamCrusherPos = pos;
+    g.userData.beamWoodPos = wood;
+    g.position.set(...pos);
+    layer.add(g);
+    box(`BEAM_${id}`, size, [0, size[1] / 2, 0], mat, g, id, pickables);
+    const plate = makeNameplate(label, Math.min(1.2, Math.max(0.68, size[0] + 0.15)), nameplates);
+    plate.position.set(0, size[1] + 0.1, 0);
+    g.add(plate);
+    if (
+      BEAM_HIDE_ON_COLLECT.has(id) ||
+      BEAM_REVEAL_ON_COLLECT.has(id) ||
+      BEAM_VISIBLE_WHEN_COLLECTED.has(id) ||
+      BEAM_REVEAL_FROM_STEP[id]
+    ) {
+      g.userData.beamCue = id;
+    }
+    return g;
+  };
+
+  beamPick("MDPXZ03007", "帽料仓积料", [0.72, 0.28, 0.72], [0, 6.42, 0.12], materials.darkCast);
+  beamPick("MDPXZ03008", "臂料仓积料", [0.58, 0.22, 0.52], [1.62, 5.88, 0.12], materials.cast);
+  beamPick("MDPXZ03009", "帽吊耳", [0.28, 0.16, 0.18], [0, 6.82, 0], materials.safety);
+  beamPick("MDPXZ03010", "左臂吊耳", [0.26, 0.16, 0.18], [-1.52, 6.18, 0], materials.safety);
+  beamPick("MDPXZ03011", "右臂吊耳", [0.26, 0.16, 0.18], [1.52, 6.18, 0], materials.safety);
+  beamPick("MDPXZ03012", "吊钩对中", [0.42, 0.12, 0.42], [0, 7.48, 0], materials.ghost);
+  beamPick("MDPXZ03014", "顶升接口", [0.34, 0.22, 0.34], [1.68, 5.22, 1.62], materials.paintedYellow);
+  beamPick("MDPXZ03015", "连接螺栓", [0.22, 0.24, 0.22], [2.18, 5.32, 0.42], materials.machined);
+  beamPick("MDPXZ03018", "锥面顶开缝", [0.62, 0.08, 0.2], [0, 5.18, 1.82], materials.safety);
+  beamPick("MDPXZ03052", "回转吊", [1.35, 0.58, 1.15], [1.6, 8.35, 4.5], materials.paintedYellow);
+  beamPick("MDPXZ03053", "吊索护角", [0.22, 0.12, 0.22], [1.52, 6.32, 0.32], materials.green);
+
+  beamPick("MDPXZ03021", "横梁木垛", [2.2, 0.42, 1.45], [0, 0.12, 6.85], materials.cast);
+  beamPick("MDPXZ03020", "横梁部", [1.85, 0.42, 0.72], [0, 0.72, 6.85], materials.paintedBlue);
+
+  beamPick("MDPXZ03022", "横梁锥面", [0.52, 0.16, 0.52], [-1.35, 5.28, 0.95], materials.paintedTeal);
+  beamPick("MDPXZ03046", "上架体锥面", [0.52, 0.16, 0.52], [1.35, 5.08, 0.95], materials.paintedTeal);
+  beamPick("MDPXZ03023", "横梁臂", [1.15, 0.32, 0.52], [-1.95, 5.62, 0], materials.paintedBlue);
+  beamPick("MDPXZ03024", "帽止口", [0.58, 0.14, 0.58], [0, 6.12, 0], materials.machined);
+  beamPick("MDPXZ03025", "轴承间隙", [0.24, 0.12, 0.24], [0.58, 5.92, 0.32], materials.green);
+  beamPick("MDPXZ03026", "臂衬板", [0.72, 0.18, 0.42], [-1.92, 5.38, 0.38], materials.liner);
+  beamPick("MDPXZ03027", "环衬板", [0.72, 0.16, 0.48], [0.22, 5.28, -1.62], materials.liner);
+  beamPick("MDPXZ03028", "横梁帽", [0.95, 0.26, 0.95], [0, 6.52, 0], materials.paintedYellow);
+  beamPick("MDPXZ03029", "防尘罩", [0.72, 0.12, 0.72], [0.38, 6.02, 0.18], materials.paintedYellow);
+  beamPick("MDPXZ03030", "压环", [0.82, 0.1, 0.82], [0, 5.84, 0], materials.machined);
+  beamPick("MDPXZ03031", "横梁钢套", [0.36, 0.28, 0.36], [0.58, 5.62, -0.18], materials.cast);
+  beamPick("MDPXZ03032", "关节轴承", [0.28, 0.16, 0.28], [0.58, 5.48, -0.18], materials.machined);
+  beamPick("MDPXZ03033", "压板", [0.32, 0.08, 0.32], [0.72, 5.58, 0.28], materials.cast);
+  beamPick("MDPXZ03034", "L型密封", [0.28, 0.1, 0.28], [0.78, 5.46, 0.22], materials.rubber);
+  beamPick("MDPXZ03055", "横梁内孔", [0.3, 0.32, 0.3], [0.22, 5.58, -0.42], materials.machined);
+  beamPick("MDPXZ03056", "密封安装面", [0.32, 0.08, 0.32], [0.78, 5.38, 0.38], materials.green);
+
+  beamPick("MDPXZ03035", "臂衬螺母", [0.22, 0.12, 0.22], [-1.52, 5.48, 0.22], materials.machined);
+  beamPick("MDPXZ03036", "臂衬螺栓", [0.18, 0.28, 0.18], [-1.72, 5.42, 0.02], materials.machined);
+  beamPick("MDPXZ03037", "环衬螺母", [0.18, 0.12, 0.18], [0.38, 5.16, -1.52], materials.machined);
+  beamPick("MDPXZ03038", "环衬焊耳", [0.22, 0.16, 0.22], [0.18, 5.48, -1.52], materials.safety);
+  beamPick("MDPXZ03039", "环衬首块", [0.55, 0.16, 0.42], [-0.42, 5.22, -1.72], materials.liner);
+  beamPick("MDPXZ03040", "环衬其余", [0.7, 0.16, 0.42], [0.92, 5.22, -1.48], materials.liner);
+  beamPick("MDPXZ03041", "环衬配合面", [0.7, 0.1, 0.55], [0.18, 5.05, -1.55], materials.machined);
+  beamPick("MDPXZ03042", "回装首块", [0.55, 0.16, 0.42], [-0.42, 5.42, -1.72], materials.paintedYellow);
+  beamPick("MDPXZ03043", "回装其余", [0.7, 0.16, 0.42], [0.92, 5.42, -1.48], materials.paintedYellow);
+  beamPick("MDPXZ03044", "待割焊耳", [0.22, 0.16, 0.22], [0.18, 5.66, -1.52], materials.red);
+  beamPick("MDPXZ03045", "双头螺柱", [0.16, 0.32, 0.16], [1.15, 5.12, 0.55], materials.machined);
+  beamPick("MDPXZ03047", "上架体螺孔", [0.28, 0.1, 0.28], [1.55, 5.05, 0.35], materials.green);
+  beamPick("MDPXZ03048", "法兰间隙", [0.22, 0.1, 0.22], [2.05, 5.18, 0.15], materials.safety);
+  beamPick("MDPXZ03049", "M80螺母", [0.22, 0.12, 0.22], [2.18, 5.52, 0.42], materials.machined);
 
   return layer;
 }
@@ -802,6 +1000,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   signSafety.userData.hideInConcave = true;
   const signReasm = createSign("ENV_SIGN_002_ReassemblyControl", materials.green, [6.6, 0, 4.6], root, "obj-ctrl-lock", pickables);
   signReasm.userData.hideInConcave = true;
+  markCoursePickStation(signReasm);
   const barrierHoistMarkers: BarrierHoistMarker[] = [];
   const hoistDelta = 2.45;
   const barrierCorners: Array<{ id: string; pos: XYZ }> = [
@@ -820,6 +1019,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   const phone = new THREE.Group();
   phone.position.set(-7.15, 1.55, -4.45);
   phone.userData.hideInConcave = true;
+  markCoursePickStation(phone);
   root.add(phone);
   box("ENV_PHONE_Body", [0.28, 0.42, 0.16], [0, 0, 0], materials.darkCast, phone, "obj-ctrl", pickables);
   cylinder("ENV_PHONE_Handset", 0.05, 0.05, 0.32, [0.16, 0.08, 0], materials.red, phone, "obj-ctrl", pickables, 10);
@@ -832,6 +1032,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   hv.position.set(-7.45, 0, 1.85);
   hv.rotation.y = -Math.PI / 2;
   hv.userData.hideInConcave = true;
+  markCoursePickStation(hv);
   root.add(hv);
   box("ENV_HV_Cabinet", [0.85, 2.15, 0.62], [0, 1.08, 0], materials.darkCast, hv);
   box("ENV_HV_Door", [0.04, 1.7, 0.5], [0.44, 1.1, 0], materials.paintedBlue, hv);
@@ -850,6 +1051,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   const local = new THREE.Group();
   local.position.set(3.55, 2.29, 3.55);
   local.userData.hideInConcave = true;
+  markCoursePickStation(local);
   root.add(local);
   box("ENV_LOCAL_Panel", [0.72, 1.05, 0.28], [0, 0.52, 0], materials.paintedBlue, local);
   box("ENV_LOCAL_Power", [0.22, 0.16, 0.12], [0, 0.28, 0.2], materials.red, local, "MDPXZ01020", pickables);
@@ -863,6 +1065,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   const hydSkid = new THREE.Group();
   hydSkid.position.set(5.15, 0, 4.35);
   hydSkid.userData.hideInConcave = true;
+  markCoursePickStation(hydSkid);
   root.add(hydSkid);
   box("ENV_HYD_Skid", [2.4, 0.16, 1.35], [0, 0.08, 0], materials.darkCast, hydSkid);
   box("ENV_HYD_Pump", [0.72, 0.7, 0.55], [-0.62, 0.5, 0.1], materials.paintedYellow, hydSkid);
@@ -880,6 +1083,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   const lubeSkid = new THREE.Group();
   lubeSkid.position.set(5.55, 0, -3.55);
   lubeSkid.userData.hideInConcave = true;
+  markCoursePickStation(lubeSkid);
   root.add(lubeSkid);
   box("ENV_LUBE_Skid", [2.6, 0.14, 1.2], [0, 0.07, 0], materials.darkCast, lubeSkid);
   box("ENV_LUBE_Tank", [0.7, 0.85, 0.55], [-0.75, 0.52, 0], materials.paintedTeal, lubeSkid, "MDPXZ01026", pickables);
@@ -892,8 +1096,9 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   tools.name = "ENV_TOOL_PalletRoot";
   tools.position.set(-6.15, 0.12, 4.85);
   tools.visible = false;
+  markCoursePickStation(tools);
   root.add(tools);
-  const pallet = box("ENV_TOOL_Pallet", [2.4, 0.08, 1.15], [0, 0.04, 0], materials.cast, tools);
+  const pallet = box("ENV_TOOL_Pallet", [3.15, 0.08, 1.45], [0.18, 0.04, 0], materials.cast, tools);
   pallet.userData.pickId = undefined;
   const toolSpecs: Array<{ id: string; size: XYZ; pos: XYZ; mat: THREE.Material }> = [
     { id: "GFPXZ01001", size: [0.42, 0.28, 0.28], pos: [-0.85, 0.22, 0.22], mat: materials.paintedYellow },
@@ -909,6 +1114,16 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
     { id: "TGPXZ02009", size: [0.38, 0.12, 0.12], pos: [-0.95, 0.14, 0.48], mat: materials.red },
     { id: "TGPXZ02012", size: [0.48, 0.08, 0.08], pos: [-0.22, 0.12, 0.48], mat: materials.machined },
     { id: "TGPXZ02041", size: [0.28, 0.16, 0.16], pos: [0.42, 0.16, 0.48], mat: materials.green },
+    { id: "GFPXZ03001", size: [0.36, 0.32, 0.28], pos: [-1.12, 0.24, -0.52], mat: materials.paintedYellow },
+    { id: "GFPXZ03002", size: [0.42, 0.16, 0.18], pos: [-0.58, 0.16, -0.52], mat: materials.paintedBlue },
+    { id: "TGPXZ03003", size: [0.2, 0.14, 0.2], pos: [-0.08, 0.14, -0.52], mat: materials.machined },
+    { id: "TGPXZ03004", size: [0.08, 0.42, 0.08], pos: [0.28, 0.28, -0.52], mat: materials.safety },
+    { id: "TGPXZ03005", size: [0.32, 0.06, 0.1], pos: [0.68, 0.12, -0.52], mat: materials.green },
+    { id: "TGPXZ03006", size: [0.16, 0.22, 0.16], pos: [1.08, 0.18, -0.52], mat: materials.red },
+    { id: "TGPXZ03058", size: [0.18, 0.16, 0.18], pos: [1.42, 0.16, -0.52], mat: materials.darkCast },
+    { id: "GFPXZ02039", size: [0.36, 0.26, 0.28], pos: [0.88, 0.22, 0.52], mat: materials.red },
+    { id: "GFPXZ02040", size: [0.46, 0.1, 0.16], pos: [1.38, 0.14, 0.42], mat: materials.paintedYellow },
+    { id: "TGPXZ01016", size: [0.38, 0.08, 0.14], pos: [1.42, 0.12, 0.08], mat: materials.machined },
   ];
   toolSpecs.forEach((t) => {
     box(`ENV_TOOL_${t.id}`, t.size, t.pos, t.mat, tools, t.id, pickables);
@@ -916,6 +1131,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
 
   const stopConfirmMarkers = new THREE.Group();
   stopConfirmMarkers.name = "ENV_STOP_ConfirmRoot";
+  markCoursePickStation(stopConfirmMarkers);
   environment.add(stopConfirmMarkers);
   stopConfirmMarkers.visible = false;
 
@@ -935,10 +1151,12 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   const permitLayer = new THREE.Group();
   permitLayer.name = "ENV_PERMIT_Layer";
   permitLayer.visible = false;
+  markCoursePickStation(permitLayer);
   root.add(permitLayer);
   box("ENV_PERMIT_Box", [0.55, 0.7, 0.4], [-8.2, 0.55, 2.4], materials.paintedYellow, permitLayer, "MDPXZ01037", pickables);
   box("ENV_PERMIT_Lift", [0.42, 0.08, 0.28], [-8.85, 1.15, 2.15], materials.green, permitLayer, "MDPXZ01035", pickables);
   box("ENV_PERMIT_Height", [0.42, 0.08, 0.28], [-8.85, 0.95, 2.15], materials.safety, permitLayer, "MDPXZ01036", pickables);
+  box("ENV_PERMIT_HotWork", [0.42, 0.08, 0.28], [-8.85, 0.75, 2.15], materials.red, permitLayer, "MDPXZ03057", pickables);
   box("ENV_PPE_Helmet", [0.22, 0.14, 0.22], [-7.55, 0.22, 2.55], materials.paintedYellow, permitLayer, "MDPXZ01038", pickables);
   box("ENV_PPE_Shoes", [0.28, 0.1, 0.16], [-7.2, 0.16, 2.55], materials.darkCast, permitLayer, "MDPXZ01039", pickables);
   box("ENV_PPE_Glasses", [0.18, 0.08, 0.12], [-6.9, 0.18, 2.7], materials.machined, permitLayer, "MDPXZ01040", pickables);
@@ -947,6 +1165,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   const hopperClearLayer = new THREE.Group();
   hopperClearLayer.name = "ENV_HOPPER_Clear";
   hopperClearLayer.visible = false;
+  markCoursePickStation(hopperClearLayer);
   root.add(hopperClearLayer);
   box("ENV_FEED_Hopper", [1.4, 0.35, 1.4], [0, 8.35, 0], materials.cast, hopperClearLayer, "MDPXZ01042", pickables);
   box("ENV_FEED_Cavity", [1.1, 0.45, 1.1], [0, 5.6, 0], materials.paintedYellow, hopperClearLayer, "MDPXZ01043", pickables);
@@ -955,6 +1174,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   const dischargeLayer = new THREE.Group();
   dischargeLayer.name = "ENV_DISCHARGE_Layer";
   dischargeLayer.visible = false;
+  markCoursePickStation(dischargeLayer);
   root.add(dischargeLayer);
   box("ENV_DISCHARGE_Pile", [1.8, 0.55, 1.4], [0.2, 0.45, 2.55], materials.cast, dischargeLayer, "MDPXZ01046", pickables);
   box("ENV_BELT_Lock", [0.28, 0.22, 0.22], [7.2, 0.55, 0.6], materials.safety, dischargeLayer, "MDPXZ01047", pickables);
@@ -962,12 +1182,14 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
   const diagnoseLayer = new THREE.Group();
   diagnoseLayer.name = "ENV_DIAG_Layer";
   diagnoseLayer.visible = false;
+  markCoursePickStation(diagnoseLayer);
   root.add(diagnoseLayer);
   box("ENV_DIAG_Liner", [1.05, 0.22, 1.05], [0, 4.85, 0], materials.paintedBlue, diagnoseLayer, "MDPXZ01048", pickables);
   cylinder("ENV_DIAG_Oil", 0.09, 0.09, 0.28, [1.35, 3.2, 1.1], materials.green, diagnoseLayer, "MDPXZ01049", pickables, 12);
   box("ENV_DIAG_GenList", [0.7, 0.42, 0.08], [2.4, 3.6, 1.6], materials.safety, diagnoseLayer, "MDPXZ01050", pickables);
 
   const concaveLayer = addConcaveTrainingPicks(root, materials, pickables, nameplates);
+  const beamLayer = addBeamTrainingPicks(root, materials, pickables, nameplates);
 
   return {
     root,
@@ -985,6 +1207,7 @@ export function createCrusherModel(scene: THREE.Scene): CrusherBuilt {
     dischargeLayer,
     diagnoseLayer,
     concaveLayer,
+    beamLayer,
     nameplates,
   };
 }
@@ -1003,4 +1226,8 @@ export const CRUSHER_VIEWS: Record<string, { position: XYZ; target: XYZ }> = {
   "concave-layer": { position: [0.15, 3.05, 7.15], target: [0, 2.85, -1.35] },
   "concave-pour": { position: [2.15, 3.15, 6.45], target: [-0.15, 2.7, -0.85] },
   "concave-gap": { position: [2.45, 5.85, 6.15], target: [0, 4.15, -0.35] },
+  "beam-top": { position: [7.4, 10.4, 8.6], target: [0, 5.85, 0] },
+  "beam-flange": { position: [6.6, 7.5, 6.9], target: [0.2, 5.35, 0.25] },
+  "beam-wood": { position: [4.8, 4.9, 12.4], target: [0, 1.05, 6.7] },
+  "beam-rim": { position: [5.4, 8.5, 5.6], target: [0.2, 5.35, -1.35] },
 };

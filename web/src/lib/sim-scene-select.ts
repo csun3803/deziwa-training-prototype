@@ -190,6 +190,7 @@ export function highlightNextSceneTarget(
   const cur = currentSceneMultiOp(lesson, step, state);
   if (cur && isSceneMultiSelect(cur.op)) {
     if (!sceneSelectUnlocked(cur.op, state.quizOk)) return null;
+    if (cur.op.requireToolId && state.tool !== cur.op.requireToolId) return cur.op.requireToolId;
     const ids = (cur.op.targets || []).map((t) => t.modelId).filter(Boolean) as string[];
     return ids.find((id) => !state.collected.includes(id)) || null;
   }

@@ -15,13 +15,14 @@ description: >-
 0. **开始前首先确认资料范围**：列清输入目录、采用/不采用的文件、手册章线与 **明确不含** → 用户确认后再做 0a/0b（见 [intake-scope.md](intake-scope.md)）。
 1. **先对话、后写盘**：未完成 **总体方案** 且用户**未确认**前，不生成脚本实体文件（JSON/课包/课程脚本目录）。
 2. **方案闸门 + 阶段 A**：**0a 想法 → 0b 总体方案 → 你确认** 后，读 **输入资料** 写 JSON/Pack，再 `build_sop_docs` 产出 **md/xlsx**。跳过某轮须你明示。
-3. **阶段门禁**：未确认「进三维」不擅自扩大 **B**；未确认「脚本冻结/可挂课」不启动 **D**（teachCourses/seed/考试壳）。
+3. **阶段门禁**：未确认「进三维 / 挂课」不扩 **B**、不挂 **D**。你确认「可进三维」「可挂课」或「进三维和挂课一起做」后，**B 与 D 默认同步**（仿真可玩 + 学员/管理端挂课），不必等阶段 C 冻结。只要三维或只要挂课须明示。考试/班次 seed 仍须另说。C 是对照后回写实体，不是挂课前置。
 4. **有疑问必问你**：凡 **不确定、缺资料、手册歧义、方案分叉、与现仓库不一致** 之处，一律列出并等你确认；**不得默认假设、不得悄悄选一种做法**。
-5. **严格基于输入**：步骤、风险、点选对象、考题选项须可追溯到已读 **手册**（及方案批准的 ppt 辅助）；无依据不得定稿，只能标「待确认」。
+5. **严格基于输入**：步骤、风险、点选对象、考题选项须可追溯到已读 **手册**（及方案批准的 ppt 辅助）；**每条 OP** 的动作（对象/时机/顺序）须与锚定 **手册子条** 一致，禁止跨子条借动作、禁止用维修惯例填补子条未写事项；无依据不得定稿，只能标「待确认」。全课 OP 反查见 [self-check.md](self-check.md)「〇」1b、[op-design.md](op-design.md) §9。
 6. **不用零件确认表建模**：`场景4-…/三大机零件确认表.xlsx` **不是**脚本真源，不用于步骤范围、MD 拆分或「后置建模」决策；模型细度只跟 **手册章节 + 已确认总体方案** 走。
-7. **场景操作以五种 how 为主**：场景点选 / 场景多选题 / 拿起工具 / 持工具点选 / 浮层单选（见 [reference.md](reference.md)）。人读 md/xlsx **只写「操作类型」**（与原型下拉一致），**禁止「类型+做法」双列**。**第六种 how** 或在五种之上 **新增 JSON/Web 交互字段能力**，须先在总体方案写明并**等你确认**，不得擅自发明。交互设计禁忌（假确认点、clipNote 概括句、同一物体连点两次）见 [op-design.md](op-design.md)。
-8. **三模式**：演示 / 练习 / 考核共用同一实体，差别见 [training-modes.md](training-modes.md)；写入或改 Skill 中模式表前须与你确认口径。**阶段随堂测**仅演示、复习本阶段已出现内容，出题口径见该文「阶段随堂测」。**演示播放**：播完回到该步第一操作，**不算该步完成**。
-9. **生成后自查**：跑 `validate_all` + `build_sop_docs`，并在对话输出 [self-check.md](self-check.md) 式自查报告。
+7. **场景操作以五种 how 为主**：场景点选 / 场景多选题 / 拿起工具 / 持工具点选 / 浮层单选（见 [reference.md](reference.md)）。人读 md/xlsx **只写「操作类型」**（与原型下拉一致），**禁止「类型+做法」双列**。**第六种 how** 或在五种之上 **新增 JSON/Web 交互字段能力**，须先在总体方案写明并**等你确认**，不得擅自发明。交互设计禁忌（假确认点、clipNote 概括句、编审过程用语、同一物体连点两次）见 [op-design.md](op-design.md)。
+8. **三模式**：演示 / 练习 / 考核共用同一实体，差别见 [training-modes.md](training-modes.md)；写入或改 Skill 中模式表前须与你确认口径。**阶段随堂测**仅演示；正确项须是该卷**之前已出现**的知识点（与浮层题相近不论，禁止新知识点）。**演示播放**：播完回到该步第一操作，**不算该步完成**。
+9. **生成后先手册对照，再自查**：md/xlsx 一出来，**先**做手册章节↔步骤全表对照，并评审步骤划分是否合理（见 [self-check.md](self-check.md)「〇」）。对不上、单操作空壳步、混章、无故调序，必须在对话列出，**等你确认后再改或宣称阶段 A 完成**。然后才跑 `validate_all` 并输出自查报告。校验通过**不等于**手册已对齐。
+10. **三维只显本课操作链 modelId**（共用场景过滤、B 课机位与拆装同件等）→ [reconcile-3d.md](reconcile-3d.md)、[b-course-patterns.md](b-course-patterns.md) §3。
 
 ## 输入目录（破碎站默认）
 
@@ -39,11 +40,10 @@ description: >-
 阶段 0b  对话「总体方案」全文 → 用户确认
 阶段 A   输入资料 → intake 摘录（可选）→ entity JSON、Pack、PipelineIds
          → validate_all → build_sop_docs → md + xlsx（生成，非空表起稿）
-阶段 B   Web 三维可玩，对照 xlsx 04/05/08（见 reconcile-3d.md）
-阶段 C   对照迭代回写 JSON/Pack → 再 validate + build_sop_docs → 你确认冻结
+阶段 B+D 你确认进三维/挂课后默认同步：三维可玩 + 平台挂课
+         （B 对照 [reconcile-3d.md](reconcile-3d.md)；D → [sop-course-web-publish](../sop-course-web-publish/SKILL.md)）
+阶段 C   对照迭代回写 JSON/Pack → 再 validate + build_sop_docs → 脚本冻结
 ```
-
-**阶段 D**（学员端/管理端课程）→ [sop-course-web-publish](../sop-course-web-publish/SKILL.md)
 
 ### 阶段 0a：想法（必做，轻量）
 
@@ -88,7 +88,7 @@ description: >-
 
 ### 阶段 A～C：生成与对照
 
-- **A**：仅 0b 确认后执行；内容不得超出方案「包含」；每条步骤建议 `manualRef`。
+- **A**：仅 0b 确认后执行；内容不得超出方案「包含」；每条步骤建议 `manualRef`。导出后 **立刻** 做手册对应 + 步骤划分（[self-check.md](self-check.md)「〇」），未确认进三维/挂课前不要改路由或 seed。
 - **B/C**：文档与场景不一致时 **先改 JSON/Pack**，再 `build_sop_docs`；禁止长期双真源。
 - 命令见下；A/C 自查 [self-check.md](self-check.md)；B/C 对照 [reconcile-3d.md](reconcile-3d.md)。
 
@@ -102,17 +102,18 @@ description: >-
 | `docs/<课程名>/…-课程脚本/*.md` + `.xlsx` | 人读交付（课内子目录；**A4：`build_sop_docs`**；结构见 [deliverable-format.md](deliverable-format.md)、**05 约定 [model-catalog.md](model-catalog.md)**、`docs/_template-course/`） |
 | `docs/<课程名>/intake/00-手册摘录.md` | 输入溯源（与课程文件夹同目录） |
 
-**阶段 D（可选）**：[sop-course-web-publish](../sop-course-web-publish/SKILL.md) → `teachCourses`、seed 绑定、考试壳等。
+**阶段 B+D（A 出口且你确认后，默认同步）**：[sop-course-web-publish](../sop-course-web-publish/SKILL.md) → 仿真路由 + `teachCourses` / seed。考试壳仍须另说。
 
 操作类型与字段：[reference.md](reference.md)。
 
 ```powershell
 cd d:\My\dsy\dzw-px
-node scripts\sync-entity-pipeline.mjs
 python docs\sync_entity_pack_fields.py
 python docs\validate_all.py
 python docs\build_sop_docs.py
 ```
+
+编号冻结（v2）：见 [model-id-naming.md](model-id-naming.md)「迁号流程」；各课 `entity-sync.md`（`renumber_*` + `_gen_*_pipeline_ids.py`）。**新课勿用** `scripts/sync-entity-pipeline.mjs`（遗留语义→JW001 映射）。
 
 ## 必须向你确认的情形（举例）
 
@@ -132,11 +133,14 @@ python docs\build_sop_docs.py
 - 未读手册就填 JSON；未确认方案就 `Write` 脚本目录。  
 - **对歧义或缺信息自行拍板**。  
 - 用常识或旧稿填手册没有的操作、力矩、件号。  
-- 校验失败仍称「已完成」；不做手册溯源自查。
+- 校验失败仍称「已完成」；**生成后不输出手册对应表**就称阶段 A 完成。  
+- 发现单操作步骤、混章、或「一步 ≥8 OP」后擅自合并/拆步（须先问你）。
 
 ## 易遗漏项（方案与自查都要想到）
 
 见 [decision-checklist.md](decision-checklist.md) — 电气配合步骤、公共前置复用、runtime 硬编码、阶段随堂测 vs 步骤内浮层单选题、干扰项来源、免责表述、输入文件版本、新课校验脚本路径等。
+
+**学员提示与拆装闭环**（[op-design.md](op-design.md)）：`guide`/`prompt` 不罗列零件名与方位、禁「本课/本步」；`guide` 与五种 how 一致（§4.2）；手册写了清洁/去毛刺/涂剂的，禁止拆完立刻点回装。B 课沉淀见 [b-course-patterns.md](b-course-patterns.md)（干扰项删除、intake 步表同步、检查件 `⟦⟧` sceneNote；**传动部 5.6+4.3 细化**见同文 §1 传动部表；**浮层/阶段卷正确项 A–D 打散与审计**见同文 §5）。
 
 ## 两类实训课程
 
@@ -146,12 +150,12 @@ python docs\build_sop_docs.py
 对比与方案差异：[course-archetypes.md](course-archetypes.md)。  
 交互默认：[interaction-patterns.md](interaction-patterns.md)（**C · 混合** 为 B 课推荐）。
 
-**首个 B 课参照（已用户确认，新机修仍要单独问）**：定锥衬板 `SOP-PXZ-CONCAVE` — 仅 5.7 定锥 1#～4#；入口主轴已吊出；首层完整、2～4 层重复压缩；交互 C。
+**B 课参照（已用户确认，新机修仍要单独问）**：定锥 / 横梁步表与共用模式 → [course-archetypes.md](course-archetypes.md)、[b-course-patterns.md](b-course-patterns.md)。
 
 ## 延伸阅读
 
 - [course-archetypes.md](course-archetypes.md) — 两类课程口径
-- [reference.md](reference.md) — 五种 how 与扩展字段确认规则
+- [reference.md](reference.md) — 五种 how、扩展字段；**完整脚本范例** `docs/旋回破碎机定锥衬板更换/旋回破碎机定锥衬板更换-S01-S16-课程脚本/`
 - [op-design.md](op-design.md) — 操作类型单列、clipNote、禁止完工确认点选
 - [training-modes.md](training-modes.md) — 演示 / 练习 / 考核
 - [interaction-patterns.md](interaction-patterns.md) — A/B/C 工序策略（≠五种 how）
@@ -160,6 +164,7 @@ python docs\build_sop_docs.py
 - [decision-checklist.md](decision-checklist.md) — 补充决策清单
 - [workflow-pipeline.md](workflow-pipeline.md) — A→B→C→D 总线
 - [reconcile-3d.md](reconcile-3d.md) — 文档 ↔ 三维对照
+- [b-course-patterns.md](b-course-patterns.md) — B 课步长、04/05、共用三维、浮层答案位次（§5）、挂课索引
 - [intake-scope.md](intake-scope.md) — 开始前资料范围闸门
 - [intake-handbook.md](intake-handbook.md) — 读 docx/ppt
 - [sop-course-web-publish](../sop-course-web-publish/SKILL.md) — 阶段 D 挂课

@@ -318,12 +318,67 @@ function migratePxzSessionIds(target: TrainingData) {
   }
 }
 
+function migratePxzBeamCourse(target: TrainingData) {
+  const chapters = [
+    "现场开工",
+    "作业准备",
+    "横梁总成拆除",
+    "检查与判废",
+    "木垛子件",
+    "横梁帽、臂衬与环衬",
+    "横梁总成回装",
+  ];
+  const row = target.teachCourses.find((c) => c.id === "pxz-beam");
+  if (!row) {
+    target.teachCourses.push({
+      id: "pxz-beam",
+      title: "旋回破碎机横梁部更换",
+      type: "三维实训",
+      ver: "v0.1",
+      status: "已发布",
+      posts: "机修",
+      hours: "3.0 h",
+      chapters,
+    });
+  }
+  if (!target.tplTasks.some((t) => t.id === "tt-mx-pxz-beam")) {
+    target.tplTasks.push({
+      id: "tt-mx-pxz-beam",
+      tplId: "ptpl-mx-onboard",
+      type: "课程",
+      objectId: "pxz-beam",
+      itemId: "",
+      countEval: false,
+      order: 11,
+      preId: "",
+    });
+  }
+  if (!target.personTasks.some((t) => t.id === "pt-g-pxz-beam")) {
+    target.personTasks.push({
+      id: "pt-g-pxz-beam",
+      person: "刚工",
+      planId: "tpl-mx-onboard",
+      tplTaskId: "tt-mx-pxz-beam",
+      type: "课程",
+      objectId: "pxz-beam",
+      itemId: "",
+      countEval: false,
+      status: "未开始",
+      progress: 0,
+      due: "2026-12-20",
+      doneAt: "",
+      scoreRef: "",
+      waiveReason: "",
+    });
+  }
+}
+
 function migratePxzConcaveCourse(target: TrainingData) {
   const row = target.teachCourses.find((c) => c.id === "pxz-concave");
   if (!row) {
     target.teachCourses.push({
       id: "pxz-concave",
-      title: "定锥衬板更换",
+      title: "旋回破碎机定锥衬板更换",
       type: "三维实训",
       ver: "v0.1",
       status: "已发布",
@@ -893,6 +948,7 @@ function mergeTrainingDemo(target: TrainingData) {
   migratePaperCourseFields(target);
   migratePxzCourse(target);
   migratePxzConcaveCourse(target);
+  migratePxzBeamCourse(target);
   migrateEvidenceAndMakeup(target);
   migrateEvalOverrides(target);
   migrateCourseContent(target);

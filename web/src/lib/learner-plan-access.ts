@@ -3,6 +3,7 @@ import {
   instDef,
   isPaperTplTask,
   normalizeTplTaskType,
+  paperById,
   planTplById,
   sessionHref,
   sessionStatus,
@@ -17,6 +18,8 @@ import {
   pickCourseCardStatus,
 } from "@/lib/learner-person-task";
 import { examSessionForPersonPaper } from "@/lib/training-plan";
+import { paperSimCourseId } from "@/lib/paper-course";
+import { isLearnerPrototypeCourse, isLearnerPrototypeSimTarget } from "@/lib/sop-sim-session";
 import type { PersonTask, TrainingData } from "@/types/training";
 import { dueRemind, instRemindProfile, type DueRemind } from "@/lib/plan-remind";
 
@@ -86,11 +89,18 @@ export function learnerPersonTaskAccess(data: TrainingData, person: string, pt: 
   return { dimmed: false, href: "/course/" + pt.objectId };
 }
 
+function learnerPrototypeTodoVisible(data: TrainingData, pt: PersonTask) {
+  if (!isPaperTplTask(pt.type)) return isLearnerPrototypeCourse(pt.objectId);
+  const simId = paperSimCourseId(paperById(data, pt.objectId));
+  return isLearnerPrototypeSimTarget(simId);
+}
+
 export function learnerPlanOpenTodos(data: TrainingData, name: string): LearnerTodoItem[] {
   const out: LearnerTodoItem[] = [];
   data.personTasks.forEach((pt) => {
     if (pt.person !== name) return;
     if (pt.status === "已完成" || pt.status === "免修") return;
+    if (!learnerPrototypeTodoVisible(data, pt)) return;
     const inst = planTplById(data, pt.planId);
     const access = learnerPersonTaskAccess(data, name, pt);
     const paper = isPaperTplTask(pt.type);

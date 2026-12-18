@@ -58,16 +58,26 @@
 | 项 | 位置 | 说明 |
 |---|---|---|
 | 练习存档字段 | `session.pxzPractice` / `session.simSop[courseId]` | 年度课兼容旧字段；定锥等新课走 `simSop` |
-| 课 id `pxz-annual` / `pxz-concave` | `SimPage` → `PxzAnnualPage(courseId)` | 进度 helper：`sop-sim-session.ts` |
+| 课 id `pxz-annual` / `pxz-concave` / `pxz-beam` | `SimPage` → `PxzAnnualPage(courseId)` | 进度 helper：`sop-sim-session.ts` |
 
-## 定锥衬板更换（`pxz-concave`）
+## 旋回破碎机定锥衬板更换（`pxz-concave`）
 
 | 项 | 位置 |
 |---|---|
 | 仿真页 | `PxzAnnualPage`（`courseId=pxz-concave`） |
 | 课包 / 迁移 | `pxzConcavePack.ts`、`migratePxzConcavePack` / `migratePxzConcaveQuizzes` |
-| 阶段卷 | `pxzConcavePhaseQuizzes.ts`（P01、P03） |
+| 阶段卷 | `pxzConcavePhaseQuizzes.ts`（P01、P02、P04） |
 | session | `session.simSop["pxz-concave"]` |
+
+## 旋回破碎机横梁部更换（`pxz-beam`）
+
+| 项 | 位置 |
+|---|---|
+| 仿真页 | `PxzAnnualPage`（`courseId=pxz-beam`） |
+| 课包 / 迁移 | `pxzBeamPack.ts`、`migratePxzBeamPack` / `migratePxzBeamQuizzes` |
+| 阶段卷 | `pxzBeamPhaseQuizzes.ts`（P01、P03、P05、P07） |
+| session | `session.simSop["pxz-beam"]` |
+| 三维资产 | `cameraId`/`clipId` 空，UE 回填；Web 画布暂用旋回壳，未做横梁专用层 |
 
 ## 课程与种子
 

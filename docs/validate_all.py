@@ -1,4 +1,4 @@
-"""实体 ↔ 课包校验（年度 + 定锥衬板）。"""
+"""实体 ↔ 课包校验（年度 + 定锥 + 横梁 + 主轴）。"""
 from __future__ import annotations
 
 import subprocess
@@ -9,7 +9,11 @@ ROOT = Path(__file__).parent
 
 
 def main() -> int:
-    scripts = ["validate_op_how.py", "validate_pack_entity.py"]
+    scripts = [
+        "validate_op_how.py",
+        "validate_pack_entity.py",
+        "validate_logical_model_import.py",
+    ]
     failed = False
     for name in scripts:
         print(f"--- {name} ---")

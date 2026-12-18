@@ -37,7 +37,7 @@ const NAMES: Record<string, string> = {
 export function SimPage() {
   const { id = "liner" } = useParams({ strict: false }) as { id: string };
   const search = useSearch({ strict: false }) as { mode?: string };
-  if (id === "pxz-annual" || id === "pxz-concave") {
+  if (id === "pxz-annual" || id === "pxz-concave" || id === "pxz-beam") {
     return <PxzAnnualPage key={`${id}-${search.mode || "practice"}`} courseId={id} />;
   }
   return <SagSimPage id={id} />;

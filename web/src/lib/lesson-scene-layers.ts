@@ -18,12 +18,16 @@ export function lessonSceneLayers(
 ): CrusherSceneLayers {
   const cue = sceneVisualCues(lesson, quizOk);
   const p = lesson?.sceneProps;
-  const concaveTools = (lesson?.operations || []).some((op) => {
-    const ids = [...(op.targets || []).map((t) => t.modelId), op.requireToolId].filter(Boolean) as string[];
-    return ids.some((id) => id.startsWith("TGPXZ02") || id.startsWith("GFPXZ02"));
+  const needsPallet = (lesson?.operations || []).some((op) => {
+    const ids = [
+      ...(op.targets || []).map((t) => t.modelId),
+      ...(op.distractors || []).map((t) => t.modelId),
+      op.requireToolId,
+    ].filter(Boolean) as string[];
+    return ids.some((id) => /^(TGPXZ|GFPXZ)0[23]/.test(id));
   });
   return {
-    showToolsPallet: cue.showToolsPallet || concaveTools,
+    showToolsPallet: cue.showToolsPallet || needsPallet,
     showStopConfirm: cue.showStopConfirm,
     showIsoTools: p?.showIsoTools ?? (!lesson && stepId === "S03"),
     showPermit: p?.showPermit ?? (!lesson && stepId === "S07"),

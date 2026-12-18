@@ -1,0 +1,3059 @@
+{
+  "schemaVersion": "1.0",
+  "course": {
+    "id": "SOP-PXZ-DRIVE",
+    "title": "旋回破碎机传动部更换",
+    "device": "PSZ2000-B / PXZ50-65",
+    "notes": "P01 开工 S01–S02；P02 先拆联轴部再断润滑；着色剂在装箱前；空载后抽箱查斑点。S01–S29。不含 5.8 剪管（SOP-PXZ-SHEAR）。JSON 不预填 cameraId/clipId。MD/GF/TG 共用 CC=05 流水。",
+    "cameras": [
+      {
+        "cameraId": "JWPXZ01001",
+        "label": "工装区"
+      },
+      {
+        "cameraId": "JWPXZ01002",
+        "label": "控制室侧"
+      },
+      {
+        "cameraId": "JWPXZ01007",
+        "label": "厂区全景"
+      },
+      {
+        "cameraId": "JWPXZ05001",
+        "label": "传动侧 / 联轴器"
+      },
+      {
+        "cameraId": "JWPXZ05002",
+        "label": "垫木解体位"
+      },
+      {
+        "cameraId": "JWPXZ05003",
+        "label": "侧隙测量"
+      }
+    ],
+    "models": [
+      {
+        "modelId": "MDPXZ05004",
+        "label": "电机部保护罩",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05006",
+        "label": "电机侧半联轴",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05007",
+        "label": "传动侧半联轴",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05008",
+        "label": "浮动轴",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05009",
+        "label": "润滑管路总成",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05010",
+        "label": "油位测量装置",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05011",
+        "label": "传动部法兰螺栓组 M24",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05012",
+        "label": "传动壳体顶起螺孔",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05013",
+        "label": "传动壳体联轴器侧吊点",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05014",
+        "label": "传动部总成",
+        "sceneNote": "S07 底架抽出/滑出为传动部总成；S08 起垫木上解体；S13 点小齿轮轴组件卧倒（小齿轮已拔、端盖已拆）。"
+      },
+      {
+        "modelId": "MDPXZ05016",
+        "label": "垫木支承",
+        "sceneNote": "加工面不得无保护贴地。"
+      },
+      {
+        "modelId": "MDPXZ05017",
+        "label": "安全联轴器 SR-N190",
+        "sceneNote": "S08 整件拆下（附件 29）；S21 热装；S29 查压力保持与外表面。"
+      },
+      {
+        "modelId": "MDPXZ05018",
+        "label": "端盖 2",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05019",
+        "label": "联轴器端骨架油封",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05020",
+        "label": "锁紧螺母 2",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05021",
+        "label": "轴端挡圈",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05022",
+        "label": "小齿轮",
+        "sceneNote": "S25 记录测点至小齿轮轴中心半径（角位移换算侧隙）。"
+      },
+      {
+        "modelId": "MDPXZ05023",
+        "label": "端盖 1",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05024",
+        "label": "小齿轮端骨架油封",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05025",
+        "label": "锁紧螺母 1",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05026",
+        "label": "小齿轮端轴承限位螺钉",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05027",
+        "label": "反力架",
+        "sceneNote": "S13 反力架承力；与轴顶压板、液压千斤顶组成压轴组。"
+      },
+      {
+        "modelId": "MDPXZ05029",
+        "label": "传动轴",
+        "sceneNote": "S15 细砂纸修整；S29 查轴颈与键槽。"
+      },
+      {
+        "modelId": "MDPXZ05031",
+        "label": "小齿轮端圆锥滚子轴承",
+        "sceneNote": "S14 拆下后配对标记；成对不得混用。"
+      },
+      {
+        "modelId": "MDPXZ05033",
+        "label": "轴承隔圈",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05034",
+        "label": "小齿轮端轴承外圈",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05036",
+        "label": "止动片",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05037",
+        "label": "传动壳体",
+        "sceneNote": "S15 / S29 查结合面与法兰渗漏。"
+      },
+      {
+        "modelId": "MDPXZ05038",
+        "label": "驱动端圆锥滚子轴承",
+        "sceneNote": "与小齿轮端轴承成对，不得混用。"
+      },
+      {
+        "modelId": "MDPXZ05040",
+        "label": "小齿轮端平键",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05041",
+        "label": "联轴器端平键",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05044",
+        "label": "大小齿轮齿面",
+        "sceneNote": "S23 涂薄层着色剂；S29 抽箱后默认显示接触斑点示意，与 Q31 50% 口径一致。"
+      },
+      {
+        "modelId": "MDPXZ05045",
+        "label": "主轴升降控制",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05046",
+        "label": "破碎腔内木块",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05047",
+        "label": "垫片组",
+        "sceneNote": "S25 调侧隙用 G0066B-8P；不是端盖垫片。"
+      },
+      {
+        "modelId": "MDPXZ05048",
+        "label": "传动壳体调节螺栓",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05049",
+        "label": "传动部加油塞",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05050",
+        "label": "轴端挡圈螺栓",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05051",
+        "label": "轴端挡圈垫圈",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05052",
+        "label": "轴顶压板",
+        "sceneNote": "S13 只压在传动轴顶端；勿压在传动壳体上。"
+      },
+      {
+        "modelId": "MDPXZ05054",
+        "label": "止动片螺钉",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ05056",
+        "label": "端盖 2 垫片",
+        "sceneNote": "S19 联轴器端端盖与壳体之间；与 S25 侧隙垫片组不是同一件。"
+      },
+      {
+        "modelId": "MDPXZ05057",
+        "label": "端盖 1 垫片",
+        "sceneNote": "S19 小齿轮端端盖与壳体之间；与 S25 侧隙垫片组不是同一件。"
+      },
+      {
+        "modelId": "MDPXZ03021",
+        "label": "垫木",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "GFPXZ05001",
+        "label": "顶起螺栓组",
+        "sceneNote": "S02 工装清单核对；S06 进入本步时显露于传动壳体顶起孔旁，点选即装入（非工装台拿起）。"
+      },
+      {
+        "modelId": "GFPXZ05002",
+        "label": "齿轮拉拔器",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "TGPXZ05003",
+        "label": "千分表与磁力座",
+        "sceneNote": "S25 一次装表：表架在壳体，磁力座吸安全联轴器，测头触及联轴器；UE 可分镜。"
+      },
+      {
+        "modelId": "TGPXZ05005",
+        "label": "开口扳手组",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "GFPXZ05015",
+        "label": "手拉葫芦",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "GFPXZ05028",
+        "label": "液压千斤顶",
+        "sceneNote": "S13 先拿起，再持具点轴顶压板就位。"
+      },
+      {
+        "modelId": "GFPXZ05030",
+        "label": "轴承拉拔器",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "TGPXZ05032",
+        "label": "细砂纸",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "TGPXZ05035",
+        "label": "乐泰 587",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "TGPXZ05039",
+        "label": "内外径量具",
+        "sceneNote": "手持；测小齿轮内孔与轴径。"
+      },
+      {
+        "modelId": "TGPXZ05042",
+        "label": "干油脂",
+        "sceneNote": "S22 经油杯向端盖 2 加满；与壳体润滑油不是同一件。"
+      },
+      {
+        "modelId": "TGPXZ05043",
+        "label": "着色剂",
+        "sceneNote": "手持；S23 点齿面出薄层蓝色。"
+      },
+      {
+        "modelId": "TGPXZ05053",
+        "label": "乐泰 518",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "TGPXZ05055",
+        "label": "螺纹紧固胶",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "TGPXZ05058",
+        "label": "润滑油",
+        "sceneNote": "S22 壳体注油；S27 加油塞补至规定油位。"
+      },
+      {
+        "modelId": "GFPXZ03002",
+        "label": "液压扭矩扳手",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "GFPXZ04003",
+        "label": "远红外加热毯",
+        "sceneNote": "CC=05 操作链"
+      },
+      {
+        "modelId": "MDPXZ01011",
+        "label": "破碎机（确认已停）",
+        "sceneNote": "复用年度；S01 停机确认"
+      },
+      {
+        "modelId": "MDPXZ01012",
+        "label": "皮带机（确认已停）",
+        "sceneNote": "复用年度；S01 停机确认"
+      },
+      {
+        "modelId": "MDPXZ01031",
+        "label": "西南角警示牌",
+        "sceneNote": "复用年度 S02"
+      },
+      {
+        "modelId": "MDPXZ01032",
+        "label": "东南角警示牌",
+        "sceneNote": "复用年度 S02"
+      },
+      {
+        "modelId": "MDPXZ01033",
+        "label": "东北角警示牌",
+        "sceneNote": "复用年度 S02"
+      },
+      {
+        "modelId": "MDPXZ01034",
+        "label": "西北角警示牌",
+        "sceneNote": "复用年度 S02"
+      },
+      {
+        "modelId": "MDPXZ01035",
+        "label": "起重作业许可",
+        "sceneNote": "复用年度 S02"
+      },
+      {
+        "modelId": "MDPXZ01036",
+        "label": "高处作业许可",
+        "sceneNote": "复用年度 S02"
+      },
+      {
+        "modelId": "MDPXZ01037",
+        "label": "许可箱",
+        "sceneNote": "复用年度 S02"
+      },
+      {
+        "modelId": "MDPXZ01038",
+        "label": "安全帽",
+        "sceneNote": "复用年度 S02"
+      },
+      {
+        "modelId": "MDPXZ01039",
+        "label": "安全鞋",
+        "sceneNote": "复用年度 S02"
+      },
+      {
+        "modelId": "MDPXZ01040",
+        "label": "护目镜",
+        "sceneNote": "复用年度 S02"
+      },
+      {
+        "modelId": "MDPXZ01041",
+        "label": "防护手套",
+        "sceneNote": "复用年度 S02"
+      },
+      {
+        "modelId": "GFPXZ02040",
+        "label": "吊索",
+        "sceneNote": "复用定锥 GFPXZ02040"
+      },
+      {
+        "modelId": "TGPXZ03003",
+        "label": "卸扣",
+        "sceneNote": "复用横梁 TGPXZ03003"
+      },
+      {
+        "modelId": "GFPXZ01009",
+        "label": "管道扳手",
+        "sceneNote": "S02 工装干扰"
+      },
+      {
+        "modelId": "GFPXZ01010",
+        "label": "手电钻",
+        "sceneNote": "S02 工装干扰"
+      }
+    ]
+  },
+  "conventions": {
+    "hierarchy": "课程 → 阶段 → 步骤 → 操作",
+    "howPackMapping": "五种 how；禁止 action+pick+all_any_order",
+    "clipNote": "写「点什么 → 场景发生什么」",
+    "ids": "CC=05；MD/GF/TG 共用流水；复用定锥/横梁/主轴已用开工与工装号",
+    "phaseQuiz": {
+      "demo": "各阶段卷仅演示",
+      "rollout": "P01/P02/P03/P04/P05/P06/P07"
+    },
+    "noConfirmPick": "禁止完工确认牌；知识核验用浮层单选"
+  },
+  "phases": [
+    {
+      "id": "P01",
+      "title": "现场开工",
+      "order": 1,
+      "quizzes": [
+        {
+          "id": "pxz-drive-p01",
+          "title": "现场开工 阶段随堂测"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S01",
+          "title": "调度停机与停稳确认",
+          "order": 1,
+          "manualRef": "手册 3.1.1；表 3-1",
+          "risk": "未办停机或电气未断电关闸就拆传动，远程启动可造成人身伤害。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S01.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "QH01",
+              "doneLabel": "开工条件",
+              "guide": "明确调度停机与电气断电关闸均已落实，再到现场确认关联设备停稳。",
+              "stem": "开展传动部检修前，调度与电气应满足什么要求？",
+              "options": [
+                "电气已关闸即可开工，控制室停机安排可后补",
+                "控制室已安排停机即可，现场不必再确认破碎机与皮带机停稳",
+                "现场确认关联设备停稳即可，调度与电气手续可检修后补办",
+                "已向控制室办理检修并安排停机，电气已断电关闸，再到现场逐点确认"
+              ],
+              "answer": 3,
+              "explain": "手册 3.1.1：须经控制室安排停机并协调电气断电关闸，现场确认关联设备已停稳后方可作业。",
+              "clipNote": "弹出四选一；答对后显示两台停机确认体",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ01011",
+                  "MDPXZ01012"
+                ]
+              }
+            },
+            {
+              "id": "S01.OP2",
+              "order": 2,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "设备已停确认",
+              "guide": "点选须确认停稳的设备，全部点到。",
+              "prompt": "点选须停稳的设备",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01011",
+                  "label": "破碎机（确认已停）"
+                },
+                {
+                  "modelId": "MDPXZ01012",
+                  "label": "皮带机（确认已停）"
+                }
+              ],
+              "clipNote": "点破碎机（确认已停）、皮带机（确认已停）后两台均显示已停稳",
+              "unlockQuizId": "QH01",
+              "sceneReveal": "stopConfirm"
+            }
+          ]
+        },
+        {
+          "id": "S02",
+          "title": "标示、许可与工器具",
+          "order": 2,
+          "manualRef": "手册 3.1.1⑥；3.6；9.17.1",
+          "risk": "区域未标示或许可不全；缺吊索、顶起螺栓或拉拔器会导致吊装与解体失控。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S02.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "四角警示牌",
+              "guide": "点选现场警示标识，全部落到地面。",
+              "prompt": "点选现场警示标识",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01031",
+                  "label": "西南角警示牌"
+                },
+                {
+                  "modelId": "MDPXZ01032",
+                  "label": "东南角警示牌"
+                },
+                {
+                  "modelId": "MDPXZ01033",
+                  "label": "东北角警示牌"
+                },
+                {
+                  "modelId": "MDPXZ01034",
+                  "label": "西北角警示牌"
+                }
+              ],
+              "clipNote": "点齐西南角警示牌、东南角警示牌、东北角警示牌、西北角警示牌后落到地面"
+            },
+            {
+              "id": "S02.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "许可箱",
+              "guide": "打开许可箱，查看作业许可。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01037",
+                  "label": "许可箱"
+                }
+              ],
+              "clipNote": "点许可箱后箱盖打开，显示许可项",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ01035",
+                  "MDPXZ01036"
+                ]
+              },
+              "bindFlag": "permitOpen"
+            },
+            {
+              "id": "S02.OP3",
+              "order": 3,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "作业许可",
+              "guide": "作业许可都要勾选，漏一项不能完成。",
+              "prompt": "勾选作业许可",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01035",
+                  "label": "起重作业许可"
+                },
+                {
+                  "modelId": "MDPXZ01036",
+                  "label": "高处作业许可"
+                }
+              ],
+              "clipNote": "点起重作业许可、高处作业许可后对应项打勾"
+            },
+            {
+              "id": "S02.OP4",
+              "order": 4,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "PPE",
+              "guide": "点齐规定的个体防护，顺序不限。",
+              "prompt": "点选个体防护",
+              "targets": [
+                {
+                  "modelId": "MDPXZ01038",
+                  "label": "安全帽"
+                },
+                {
+                  "modelId": "MDPXZ01039",
+                  "label": "安全鞋"
+                },
+                {
+                  "modelId": "MDPXZ01040",
+                  "label": "护目镜"
+                },
+                {
+                  "modelId": "MDPXZ01041",
+                  "label": "防护手套"
+                }
+              ],
+              "clipNote": "点安全帽、安全鞋、护目镜、防护手套后各项穿戴示意"
+            },
+            {
+              "id": "S02.OP5",
+              "order": 5,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "拆箱工器具",
+              "guide": "点选本阶段工装；勿点用途不符的工具。",
+              "prompt": "点选本阶段工装",
+              "targets": [
+                {
+                  "modelId": "GFPXZ02040",
+                  "label": "吊索"
+                },
+                {
+                  "modelId": "TGPXZ03003",
+                  "label": "卸扣"
+                },
+                {
+                  "modelId": "GFPXZ05001",
+                  "label": "顶起螺栓组"
+                },
+                {
+                  "modelId": "GFPXZ05002",
+                  "label": "齿轮拉拔器"
+                },
+                {
+                  "modelId": "GFPXZ04003",
+                  "label": "远红外加热毯"
+                },
+                {
+                  "modelId": "GFPXZ03002",
+                  "label": "液压扭矩扳手"
+                },
+                {
+                  "modelId": "TGPXZ05003",
+                  "label": "千分表与磁力座"
+                },
+                {
+                  "modelId": "TGPXZ05005",
+                  "label": "开口扳手组"
+                }
+              ],
+              "clipNote": "点吊索、卸扣、顶起螺栓组、齿轮拉拔器、远红外加热毯、液压扭矩扳手、千分表与磁力座、开口扳手组后变绿；点相近干扰工具后闪红不计入",
+              "distractors": [
+                {
+                  "modelId": "GFPXZ01009",
+                  "label": "管道扳手"
+                },
+                {
+                  "modelId": "GFPXZ01010",
+                  "label": "手电钻"
+                }
+              ]
+            }
+          ],
+          "sceneProps": {
+            "showPermit": true,
+            "showToolsPallet": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "入口与断润滑",
+      "order": 2,
+      "quizzes": [
+        {
+          "id": "pxz-drive-p02",
+          "title": "入口与断润滑 阶段随堂测"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S03",
+          "title": "先决条件与移出联轴部",
+          "order": 3,
+          "manualRef": "手册 5.6.1；表 2-4；联轴部拆除压缩（05 §5.3.3.10 / 06 预调试反序，非 5.6 逐步条）",
+          "risk": "未先拆联轴部就动法兰螺栓，无法抽出传动部且可能拉伤联轴器。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S03.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q00",
+              "doneLabel": "入口工序",
+              "guide": "确认传动箱仍在底架上，且电机侧联轴部已具备拆除条件。",
+              "stem": "拆卸传动部之前，必须先满足什么条件？",
+              "options": [
+                "必须先拆下联轴部，才能拆卸传动部",
+                "传动箱仍在底架上时，可先松法兰把壳体滑出，联轴部留在轴端",
+                "电机侧联轴器螺栓全松后，可先抽传动箱再处理浮动轴",
+                "断开润滑与油位装置后即可抽出传动箱，联轴器暂不动"
+              ],
+              "answer": 0,
+              "explain": "手册 5.6.1 / 表 2-4：须先拆下联轴部（G0068B），才能拆卸传动部。",
+              "clipNote": "弹出四选一；答对后切至传动侧并高亮联轴器部位",
+              "veto": true
+            },
+            {
+              "id": "S03.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "移出联轴部",
+              "guide": "点选联轴部中间轴段，完成脱离传动侧。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05008",
+                  "label": "浮动轴"
+                }
+              ],
+              "clipNote": "点浮动轴后电机护罩与把合螺栓已松脱（压缩动画），联轴部沿轴向移出，传动箱可拆法兰"
+            }
+          ],
+          "cameraId": "JWPXZ05001"
+        },
+        {
+          "id": "S04",
+          "title": "断开润滑与油位检测",
+          "order": 4,
+          "manualRef": "手册 5.6.2（1）",
+          "risk": "带压或未断润滑管路即抽箱，喷油伤人或污染现场。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S04.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "断开润滑管路",
+              "guide": "点选润滑管路并确认已卸开。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05009",
+                  "label": "润滑管路总成"
+                }
+              ],
+              "clipNote": "点润滑管路总成后接头分离，管口封堵"
+            },
+            {
+              "id": "S04.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "断开油位装置",
+              "guide": "点选油位测量装置并断开。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05010",
+                  "label": "油位测量装置"
+                }
+              ],
+              "clipNote": "点油位测量装置后该装置与壳体分离"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "title": "抽出传动部",
+      "order": 3,
+      "quizzes": [
+        {
+          "id": "pxz-drive-p03",
+          "title": "抽出传动部 阶段随堂测"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S05",
+          "title": "拆传动部法兰螺栓",
+          "order": 5,
+          "manualRef": "手册 5.6.2（2）",
+          "risk": "法兰螺栓未对称松开，壳体结合面卡滞。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S05.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿扭矩扳手",
+              "guide": "点选液压扭矩扳手。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ03002",
+                  "label": "液压扭矩扳手"
+                }
+              ],
+              "clipNote": "点液压扭矩扳手后该件离台"
+            },
+            {
+              "id": "S05.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "松法兰螺栓",
+              "guide": "持扭矩扳手对称松开法兰螺栓组。",
+              "requireToolId": "GFPXZ03002",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05011",
+                  "label": "传动部法兰螺栓组 M24"
+                }
+              ],
+              "clipNote": "点传动部法兰螺栓组 M24（持液压扭矩扳手）后螺栓逐一松脱"
+            }
+          ]
+        },
+        {
+          "id": "S06",
+          "title": "顶起螺栓分离壳体",
+          "order": 6,
+          "manualRef": "手册 5.6.2（3）～（4）",
+          "risk": "顶起螺栓非交替拧紧会导致结合面倾斜卡死。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S06.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装顶起螺栓",
+              "guide": "点选显露的顶起螺栓组，装入法兰顶起孔。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ05001",
+                  "label": "顶起螺栓组"
+                }
+              ],
+              "clipNote": "进入本步后顶起螺栓组出现在法兰顶起孔旁；点顶起螺栓组后螺栓拧入法兰孔"
+            },
+            {
+              "id": "S06.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿扳手",
+              "guide": "点选开口扳手组。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ05005",
+                  "label": "开口扳手组"
+                }
+              ],
+              "clipNote": "点开口扳手组后该件离台"
+            },
+            {
+              "id": "S06.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "交替顶开",
+              "guide": "持开口扳手交替拧紧顶起螺栓，直至壳体与底架分离。",
+              "requireToolId": "TGPXZ05005",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05012",
+                  "label": "传动壳体顶起螺孔"
+                }
+              ],
+              "clipNote": "点传动壳体顶起螺孔（持开口扳手组）后交替顶开，壳体与底架出现均匀分离缝"
+            }
+          ]
+        },
+        {
+          "id": "S07",
+          "title": "系吊拉出与滑出传动部",
+          "order": 7,
+          "manualRef": "手册 5.6.2（5）～（8）",
+          "risk": "吊点或平衡不当即拉出滑出，传动部倾覆或撞击底架。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S07.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "系吊索",
+              "guide": "点选壳体联轴器侧并挂吊索、卸扣。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05013",
+                  "label": "传动壳体联轴器侧吊点"
+                }
+              ],
+              "clipNote": "点传动壳体联轴器侧吊点后吊索连起重机并承力"
+            },
+            {
+              "id": "S07.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拉出四分之三",
+              "guide": "确认起重机承力后将传动部拉出约四分之三。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05014",
+                  "label": "传动部总成"
+                }
+              ],
+              "clipNote": "点传动部总成后该部外伸约 3/4"
+            },
+            {
+              "id": "S07.OP3",
+              "order": 3,
+              "kind": "question",
+              "questionType": "scene_select",
+              "doneLabel": "挂葫芦平衡",
+              "guide": "点选手拉葫芦挂接平衡，勿在未平衡时硬拉滑出。",
+              "prompt": "挂接平衡吊具",
+              "targets": [
+                {
+                  "modelId": "GFPXZ05015",
+                  "label": "手拉葫芦"
+                }
+              ],
+              "clipNote": "点手拉葫芦后葫芦与副吊索挂好并与起重机平衡",
+              "distractors": [
+                {
+                  "modelId": "MDPXZ05011",
+                  "label": "传动部法兰螺栓组 M24"
+                }
+              ]
+            },
+            {
+              "id": "S07.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "完全滑出",
+              "guide": "点选传动部总成完全滑出底架。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05014",
+                  "label": "传动部总成"
+                }
+              ],
+              "clipNote": "点传动部总成后该部完全滑出底架，孔口显露"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "title": "箱内解体",
+      "order": 4,
+      "quizzes": [
+        {
+          "id": "pxz-drive-p04",
+          "title": "箱内解体 阶段随堂测"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S08",
+          "title": "落垫木并排油、卸安全联轴器",
+          "order": 8,
+          "manualRef": "手册 5.6.3（1）～（2）；附件 29",
+          "risk": "加工面无保护落地或锤击拆联轴器，易磕伤轴颈、损伤配合面。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S08.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "落垫木",
+              "guide": "点选垫木支承并安放传动部。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05016",
+                  "label": "垫木支承"
+                }
+              ],
+              "clipNote": "点垫木支承后传动部落在垫木上"
+            },
+            {
+              "id": "S08.OP2",
+              "order": 2,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q11",
+              "doneLabel": "排油确认",
+              "guide": "排净壳体内润滑油并确认加工面有保护。",
+              "stem": "传动部落垫后，加工面应如何放置？",
+              "options": [
+                "排油后加工面可直接贴地，垫木只用于大件对中",
+                "先贴地稳定箱体，再在法兰面补垫木作防护",
+                "排净润滑油，加工面不得无保护直接接触地面",
+                "只要壳内看不见积油即可，地面有无垫护不作要求"
+              ],
+              "answer": 2,
+              "explain": "手册 5.6.3（1）：排净润滑油；加工面不得无保护直接放在地面上。",
+              "clipNote": "弹出四选一；答对后播放排油动画"
+            },
+            {
+              "id": "S08.OP3",
+              "order": 3,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q12",
+              "doneLabel": "解体前提",
+              "guide": "确认整件从轴上轴向拆下，禁止锤击外缘。",
+              "stem": "从传动轴上拆下安全联轴器整件，正确做法是？",
+              "options": [
+                "用铜棒沿外缘轻敲，使安全联轴器与键槽脱开",
+                "支撑后整件沿轴向拆下，禁止锤击外缘",
+                "电机侧半联轴器先拆下后，传动侧可局部撬松取下",
+                "加热外圆至约 200 ℃ 后用拉拔器一次拉出"
+              ],
+              "answer": 1,
+              "explain": "手册 5.6.3（2）：从传动轴上拆下安全联轴器，方法见附件 29；禁止锤击外缘。",
+              "clipNote": "弹出四选一；答对后显露安全联轴器",
+              "onPass": {
+                "revealModelIds": [
+                  "MDPXZ05017"
+                ]
+              }
+            },
+            {
+              "id": "S08.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "取下联轴器",
+              "guide": "点选安全联轴器，沿轴向整件移出。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05017",
+                  "label": "安全联轴器 SR-N190"
+                }
+              ],
+              "clipNote": "点安全联轴器 SR-N190 后该件沿轴向脱离传动轴"
+            }
+          ]
+        },
+        {
+          "id": "S09",
+          "title": "拆端盖 2 与油封",
+          "order": 9,
+          "manualRef": "手册 5.6.3（3）",
+          "risk": "油封若不随端盖分开保管，回装易装反。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S09.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿扳手",
+              "guide": "点选开口扳手组。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ05005",
+                  "label": "开口扳手组"
+                }
+              ],
+              "clipNote": "点开口扳手组后该件离台"
+            },
+            {
+              "id": "S09.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "拆端盖 2 螺栓",
+              "guide": "持开口扳手拆联轴器端端盖螺栓。",
+              "requireToolId": "TGPXZ05005",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05018",
+                  "label": "端盖 2"
+                }
+              ],
+              "clipNote": "点端盖 2（持开口扳手组）后端盖螺栓移除"
+            },
+            {
+              "id": "S09.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "取端盖 2",
+              "guide": "点选端盖 2 并取下。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05018",
+                  "label": "端盖 2"
+                }
+              ],
+              "clipNote": "点端盖 2 后该件取下，油封显露"
+            },
+            {
+              "id": "S09.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "取油封",
+              "guide": "点选骨架油封并取下。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05019",
+                  "label": "联轴器端骨架油封"
+                }
+              ],
+              "clipNote": "点联轴器端骨架油封后该件取下"
+            }
+          ]
+        },
+        {
+          "id": "S10",
+          "title": "拆锁紧螺母 2 与轴端挡圈",
+          "order": 10,
+          "manualRef": "手册 5.6.3（4）～（5）",
+          "risk": "挡圈或紧固件未拆清无法压轴出传动轴。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S10.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆锁紧螺母 2",
+              "guide": "点选锁紧螺母 2。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05020",
+                  "label": "锁紧螺母 2"
+                }
+              ],
+              "clipNote": "点锁紧螺母 2 后该件卸下"
+            },
+            {
+              "id": "S10.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆轴端挡圈",
+              "guide": "点选传动轴尾部轴端挡圈。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05021",
+                  "label": "轴端挡圈"
+                }
+              ],
+              "clipNote": "点轴端挡圈后挡圈取下，螺栓垫圈仍留在轴端"
+            },
+            {
+              "id": "S10.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆挡圈螺栓",
+              "guide": "点选轴端挡圈螺栓并卸下。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05050",
+                  "label": "轴端挡圈螺栓"
+                }
+              ],
+              "clipNote": "点轴端挡圈螺栓后螺栓卸下，垫圈仍就位"
+            },
+            {
+              "id": "S10.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆挡圈垫圈",
+              "guide": "点选轴端挡圈垫圈并取下。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05051",
+                  "label": "轴端挡圈垫圈"
+                }
+              ],
+              "clipNote": "点轴端挡圈垫圈后垫圈取下，轴端显露"
+            }
+          ]
+        },
+        {
+          "id": "S11",
+          "title": "拉拔小齿轮",
+          "order": 11,
+          "manualRef": "手册 5.6.3（6）",
+          "risk": "只拉不加热或加热齿面会损伤齿面与配合面。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S11.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿拉拔器",
+              "guide": "点选齿轮拉拔器。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ05002",
+                  "label": "齿轮拉拔器"
+                }
+              ],
+              "clipNote": "点齿轮拉拔器后该件就位于小齿轮"
+            },
+            {
+              "id": "S11.OP2",
+              "order": 2,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q15",
+              "doneLabel": "拉拔加热",
+              "guide": "拉拔受力同时可加热小齿轮，不得加热齿面，控制温度与加热方式。",
+              "stem": "拉拔小齿轮脱出时，关于加热的做法应是？",
+              "options": [
+                "不必加热，匀速加大拉拔器载荷即可脱出",
+                "齿面局部加热到约 150 ℃，配合拉拔器受力脱出",
+                "外圆单点火焰加热至约 200 ℃，配合拉拔器快速脱出",
+                "拉拔器受力同时可加热小齿轮体，不得加热齿面，不超过 180 ℃，勿单点加热"
+              ],
+              "answer": 3,
+              "explain": "手册 5.6.3（6）：可在拉拔器受力同时加热小齿轮，不得加热齿面，不超过 180 ℃，勿单点加热。",
+              "clipNote": "弹出四选一；答对后远红外加热毯覆盖小齿轮（不得加热齿面），小齿轮可点选",
+              "onPass": {
+                "revealModelIds": [
+                  "GFPXZ04003"
+                ]
+              },
+              "veto": true
+            },
+            {
+              "id": "S11.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "小齿轮分离",
+              "guide": "点选小齿轮确认已从轴上拆下。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05022",
+                  "label": "小齿轮"
+                }
+              ],
+              "clipNote": "点小齿轮（拉拔器已就位）后均匀加热并拉拔受力，小齿轮与传动轴分离",
+              "unlockQuizId": "Q15"
+            }
+          ]
+        },
+        {
+          "id": "S12",
+          "title": "拆小齿轮端盖与锁紧螺母 1",
+          "order": 12,
+          "manualRef": "手册 5.6.3（7）～（8）",
+          "risk": "端盖油封损坏会导致回装渗漏。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S12.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿扳手",
+              "guide": "点选开口扳手组。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ05005",
+                  "label": "开口扳手组"
+                }
+              ],
+              "clipNote": "点开口扳手组后该件离台"
+            },
+            {
+              "id": "S12.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "拆端盖 1 螺栓",
+              "guide": "持开口扳手拆小齿轮端端盖螺栓。",
+              "requireToolId": "TGPXZ05005",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05023",
+                  "label": "端盖 1"
+                }
+              ],
+              "clipNote": "点端盖 1（持开口扳手组）后端盖螺栓移除"
+            },
+            {
+              "id": "S12.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "取端盖 1",
+              "guide": "点选端盖 1 并取下。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05023",
+                  "label": "端盖 1"
+                }
+              ],
+              "clipNote": "点端盖 1 后该件取下，油封显露"
+            },
+            {
+              "id": "S12.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "取油封",
+              "guide": "点选骨架油封并取下。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05024",
+                  "label": "小齿轮端骨架油封"
+                }
+              ],
+              "clipNote": "点小齿轮端骨架油封后该件取下"
+            },
+            {
+              "id": "S12.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆锁紧螺母 1",
+              "guide": "点选锁紧螺母 1。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05025",
+                  "label": "锁紧螺母 1"
+                }
+              ],
+              "clipNote": "点锁紧螺母 1 后该件卸下"
+            }
+          ]
+        },
+        {
+          "id": "S13",
+          "title": "限位、卧倒与压轴工装",
+          "order": 13,
+          "manualRef": "手册 5.6.3（9）～（11）",
+          "risk": "限位未拆或压板压在壳体上，压轴会损坏壳体螺纹与结合面。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S13.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆限位螺钉",
+              "guide": "点选小齿轮端轴承限位螺钉。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05026",
+                  "label": "小齿轮端轴承限位螺钉"
+                }
+              ],
+              "clipNote": "点小齿轮端轴承限位螺钉后该件移除"
+            },
+            {
+              "id": "S13.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "卧倒组件",
+              "guide": "点选垫木上箱体组件，翻转至小齿轮端朝下。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05014",
+                  "label": "小齿轮轴组件"
+                }
+              ],
+              "clipNote": "点小齿轮轴组件后该件卧于垫木，小齿轮端向下"
+            },
+            {
+              "id": "S13.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "设轴顶压板",
+              "guide": "点选轴顶压板，压在传动轴顶端，不得压在传动壳体上。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05052",
+                  "label": "轴顶压板"
+                }
+              ],
+              "clipNote": "点轴顶压板后压板落在传动轴顶端，不接触传动壳体"
+            },
+            {
+              "id": "S13.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿液压千斤顶",
+              "guide": "点选液压千斤顶。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ05028",
+                  "label": "液压千斤顶"
+                }
+              ],
+              "clipNote": "点液压千斤顶后该件离台"
+            },
+            {
+              "id": "S13.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "接千斤顶",
+              "guide": "持液压千斤顶点选轴顶压板。",
+              "requireToolId": "GFPXZ05028",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05052",
+                  "label": "轴顶压板"
+                }
+              ],
+              "clipNote": "点轴顶压板（持液压千斤顶）后千斤顶接到压板，不压壳体"
+            },
+            {
+              "id": "S13.OP6",
+              "order": 6,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装反力架",
+              "guide": "点选反力架承力就位。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05027",
+                  "label": "反力架"
+                }
+              ],
+              "clipNote": "点反力架后反力架抵实，压轴组就绪"
+            }
+          ]
+        },
+        {
+          "id": "S14",
+          "title": "压轴、拆轴承与清洗检查",
+          "order": 14,
+          "manualRef": "手册 5.6.3（12）～（14）",
+          "risk": "轴承混用或带缺陷件回装，会导致咬合、偏载或漏油。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S14.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "压轴出轴",
+              "guide": "点选传动轴确认与小齿轮端轴承压出分离。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05029",
+                  "label": "传动轴"
+                }
+              ],
+              "clipNote": "点传动轴后千斤顶缓慢伸出，轴与小齿轮端轴承压出"
+            },
+            {
+              "id": "S14.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿轴承拉拔器",
+              "guide": "点选轴承拉拔器。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ05030",
+                  "label": "轴承拉拔器"
+                }
+              ],
+              "clipNote": "点轴承拉拔器后该件就位"
+            },
+            {
+              "id": "S14.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "拉出轴承",
+              "guide": "持拉拔器拆下小齿轮端轴承。",
+              "requireToolId": "GFPXZ05030",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05031",
+                  "label": "小齿轮端圆锥滚子轴承"
+                }
+              ],
+              "clipNote": "点小齿轮端圆锥滚子轴承（持轴承拉拔器）后轴承退出壳体"
+            },
+            {
+              "id": "S14.OP4",
+              "order": 4,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q18",
+              "doneLabel": "配对标记",
+              "guide": "两套轴承不得混用。",
+              "stem": "圆锥滚子轴承拆下后应如何处理？",
+              "options": [
+                "做好配对标记，两套轴承不得混用",
+                "游隙测量值接近即可混装，不必逐套写标记",
+                "只更换磨损外圈，内圈与隔圈可互换配对",
+                "清洗后按手感选配，标记仅写在包装箱外侧"
+              ],
+              "answer": 0,
+              "explain": "手册 5.6.3（13）：拆下后做好配对标记，两套轴承不得混用。",
+              "clipNote": "弹出四选一；答对后显示配对标记",
+              "veto": true
+            },
+            {
+              "id": "S14.OP5",
+              "order": 5,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q17",
+              "doneLabel": "清洗检查",
+              "guide": "零件拆下后须清洗检查，损坏件更换。",
+              "stem": "箱内零件拆下之后，应如何处理？",
+              "options": [
+                "外观擦净后回装，明显裂纹件单独登记，余件可先回用",
+                "清洗并检查全部零件，损坏和有缺陷的零件更换",
+                "轴承成对更换，法兰螺栓与端盖等件不必逐件清洗检查",
+                "压缩空气吹净螺纹孔即可组装，缺陷待试车负荷后再判"
+              ],
+              "answer": 1,
+              "explain": "手册 5.6.3（14）：清洗并检查所有零件，更换损坏和有缺陷的零件。",
+              "clipNote": "弹出四选一；答对后零件清洗示意，缺陷件移出、完好件留在垫木"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "title": "箱内组装",
+      "order": 5,
+      "quizzes": [
+        {
+          "id": "pxz-drive-p05",
+          "title": "箱内组装 阶段随堂测"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S15",
+          "title": "检查传动轴与装小齿轮端轴承",
+          "order": 15,
+          "manualRef": "手册 5.6.4（1）～（4）",
+          "risk": "轴颈毛刺、隔圈或外圈漏装会导致轴承装不上或跑圈。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S15.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿砂纸",
+              "guide": "点选细砂纸。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ05032",
+                  "label": "细砂纸"
+                }
+              ],
+              "clipNote": "点细砂纸后该件离台"
+            },
+            {
+              "id": "S15.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "修整轴颈",
+              "guide": "持细砂纸修整传动轴表面。",
+              "requireToolId": "TGPXZ05032",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05029",
+                  "label": "传动轴"
+                }
+              ],
+              "clipNote": "点传动轴（持细砂纸）后轴颈毛刺去除"
+            },
+            {
+              "id": "S15.OP3",
+              "order": 3,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q19",
+              "doneLabel": "轴承加热",
+              "guide": "内圈加热温度不得超过限值。",
+              "stem": "预热轴承内圈套入小齿轮端时，加热温度应？",
+              "options": [
+                "不超过 120 ℃，端面贴紧轴肩，冷却后确认无间隙",
+                "加热至约 150 ℃ 套入，轻敲贴肩后即可紧固螺母",
+                "不超过 180 ℃，套入后用锁紧螺母立即压紧消除间隙",
+                "常温套入，靠锁紧螺母压紧消除间隙，不必保温测量"
+              ],
+              "answer": 0,
+              "explain": "手册 5.6.4（2）：轴承加热不超过 120 ℃；端面紧靠轴肩，冷却后确认无间隙。",
+              "clipNote": "弹出四选一；答对后播放加热入轴动画"
+            },
+            {
+              "id": "S15.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "内锥入轴",
+              "guide": "点选小齿轮端轴承内圈就位。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05031",
+                  "label": "小齿轮端圆锥滚子轴承"
+                }
+              ],
+              "clipNote": "点小齿轮端圆锥滚子轴承后内锥套入轴肩并夹紧"
+            },
+            {
+              "id": "S15.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装隔圈",
+              "guide": "点选隔圈使其紧靠内圈内锥。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05033",
+                  "label": "轴承隔圈"
+                }
+              ],
+              "clipNote": "点轴承隔圈后隔圈紧靠内锥"
+            },
+            {
+              "id": "S15.OP6",
+              "order": 6,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装外圈",
+              "guide": "点选轴承外圈并固定到位。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05034",
+                  "label": "小齿轮端轴承外圈"
+                }
+              ],
+              "clipNote": "点小齿轮端轴承外圈后外圈固定，待加热外锥安装面显露"
+            }
+          ]
+        },
+        {
+          "id": "S16",
+          "title": "加热外锥与锁紧螺母 1",
+          "order": 16,
+          "manualRef": "手册 5.6.4（5）",
+          "risk": "外锥未加热或过温、未涂乐泰即紧固会伤轴承或渗油。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S16.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q20",
+              "doneLabel": "外锥加热",
+              "guide": "内圈外锥加热温度不得超过限值。",
+              "stem": "轴承内圈外锥套入小齿轮端时，加热与装配应？",
+              "options": [
+                "加热至约 150 ℃ 套入，轻敲靠紧隔圈即可",
+                "不超过 180 ℃，套入后先紧固螺母再涂乐泰",
+                "不超过 120 ℃，外锥靠紧隔圈，冷却后确认无间隙",
+                "常温敲入外锥，靠锁紧螺母压紧，不必加热隔圈侧"
+              ],
+              "answer": 2,
+              "explain": "手册 5.6.4（5）：加热内圈外锥不超过 120 ℃，靠紧隔圈无间隙；锁紧螺母前涂乐泰 587/518，固定至冷却。",
+              "clipNote": "弹出四选一；答对后播放加热外锥入装动画"
+            },
+            {
+              "id": "S16.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "外锥就位",
+              "guide": "点选轴承内圈外锥套入并靠紧隔圈。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05031",
+                  "label": "小齿轮端圆锥滚子轴承"
+                }
+              ],
+              "clipNote": "点小齿轮端圆锥滚子轴承后外锥套入并紧靠隔圈，确认无间隙"
+            },
+            {
+              "id": "S16.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿乐泰 587",
+              "guide": "点选乐泰 587 螺纹紧固胶。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ05035",
+                  "label": "乐泰 587"
+                }
+              ],
+              "clipNote": "点乐泰 587 后该件离台"
+            },
+            {
+              "id": "S16.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "涂螺纹胶",
+              "guide": "持乐泰 587 在锁紧螺母 1 螺纹上涂胶。",
+              "requireToolId": "TGPXZ05035",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05025",
+                  "label": "锁紧螺母 1"
+                }
+              ],
+              "clipNote": "点锁紧螺母 1（持乐泰 587）后螺纹涂胶"
+            },
+            {
+              "id": "S16.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿乐泰 518",
+              "guide": "点选乐泰 518 平面密封胶。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ05053",
+                  "label": "乐泰 518"
+                }
+              ],
+              "clipNote": "点乐泰 518 后该件离台"
+            },
+            {
+              "id": "S16.OP6",
+              "order": 6,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "涂端面密封",
+              "guide": "持乐泰 518 在螺母与轴承端面之间涂密封胶。",
+              "requireToolId": "TGPXZ05053",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05025",
+                  "label": "锁紧螺母 1"
+                }
+              ],
+              "clipNote": "点锁紧螺母 1（持乐泰 518）后螺母与轴承端面之间涂密封胶"
+            },
+            {
+              "id": "S16.OP7",
+              "order": 7,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "紧固至冷却",
+              "guide": "点选锁紧螺母 1 拧固并固定至冷却。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05025",
+                  "label": "锁紧螺母 1"
+                }
+              ],
+              "clipNote": "点锁紧螺母 1 后螺母拧紧固定，冷却至无间隙"
+            }
+          ]
+        },
+        {
+          "id": "S17",
+          "title": "止动片、螺钉与传动轴入壳",
+          "order": 17,
+          "manualRef": "手册 5.6.4（6）～（7）",
+          "risk": "螺钉未涂胶或未装止动片，锁紧螺母会松退；轴肩未伸出啮合会偏载。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S17.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿螺纹紧固胶",
+              "guide": "点选螺纹紧固胶。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ05055",
+                  "label": "螺纹紧固胶"
+                }
+              ],
+              "clipNote": "点螺纹紧固胶后该件离台"
+            },
+            {
+              "id": "S17.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "螺钉涂胶",
+              "guide": "持螺纹紧固胶在止动片螺钉螺纹上涂胶。",
+              "requireToolId": "TGPXZ05055",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05054",
+                  "label": "止动片螺钉"
+                }
+              ],
+              "clipNote": "点止动片螺钉（持螺纹紧固胶）后螺钉螺纹涂胶"
+            },
+            {
+              "id": "S17.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装止动片",
+              "guide": "点选止动片扣住锁紧螺母 1。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05036",
+                  "label": "止动片"
+                }
+              ],
+              "clipNote": "点止动片后止动片扣住锁紧螺母 1"
+            },
+            {
+              "id": "S17.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装螺钉",
+              "guide": "点选止动片螺钉紧固止动片。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05054",
+                  "label": "止动片螺钉"
+                }
+              ],
+              "clipNote": "点止动片螺钉后螺钉紧固，止动片锁住螺母，小齿轮端轴承总成组装完成"
+            },
+            {
+              "id": "S17.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "滑入传动轴",
+              "guide": "点选传动轴完全滑入传动壳体。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05029",
+                  "label": "传动轴"
+                }
+              ],
+              "clipNote": "点传动轴后轴完全滑入传动壳体，轴肩从另一侧伸出"
+            }
+          ]
+        },
+        {
+          "id": "S18",
+          "title": "组装驱动端轴承、入壳与限位螺钉",
+          "order": 18,
+          "manualRef": "手册 5.6.4（8）～（9）",
+          "risk": "驱动端与小齿轮端轴承混用会咬合；止推销孔未对齐即紧固会卡死外圈。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S18.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装驱动端轴承",
+              "guide": "点选驱动端轴承总成，按与小齿轮端相同方法组装。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05038",
+                  "label": "驱动端圆锥滚子轴承"
+                }
+              ],
+              "clipNote": "点驱动端圆锥滚子轴承后该套按相同加热与隔圈顺序组装完成"
+            },
+            {
+              "id": "S18.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "驱动端入壳",
+              "guide": "点选传动壳体，将驱动端轴承滑入。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05037",
+                  "label": "传动壳体"
+                }
+              ],
+              "clipNote": "点传动壳体后驱动端轴承滑入壳体"
+            },
+            {
+              "id": "S18.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "外圈对孔",
+              "guide": "点选小齿轮端轴承外圈，转动至止推销孔与壳体螺纹孔对齐。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05034",
+                  "label": "小齿轮端轴承外圈"
+                }
+              ],
+              "clipNote": "点小齿轮端轴承外圈后外圈转动，止推销孔与传动壳体螺纹孔对齐"
+            },
+            {
+              "id": "S18.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "推靠轴肩",
+              "guide": "点选驱动端轴承，推入直至紧靠壳体轴肩。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05038",
+                  "label": "驱动端圆锥滚子轴承"
+                }
+              ],
+              "clipNote": "点驱动端圆锥滚子轴承后该件推入并紧靠壳体轴肩"
+            },
+            {
+              "id": "S18.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装限位螺钉",
+              "guide": "点选小齿轮端限位螺钉装入对齐后的螺纹孔。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05026",
+                  "label": "小齿轮端轴承限位螺钉"
+                }
+              ],
+              "clipNote": "点小齿轮端轴承限位螺钉后限位螺钉旋入壳体螺纹孔并紧固"
+            }
+          ]
+        },
+        {
+          "id": "S19",
+          "title": "两端盖装油封、垫片并上壳体",
+          "order": 19,
+          "manualRef": "手册 5.6.4（10）",
+          "risk": "油封未入端盖或垫片漏装会渗油。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S19.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "端盖 2 装油封",
+              "guide": "点选联轴器端骨架油封装入端盖 2。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05019",
+                  "label": "联轴器端骨架油封"
+                }
+              ],
+              "clipNote": "点联轴器端骨架油封后油封装入端盖 2"
+            },
+            {
+              "id": "S19.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "加端盖 2 垫片",
+              "guide": "点选端盖 2 垫片放到结合面。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05056",
+                  "label": "端盖 2 垫片"
+                }
+              ],
+              "clipNote": "点端盖 2 垫片后垫片就位于联轴器端结合面"
+            },
+            {
+              "id": "S19.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装端盖 2",
+              "guide": "点选端盖 2 装到壳体。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05018",
+                  "label": "端盖 2"
+                }
+              ],
+              "clipNote": "点端盖 2 后该件装到传动壳体，垫片压紧"
+            },
+            {
+              "id": "S19.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "端盖 1 装油封",
+              "guide": "点选小齿轮端骨架油封装入端盖 1。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05024",
+                  "label": "小齿轮端骨架油封"
+                }
+              ],
+              "clipNote": "点小齿轮端骨架油封后油封装入端盖 1"
+            },
+            {
+              "id": "S19.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "加端盖 1 垫片",
+              "guide": "点选端盖 1 垫片放到结合面。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05057",
+                  "label": "端盖 1 垫片"
+                }
+              ],
+              "clipNote": "点端盖 1 垫片后垫片就位于小齿轮端结合面"
+            },
+            {
+              "id": "S19.OP6",
+              "order": 6,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装端盖 1",
+              "guide": "点选端盖 1 装到壳体。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05023",
+                  "label": "端盖 1"
+                }
+              ],
+              "clipNote": "点端盖 1 后该件装到传动壳体，垫片压紧"
+            }
+          ]
+        },
+        {
+          "id": "S20",
+          "title": "测过盈、装键并热装小齿轮",
+          "order": 20,
+          "manualRef": "手册 5.6.4（11）～（12）",
+          "risk": "膨胀量不足即套装会咬死小齿轮。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S20.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿量具",
+              "guide": "点选内外径量具。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ05039",
+                  "label": "内外径量具"
+                }
+              ],
+              "clipNote": "点内外径量具后该件离台"
+            },
+            {
+              "id": "S20.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "测过盈",
+              "guide": "持量具点选传动轴，同时核对小齿轮内孔，确认过盈。",
+              "requireToolId": "TGPXZ05039",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05029",
+                  "label": "传动轴"
+                }
+              ],
+              "clipNote": "点传动轴（持内外径量具）后显示轴径与小齿轮内孔读数"
+            },
+            {
+              "id": "S20.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装键",
+              "guide": "点选小齿轮端平键装入键槽。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05040",
+                  "label": "小齿轮端平键"
+                }
+              ],
+              "clipNote": "点小齿轮端平键后平键入传动轴键槽"
+            },
+            {
+              "id": "S20.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿加热毯",
+              "guide": "点选远红外加热毯。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ04003",
+                  "label": "远红外加热毯"
+                }
+              ],
+              "clipNote": "点远红外加热毯后该件离台"
+            },
+            {
+              "id": "S20.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "加热小齿轮",
+              "guide": "持加热毯覆盖小齿轮均匀加热。",
+              "requireToolId": "GFPXZ04003",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05022",
+                  "label": "小齿轮"
+                }
+              ],
+              "clipNote": "点小齿轮（持远红外加热毯）后均匀加热至约 170～180 ℃，播出约 3 h 加热压缩动画"
+            },
+            {
+              "id": "S20.OP6",
+              "order": 6,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q23",
+              "doneLabel": "过盈与加热",
+              "guide": "热装前须确认过盈并先装键。",
+              "stem": "小齿轮热装前，应满足？",
+              "options": [
+                "170～180 ℃ 约 1 h，膨胀到能套入即可，平键可热装后补打",
+                "120 ℃ 短时加热，边套边敲，不必量内孔膨胀量",
+                "先热装小齿轮至贴肩，冷却收缩后再装平键并敲紧",
+                "170～180 ℃ 约 3 h，内孔膨胀不小于 0.14 mm，先装键再热装"
+              ],
+              "answer": 3,
+              "explain": "手册 5.6.4（11）～（12）：测过盈、先装键；170～180 ℃ 约 3 h，膨胀不小于 0.14 mm 后套装。",
+              "clipNote": "弹出四选一；答对后小齿轮内孔膨胀达标，可套装"
+            },
+            {
+              "id": "S20.OP7",
+              "order": 7,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "小齿轮入轴",
+              "guide": "点选小齿轮装到传动轴上。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05022",
+                  "label": "小齿轮"
+                }
+              ],
+              "clipNote": "点小齿轮后该件套入传动轴并冷却收缩就位"
+            }
+          ]
+        },
+        {
+          "id": "S21",
+          "title": "挡圈、联轴器端键与热装安全联轴器",
+          "order": 21,
+          "manualRef": "手册 5.6.4（13）～（14）",
+          "risk": "安全联轴器冷装会损伤配合面。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S21.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装轴端挡圈",
+              "guide": "点选轴端挡圈装到传动轴尾部。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05021",
+                  "label": "轴端挡圈"
+                }
+              ],
+              "clipNote": "点轴端挡圈后挡圈就位，待装垫圈与螺栓"
+            },
+            {
+              "id": "S21.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装挡圈垫圈",
+              "guide": "点选轴端挡圈垫圈装入。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05051",
+                  "label": "轴端挡圈垫圈"
+                }
+              ],
+              "clipNote": "点轴端挡圈垫圈后垫圈就位"
+            },
+            {
+              "id": "S21.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装挡圈螺栓",
+              "guide": "点选轴端挡圈螺栓紧固挡圈。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05050",
+                  "label": "轴端挡圈螺栓"
+                }
+              ],
+              "clipNote": "点轴端挡圈螺栓后螺栓旋入紧固，轴端挡圈组件完成"
+            },
+            {
+              "id": "S21.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装联轴器端键",
+              "guide": "点选联轴器端平键装入键槽。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05041",
+                  "label": "联轴器端平键"
+                }
+              ],
+              "clipNote": "点联轴器端平键后平键入键槽"
+            },
+            {
+              "id": "S21.OP5",
+              "order": 5,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q24",
+              "doneLabel": "安全联轴器热装",
+              "guide": "安全联轴器须充分膨胀后套装。",
+              "stem": "安全联轴器回装时，应？",
+              "options": [
+                "170～180 ℃ 约 3 h，先对键槽装键再加热安全联轴器外圆",
+                "170～180 ℃ 约 3 h，充分膨胀后装到传动轴",
+                "常温液压推进入轴，配合面涂螺纹紧固胶即可",
+                "加热外缘至可见变色后套入，不必保温满 3 h"
+              ],
+              "answer": 1,
+              "explain": "手册 5.6.4（14）：170～180 ℃ 约 3 h，充分膨胀后装到传动轴。",
+              "clipNote": "弹出四选一；答对后播放热装动画"
+            },
+            {
+              "id": "S21.OP6",
+              "order": 6,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "联轴器就位",
+              "guide": "点选安全联轴器确认入位。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05017",
+                  "label": "安全联轴器 SR-N190"
+                }
+              ],
+              "clipNote": "点安全联轴器 SR-N190 后该件装到传动轴端并对键"
+            }
+          ]
+        },
+        {
+          "id": "S22",
+          "title": "加脂、注油与转轴",
+          "order": 22,
+          "manualRef": "手册 5.6.4（15）～（17）",
+          "risk": "未转轴涂层会导致内部锈蚀。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S22.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿干油脂",
+              "guide": "点选干油脂。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ05042",
+                  "label": "干油脂"
+                }
+              ],
+              "clipNote": "点干油脂后该件离台"
+            },
+            {
+              "id": "S22.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "端盖加脂",
+              "guide": "持干油脂经油杯向端盖 2 内加满。",
+              "requireToolId": "TGPXZ05042",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05018",
+                  "label": "端盖 2"
+                }
+              ],
+              "clipNote": "点端盖 2（持干油脂）后内腔加满干油脂"
+            },
+            {
+              "id": "S22.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿润滑油",
+              "guide": "点选润滑油。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ05058",
+                  "label": "润滑油"
+                }
+              ],
+              "clipNote": "点润滑油后该件离台"
+            },
+            {
+              "id": "S22.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "壳体注油",
+              "guide": "持润滑油向传动壳体注入适量。",
+              "requireToolId": "TGPXZ05058",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05037",
+                  "label": "传动壳体"
+                }
+              ],
+              "clipNote": "点传动壳体（持润滑油）后轴承与传动轴得到涂覆"
+            },
+            {
+              "id": "S22.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "转 6～8 圈",
+              "guide": "点选传动轴旋转 6～8 圈。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05029",
+                  "label": "传动轴"
+                }
+              ],
+              "clipNote": "点传动轴后该轴缓慢旋转 6～8 圈，油膜均匀"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "title": "回装与侧隙",
+      "order": 6,
+      "quizzes": [
+        {
+          "id": "pxz-drive-p06",
+          "title": "回装与侧隙 阶段随堂测"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S23",
+          "title": "涂着色剂、装入底架并紧固法兰",
+          "order": 23,
+          "manualRef": "手册 4.3.1（1）～（2）；5.6.5（1）；表 4-1",
+          "risk": "未涂着色剂即装箱无法事后看斑点；法兰扭矩不足会在试车时开缝漏油。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S23.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿着色剂",
+              "guide": "点选着色剂。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ05043",
+                  "label": "着色剂"
+                }
+              ],
+              "clipNote": "点着色剂后该件离台"
+            },
+            {
+              "id": "S23.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "涂着色剂",
+              "guide": "持着色剂在小齿轮每个轮齿上涂薄层。",
+              "requireToolId": "TGPXZ05043",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05044",
+                  "label": "大小齿轮齿面"
+                }
+              ],
+              "clipNote": "点大小齿轮齿面（持着色剂）后每个轮齿出现薄层蓝色着色剂"
+            },
+            {
+              "id": "S23.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "吊装入位",
+              "guide": "点选传动部总成滑入底架孔。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05014",
+                  "label": "传动部总成"
+                }
+              ],
+              "clipNote": "点传动部总成后该部滑入底架并与大齿轮啮合"
+            },
+            {
+              "id": "S23.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿扭矩扳手",
+              "guide": "点选液压扭矩扳手。",
+              "targets": [
+                {
+                  "modelId": "GFPXZ03002",
+                  "label": "液压扭矩扳手"
+                }
+              ],
+              "clipNote": "点液压扭矩扳手后该件离台"
+            },
+            {
+              "id": "S23.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "紧固法兰",
+              "guide": "持扭矩扳手分阶段紧固法兰螺栓。",
+              "requireToolId": "GFPXZ03002",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05011",
+                  "label": "传动部法兰螺栓组 M24"
+                }
+              ],
+              "clipNote": "点传动部法兰螺栓组 M24（持液压扭矩扳手）后螺栓按四阶段拧紧"
+            },
+            {
+              "id": "S23.OP6",
+              "order": 6,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q26",
+              "doneLabel": "法兰扭矩",
+              "guide": "确认终拧力矩与四阶段顺序。",
+              "stem": "紧固传动部法兰 M24 螺栓时，终拧力矩与阶段应如何掌握？",
+              "options": [
+                "涂润滑剂：8.8 级终拧 705 N·m、10.9 级终拧 500 N·m；分两轮对角跳拧终紧",
+                "干螺纹与涂润滑均按 500 N·m 一次终拧，四阶段可省略复核",
+                "涂润滑剂：8.8 级终拧 500 N·m、10.9 级终拧 705 N·m；50%→75%→100% 后顺时针逐个复核",
+                "涂润滑剂时两级螺栓均 500 N·m 终拧，不必区分强度等级"
+              ],
+              "answer": 2,
+              "explain": "表 4-1：M24 涂润滑剂 8.8 级 500 N·m、10.9 级 705 N·m；干螺纹为表值 133%。手册 4.1 四阶段；5.6.5（1）、4.3.1（2）。",
+              "clipNote": "弹出四选一；答对后法兰扭矩标记显示"
+            }
+          ]
+        },
+        {
+          "id": "S24",
+          "title": "主轴降下、放木块并贴合齿面",
+          "order": 24,
+          "manualRef": "手册 4.3 开篇；4.3.1（2）～（4）",
+          "risk": "偏心套与主轴未到位时无法换算侧隙。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S24.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q27",
+              "doneLabel": "测量前置",
+              "guide": "确认偏心套部与主轴已安装到位。",
+              "stem": "测量大小齿轮侧隙之前，现场应先确认什么已经到位？",
+              "options": [
+                "偏心套部与主轴必须已经安装到位",
+                "传动部法兰拧紧入位后，偏心套可边测侧隙边安装",
+                "主轴停在中间位即可换算侧隙，偏心套后装不影响读数",
+                "先空载运转若干圈再装偏心套，侧隙读数更稳定"
+              ],
+              "answer": 0,
+              "explain": "手册 4.3：测量前偏心套部与主轴必须已安装到位。",
+              "clipNote": "弹出四选一；答对后主轴与偏心套高亮"
+            },
+            {
+              "id": "S24.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "主轴降到底",
+              "guide": "点选主轴控制完全降下。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05045",
+                  "label": "主轴升降控制"
+                }
+              ],
+              "clipNote": "点主轴升降控制后主轴处于最低位"
+            },
+            {
+              "id": "S24.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "放入木块",
+              "guide": "点选破碎腔内木块（大于排料口尺寸）。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05046",
+                  "label": "破碎腔内木块"
+                }
+              ],
+              "clipNote": "点破碎腔内木块后木块置于传动轴相对侧腔体"
+            },
+            {
+              "id": "S24.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "齿面贴合",
+              "guide": "点选齿面使偏心套靠向小齿轮。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05044",
+                  "label": "大小齿轮齿面"
+                }
+              ],
+              "clipNote": "点大小齿轮齿面后主轴抬起，偏心套推向小齿轮，齿面贴合"
+            }
+          ]
+        },
+        {
+          "id": "S25",
+          "title": "千分表测量与判读",
+          "order": 25,
+          "manualRef": "手册 4.3.1（5）～（8）；表 4-3",
+          "risk": "未在联轴器处测角位移无法换算侧隙。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S25.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿千分表",
+              "guide": "点选千分表与磁力座。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ05003",
+                  "label": "千分表与磁力座"
+                }
+              ],
+              "clipNote": "点千分表与磁力座后该件离台"
+            },
+            {
+              "id": "S25.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "安装测表",
+              "guide": "表架固定在壳体，磁力座吸联轴器，测头触及联轴器。",
+              "requireToolId": "TGPXZ05003",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05037",
+                  "label": "传动壳体"
+                }
+              ],
+              "clipNote": "点传动壳体（持千分表与磁力座）后表架固定在壳体，磁力座吸在安全联轴器、测头触及联轴器"
+            },
+            {
+              "id": "S25.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "记录测量半径",
+              "guide": "记录测点到小齿轮轴中心的半径。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05022",
+                  "label": "小齿轮"
+                }
+              ],
+              "clipNote": "点小齿轮后记录测点至小齿轮轴中心半径，侧栏显示换算用 R"
+            },
+            {
+              "id": "S25.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "正向贴合调零",
+              "guide": "点选传动轴转到轮齿牢固接触后调零。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05029",
+                  "label": "传动轴"
+                }
+              ],
+              "clipNote": "点传动轴后轴沿一个方向转到轮齿牢固接触，千分表调零"
+            },
+            {
+              "id": "S25.OP5",
+              "order": 5,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q28",
+              "doneLabel": "侧隙合格范围",
+              "guide": "反向转动并来回多次后换算，对照合格带。",
+              "stem": "正向贴合并调零之后，应如何读取侧隙？",
+              "options": [
+                "反向读一次最大表值，合格范围 1.2～1.6 mm 即可收工",
+                "反向缓慢转动至轮齿贴合，来回 5～6 次取换算值，侧隙 1.4～1.8 mm",
+                "正向再转约半圈读差值，来回 2～3 次，侧隙 2.0～2.4 mm 可用",
+                "只读调零后第一次反向位移，1.0～1.2 mm 视为合格"
+              ],
+              "answer": 1,
+              "explain": "手册 4.3.1（7）～（8）、表 4-3：反向缓慢转动至贴合，来回 5～6 次，换算侧隙 1.4～1.8 mm。",
+              "clipNote": "弹出四选一；答对后显示演示读数并判读",
+              "veto": true
+            }
+          ]
+        },
+        {
+          "id": "S26",
+          "title": "侧隙不合格时调整",
+          "order": 26,
+          "manualRef": "手册 4.3.2；垫片组",
+          "risk": "未松法兰就硬调调节螺栓会拉变形壳体。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S26.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q29",
+              "doneLabel": "调整原则",
+              "guide": "先微调调节螺栓，不足再增减垫片组。",
+              "stem": "侧隙或接触不合格时，应优先？",
+              "options": [
+                "法兰螺栓保持原扭矩，直接增减垫片组后再拧紧一次",
+                "收紧法兰把侧隙压进合格带，不必使用调节螺栓",
+                "重涂着色剂后空载再测一次，不必调整垫片组",
+                "略松法兰螺栓，用调节螺栓转动壳体；不足再增减垫片组，复紧复测"
+              ],
+              "answer": 3,
+              "explain": "手册 4.3.2：稍松法兰螺栓，用调节螺栓转动传动壳体；不足则增减垫片组，复紧复测。",
+              "clipNote": "弹出四选一；答对后播放调节动画"
+            },
+            {
+              "id": "S26.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "调节螺栓",
+              "guide": "点选调节螺栓转动壳体。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05048",
+                  "label": "传动壳体调节螺栓"
+                }
+              ],
+              "clipNote": "点传动壳体调节螺栓后壳体微转，结合面间隙变化"
+            },
+            {
+              "id": "S26.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "增减垫片",
+              "guide": "点选垫片组完成增减。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05047",
+                  "label": "垫片组"
+                }
+              ],
+              "clipNote": "点垫片组后垫片增减，侧隙进入 1.4～1.8 mm"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "title": "接油、联轴与空载抽检",
+      "order": 7,
+      "quizzes": [
+        {
+          "id": "pxz-drive-p07",
+          "title": "检查与完工 阶段随堂测"
+        }
+      ],
+      "steps": [
+        {
+          "id": "S27",
+          "title": "接油路并加油",
+          "order": 27,
+          "manualRef": "手册 5.6.5（3）～（4）",
+          "risk": "油路未接妥即运转会烧轴承。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S27.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "接油路",
+              "guide": "点选油位装置与传动壳体油路。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05010",
+                  "label": "油位测量装置"
+                }
+              ],
+              "clipNote": "点油位测量装置后油路恢复连接"
+            },
+            {
+              "id": "S27.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿润滑油",
+              "guide": "点选润滑油。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ05058",
+                  "label": "润滑油"
+                }
+              ],
+              "clipNote": "点润滑油后该件离台"
+            },
+            {
+              "id": "S27.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "加注润滑油",
+              "guide": "旋开加油塞加注至规定油位。",
+              "requireToolId": "TGPXZ05058",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05049",
+                  "label": "传动部加油塞"
+                }
+              ],
+              "clipNote": "点传动部加油塞（持润滑油）后油位到达标线"
+            }
+          ]
+        },
+        {
+          "id": "S28",
+          "title": "装联轴部与电机护罩",
+          "order": 28,
+          "manualRef": "手册 5.6.5（5）；表 5-7",
+          "risk": "联轴部未装即空载，电机无法驱动小齿轮轴。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S28.OP1",
+              "order": 1,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装入浮动轴",
+              "guide": "点选浮动轴装入两侧半联轴之间。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05008",
+                  "label": "浮动轴"
+                }
+              ],
+              "clipNote": "点浮动轴后该轴装入电机侧与传动侧半联轴之间"
+            },
+            {
+              "id": "S28.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "hold_tool",
+              "doneLabel": "拿扳手",
+              "guide": "点选开口扳手组。",
+              "targets": [
+                {
+                  "modelId": "TGPXZ05005",
+                  "label": "开口扳手组"
+                }
+              ],
+              "clipNote": "点开口扳手组后该件离台"
+            },
+            {
+              "id": "S28.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "紧传动侧螺栓",
+              "guide": "持开口扳手紧固传动侧半联轴把合螺栓。",
+              "requireToolId": "TGPXZ05005",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05007",
+                  "label": "传动侧半联轴"
+                }
+              ],
+              "clipNote": "点传动侧半联轴（持开口扳手组）后把合螺栓紧固"
+            },
+            {
+              "id": "S28.OP4",
+              "order": 4,
+              "kind": "action",
+              "actionType": "use_tool",
+              "doneLabel": "紧电机侧螺栓",
+              "guide": "持开口扳手紧固电机侧半联轴把合螺栓。",
+              "requireToolId": "TGPXZ05005",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05006",
+                  "label": "电机侧半联轴"
+                }
+              ],
+              "clipNote": "点电机侧半联轴（持开口扳手组）后把合螺栓紧固"
+            },
+            {
+              "id": "S28.OP5",
+              "order": 5,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "装保护罩",
+              "guide": "点选电机部保护罩就位。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05004",
+                  "label": "电机部保护罩"
+                }
+              ],
+              "clipNote": "点电机部保护罩后护罩盖合联轴器"
+            }
+          ]
+        },
+        {
+          "id": "S29",
+          "title": "空载后抽箱检查接触斑点",
+          "order": 29,
+          "manualRef": "手册 4.3.1（9）；5.6.6",
+          "risk": "闭式传动装上后看不到齿面；斑点不足 50% 仍移交会导致偏载啃齿。",
+          "checkList": {
+            "demo": "named",
+            "practice": "progress"
+          },
+          "operations": [
+            {
+              "id": "S29.OP1",
+              "order": 1,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q32",
+              "doneLabel": "抽检时机",
+              "guide": "空载后须拆下传动部才能看齿面接触。",
+              "stem": "侧隙测完并空载运行一段时间后，检查齿面接触斑点应怎么做？",
+              "options": [
+                "通过端盖观察孔空载目视齿面，一般不必拆下传动部",
+                "空载前着色检查一次即可，空载后只看侧隙不必再拆箱",
+                "空载运行一段时间后拆下传动部再看齿面；装上后无法直接触及齿面",
+                "传动部就位运行后直接办理移交，斑点由质保另档记录"
+              ],
+              "answer": 2,
+              "explain": "手册 4.3 开篇与 4.3.1（9）：闭式传动安装后无法直接接触；空载运行一段时间后拆下传动部检查斑点。",
+              "clipNote": "弹出四选一；答对后护罩可拆、齿面待显露"
+            },
+            {
+              "id": "S29.OP2",
+              "order": 2,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "拆联轴部",
+              "guide": "点选浮动轴，联轴部与护罩拆除。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05008",
+                  "label": "浮动轴"
+                }
+              ],
+              "clipNote": "点浮动轴后护罩与联轴部拆除，传动箱可抽出"
+            },
+            {
+              "id": "S29.OP3",
+              "order": 3,
+              "kind": "action",
+              "actionType": "pick",
+              "doneLabel": "抽出传动部",
+              "guide": "点选传动部总成抽出落垫木。",
+              "targets": [
+                {
+                  "modelId": "MDPXZ05014",
+                  "label": "传动部总成"
+                }
+              ],
+              "clipNote": "点传动部总成后法兰松开、壳体抽出落垫木，齿面显露"
+            },
+            {
+              "id": "S29.OP4",
+              "order": 4,
+              "kind": "question",
+              "questionType": "choice",
+              "quizId": "Q31",
+              "doneLabel": "接触斑点",
+              "guide": "齿面接触应满足规定比例。",
+              "stem": "齿面接触斑点应不小于？",
+              "options": [
+                "沿齿长不小于 50%、沿齿高不小于 50%",
+                "沿齿长不小于 40%、沿齿高不小于 40%",
+                "沿齿长不小于 50%，齿高方向目视均匀即可",
+                "齿长齿高各不小于 30%，侧隙已在合格带即可移交"
+              ],
+              "answer": 0,
+              "explain": "手册 4.3.1（9）/ 5.6.6：沿齿长、齿高均不小于 50%。",
+              "clipNote": "弹出四选一；答对后显示合格斑点示意"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "vetoes": [
+    {
+      "id": "V01",
+      "title": "未先拆联轴部就抽传动部",
+      "stepId": "S03",
+      "quizId": "Q00"
+    },
+    {
+      "id": "V02",
+      "title": "加热齿面或单点加热小齿轮",
+      "stepId": "S11",
+      "quizId": "Q15"
+    },
+    {
+      "id": "V03",
+      "title": "轴承混用",
+      "stepId": "S14",
+      "quizId": "Q18"
+    },
+    {
+      "id": "V04",
+      "title": "侧隙超差仍判合格",
+      "stepId": "S25",
+      "quizId": "Q28"
+    }
+  ]
+}

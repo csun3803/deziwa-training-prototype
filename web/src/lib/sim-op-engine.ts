@@ -319,3 +319,35 @@ function legacyDockChecks(step: PxzStep, state: SimRuntimeState): DockCheckRow[]
   }
   return [{ label: "后续步骤稍后接入", done: false }];
 }
+
+/** 右栏「当前持有」：仅拿起工具 / 持工具点选当前操作时出现 */
+export function showCurrentHeldDock(op: CourseSimOp | undefined): boolean {
+  return op?.how === "拿起工具" || op?.how === "持工具点选";
+}
+
+/** 拿起工具：本操作点选正确后才显示工具名；持工具点选：已持 requireToolId 才显示 */
+export function currentHeldDockText(
+  lesson: CourseLesson | undefined,
+  step: PxzStep,
+  state: SimRuntimeState,
+  labelFor: (modelId: string) => string,
+): { show: boolean; text: string } {
+  const ops = lesson?.operations;
+  if (!ops?.length) return { show: false, text: "" };
+  const cur = currentOpIdResolved(lesson, step, state);
+  if (!cur) return { show: false, text: "" };
+  const idx = ops.findIndex((op, i) => resolveOpId(step.id, op, i) === cur);
+  if (idx < 0) return { show: false, text: "" };
+  const op = ops[idx];
+  if (!showCurrentHeldDock(op)) return { show: false, text: "" };
+  const opId = resolveOpId(step.id, op, idx);
+  if (op.how === "拿起工具") {
+    const want = op.targets?.[0]?.modelId?.trim();
+    if (!want) return { show: true, text: "未拿起" };
+    if (state.flags[opId]) return { show: true, text: labelFor(want) };
+    return { show: true, text: "未拿起" };
+  }
+  const need = op.requireToolId?.trim();
+  if (!need || state.tool !== need) return { show: true, text: "未拿起" };
+  return { show: true, text: labelFor(need) };
+}

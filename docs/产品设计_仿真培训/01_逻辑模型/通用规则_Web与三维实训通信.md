@@ -112,7 +112,7 @@ sequenceDiagram
 | 3 | 闪红对象 | flashModelId | 答错/点错时短闪，由 Web 在下一次 patch 带上 |
 | 4 | 已收集 | collectedModelIds | 场景多选题等进度，驱动显露/清单 |
 | 5 | 运行时标记 | flags | 如 `bindFlag` 写入的布尔集 |
-| 6 | 持有工具ID | heldToolId | 持工具点选前置 |
+| 6 | 持有工具ID | heldToolId | 「拿起工具」成功后写入；连续「持工具点选」之间保持，直至连续段结束 |
 | 7 | 场景揭示 | sceneReveal | 课包 `toolsPallet` / `stopConfirm` 等，引擎控制层显隐 |
 | 8 | 铭牌 | showNameplates | 演示 true：悬停显示名称；练习/考核 false |
 | 9 | 动画播放 | clipId | 非空则播放该片段；停止时置空 |

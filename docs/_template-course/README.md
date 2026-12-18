@@ -7,7 +7,7 @@
 | 课程 | 文件夹 | courseId（Web） |
 |---|---|---|
 | 旋回年度主要机械检修 | [`../旋回破碎机年度检修/`](../旋回破碎机年度检修/) | `pxz-annual` |
-| 定锥衬板更换 | [`../定锥衬板更换/`](../定锥衬板更换/) | `pxz-concave` |
+| 旋回破碎机定锥衬板更换 | [`../旋回破碎机定锥衬板更换/`](../旋回破碎机定锥衬板更换/) | `pxz-concave` |
 
 阶段 0 资料范围确认后，复制本目录结构改名为 `docs/<课程中文名>/`，再按清单填空。
 
@@ -51,7 +51,7 @@ docs/<课程中文名>/
 
 ## 导出脚本两种写法
 
-**A. 与年度课同引擎**（推荐）：`export_<slug>_docs.py` 像 [`定锥衬板更换/export_concave_docs.py`](../定锥衬板更换/export_concave_docs.py) 一样 patch `export_entity_xlsx` 的路径与 `ue_*_clips`。
+**A. 与年度课同引擎**（推荐）：`export_<slug>_docs.py` 像 [`export_concave_docs.py`](../旋回破碎机定锥衬板更换/export_concave_docs.py) 一样 patch `export_entity_xlsx` 的路径与 `ue_*_clips`。
 
 **B. 独立脚本**：复制 [`旋回破碎机年度检修/export_entity_xlsx.py`](../旋回破碎机年度检修/export_entity_xlsx.py) 到本课目录并改 `JSON_PATH`、`S01_S10_DIR` 等常量。
 

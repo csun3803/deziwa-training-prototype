@@ -10,7 +10,7 @@ function q(
   return { id, q: text, type: "单选", options, a, explain };
 }
 
-/** 由 docs/定锥衬板更换/pxz-concave-phase-quiz-seeds.json 生成；勿手改 */
+/** 由 docs/旋回破碎机定锥衬板更换/pxz-concave-phase-quiz-seeds.json 生成；勿手改 */
 export const PXZ_CONCAVE_PHASE_QUIZ_SEEDS: TeachQuiz[] = [
   {
     id: "pxz-concave-p01",
@@ -21,7 +21,7 @@ export const PXZ_CONCAVE_PHASE_QUIZ_SEEDS: TeachQuiz[] = [
     kind: "paper",
     phaseId: "P01",
     questions: [
-      q("p01-1", "停机确认须覆盖破碎机、皮带与给料设备，主要是为了防止什么？", ["关联工艺仍向作业区域来料", "漏记停机设备无法追溯", "试启动按钮失灵无法复位", "液压油温偏高需强制冷却"], 0, "未停稳关联设备，腔体与来料侧仍有物料与动能风险。"),
+      q("p01-1", "停机确认须覆盖破碎机与皮带机，主要是为了防止什么？", ["关联工艺仍向作业区域来料", "漏记停机设备无法追溯", "试启动按钮失灵无法复位", "液压油温偏高需强制冷却"], 0, "破碎机、皮带未停稳时，腔体与输送侧仍有物料与动能风险。"),
       q("p01-2", "进入吊装与高处交叉作业前，作业许可应如何确认？", ["仅办理起重许可", "起重与高许可二选一", "起重许可与高处许可均须确认", "个体防护齐全视同许可"], 2, "本阶段涉及起重与高处交叉作业，两项许可均须落实。"),
     ],
   },

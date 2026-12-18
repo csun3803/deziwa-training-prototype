@@ -37,10 +37,10 @@
 - 公共前置是否打包在本课。
 - 哪些专件课仅引流（诊断 + 正确「下一步」选项）。
 
-**仓库参照**
+**仓库参照（A）**
 
 - `docs/旋回破碎机年度检修/sop-course-entity-s01-s10.json`、`web/src/data/pxzAnnualPack.ts`
-- 策划说明：`docs/旋回破碎机年度检修/sop-psz2000-annual-overhaul.md`（衍生稿，非输入）
+- 人读脚本目录：`docs/旋回破碎机年度检修/旋回年度检修-S01-S10-课程脚本/`
 
 ## B · 易损件更换 / 部件拆分 SOP
 
@@ -84,6 +84,27 @@
 | 分层 | 第 1 层完整 OP；2～4 层同套路合并（场景多选题逐层点 + 短动画） |
 | 交互 | **C · 混合**；入口对标年度 S02（先浮层再点真部位）；实现范围见该课 0b（定锥当前为 S01–S14 全课） |
 | 与年度课 | S10/Q04 引流本课；公共前置可选「已通过年度」续训标记 |
+
+**仓库参照（B，Skill 默认完整脚本范例）**
+
+- 实体 / 课包：`docs/旋回破碎机定锥衬板更换/sop-course-entity-concave.json`、`web/src/data/pxzConcavePack.ts`
+- 人读稿 + xlsx：`docs/旋回破碎机定锥衬板更换/旋回破碎机定锥衬板更换-S01-S16-课程脚本/`（`D:\My\dsy\dzw-px\docs/旋回破碎机定锥衬板更换\旋回破碎机定锥衬板更换-S01-S16-课程脚本`）
+- 见 [reference.md](reference.md)
+
+### 已定口径示例：`SOP-PXZ-BEAM`（横梁部更换）
+
+第二门 B 课（手册 **5.2 全章**，**S01–S26**，臂衬拆/装分立）。新课仍走 0a/0b；共用模式见 [b-course-patterns.md](b-course-patterns.md)。
+
+| 项 | 决定 |
+|---|---|
+| 手册 | 5.2 横梁部；判废表 8-1；顶升附件 7 |
+| 入口 | 现场开工 S01–S02 + 入口工况题；不是「主轴已吊出」续训 |
+| 交互 | **C**；`guide`/`prompt` 不点零件名（清洁部位例外） |
+| 步长 | 单步宜 **4～5 OP**；臂衬禁止一步塞拆+装（≥8 OP 则拆步）。止口去毛刺**并入**回装，不单独立步 |
+| OP | 吊入臂衬 vs 帽落止口 **两条点选**；拆装同 `modelId` 须三维隐藏/再显 + 换步清 collected |
+| 三维 | 共用 `PxzAnnualPage` + `beamLayer`；细则 [b-course-patterns.md](b-course-patterns.md) §3 |
+
+**仓库参照（B · 横梁）**：见 [b-course-patterns.md](b-course-patterns.md) 顶部表与 §4。
 
 ## Agent 流程挂钩
 

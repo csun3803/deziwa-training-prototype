@@ -57,7 +57,7 @@
 
 | CC | 示例课 | 说明 |
 |---|---|---|
-| `01` | `pxz-annual` | 设备上第 1 门课（年度可仍用遗留 `MD001`…） |
+| `01` | `pxz-annual` | 设备上第 1 门课；S01–S10 已用 `MDPXZ01xxx` / `JWPXZ01xxx` |
 | `02` | `pxz-concave` | 第 2 门课；已定锥全量 v2 `MDPXZ02xxx` |
 | `03`… | 部件专课 | 按台账顺序递增 |
 | `99` | 共用池（可选） | 设备级 GF/TG 复用，如 `GFPXZ99001` |
@@ -69,7 +69,7 @@
 - **JW（机位）**：单独从 **001** 起，按步骤首次出现递增（`JWPXZ02001`…）。
 - **MD + GF + TG**：**共用一套**连续流水 **001…N**，按步骤首次出现依次编号（不出现两个不同 id 同三位流水）；族前缀仍随角色（例：`MDPXZ02001` → `GFPXZ02002` → `TGPXZ02003`）。
 - `JWPXZ02001` 与 `MDPXZ02001` 可并存（JW 池与模型池独立）。
-- 分配顺序：阶段 → 步骤 → 操作；定锥见 `docs/定锥衬板更换/concave_id_v2.py`。
+- 分配顺序：阶段 → 步骤 → 操作；定锥见 `docs/旋回破碎机定锥衬板更换/concave_id_v2.py`。
 - 可选分段（写在课 `PipelineIds.ts` 顶注释即可）：
 
 | 流水段 | 建议 |
@@ -115,12 +115,27 @@ Web 判分在**当前课包**内用 `modelId`；平台仍要求 **全局不撞�
 
 ---
 
+## 迁号流程（阶段 A/C，与 Excel 05 一致）
+
+1. 在 `docs/pipeline-id-registry.md` 占 **DEV + CC**。  
+2. 写满 `sop-course-entity-*.json` 后，按步骤顺序重排（**JW 单独**；**MD/GF/TG 共用**流水）：  
+   - 共用逻辑：`docs/pxz_course_id_v2.py`  
+   - 定锥：`docs/旋回破碎机定锥衬板更换/renumber_concave_ids.py`  
+   - 年度 S01–S10：`docs/旋回破碎机年度检修/renumber_annual_ids.py`  
+3. 生成 `*PipelineIds.ts`（**勿手改**）：`_gen_concave_pipeline_ids.py` / `_gen_annual_pipeline_ids.py`。  
+4. `validate_all` + `build_sop_docs`（05 模型清单与 JSON 同步）。  
+5. 对照表：各课目录下 `*-id-step-order-map.json`。
+
+**勿用** `scripts/sync-entity-pipeline.mjs` 给**新课**编号：那是早期把语义名（如 `cam.tools`）映射到遗留 `JW001` 的脚本，与 v2 规则无关；年度已迁 v2 后仅作历史参考。
+
+---
+
 ## 现网遗留（可不迁）
 
 | 课 | 旧编号 | v2（数字课码） |
 |---|---|---|
 | `pxz-annual` | `MD001`… / `JW001`… | **S01–S10 已迁** `MDPXZ01xxx`、`JWPXZ01xxx`（对照 `annual-id-step-order-map.json`） |
-| `pxz-concave` | `MD101`… | **已迁**：`JWPXZ02001`–`004`；`MD/GF/TG` **共用**流水 `001…`（对照 `docs/定锥衬板更换/concave-id-step-order-map.json`） |
+| `pxz-concave` | `MD101`… | **已迁**：`JWPXZ02001`–`004`；`MD/GF/TG` **共用**流水 `001…`（对照 `docs/旋回破碎机定锥衬板更换/concave-id-step-order-map.json`） |
 
 新课、新设备 **只用 v2**。迁移时整课替换并更新 UE 资产标签。
 
@@ -132,7 +147,7 @@ Web 判分在**当前课包**内用 `modelId`；平台仍要求 **全局不撞�
 
 - `modelId` 目前无严格正则，**10 位大写字母数字**可直接用。
 - 机位提取若仍写 `JW\d{3}`，扩展为兼容 v2：`^(MD|GF|TG|JW)PXZ\d{5}$`（与遗留三位号并存）。
-- 语义短码 `M01→MD001`（`sync-entity-pipeline.mjs`）**仅年度遗留**；新课在 PipelineIds **写全码**。
+- 新课在 PipelineIds / JSON **只写 v2 十位全码**。
 
 ---
 

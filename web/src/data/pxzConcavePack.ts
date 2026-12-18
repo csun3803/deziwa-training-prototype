@@ -60,8 +60,8 @@ const PXZ_CONCAVE_SECTIONS = [
           cameraId: "JWPXZ01002",
           manualRef: "手册 3.1.1；表 3-1（通知停机确认）；电气断电关闸由电气落实",
           operations: [
-            op(1, "开工条件", "浮层单选", "明确调度停机与电气断电关闸均已落实，再到现场确认设备停稳。", "浮层单选题 QH01；答对后显示三台停机确认体", { id: "S01.OP1", quizId: "QH01", ...packChoiceQuiz("QH01", "开展定锥衬板检修前，调度与电气应满足什么要求？", "定锥检修须经控制室安排停机并协调电气断电关闸，现场确认关联设备已停稳后方可进入后续许可与作业。"), onPass: {"revealModelIds": ["MDPXZ01011", "MDPXZ01012", "MDPXZ01013"]}, clipId: "clip.pxz-concave.s01.op1" }),
-            op(2, "设备已停确认", "场景多选题", "在场景中点选已停稳的设备，三台都要点到。", "点选三台已停设备确认", { id: "S01.OP2", prompt: "在场景中选择需要停机的设备", targets: [{"label": "破碎机（确认已停）", "modelId": "MDPXZ01011"}, {"label": "皮带机（确认已停）", "modelId": "MDPXZ01012"}, {"label": "给料设备（确认已停）", "modelId": "MDPXZ01013"}], cameraId: "JWPXZ01003", unlockQuizId: "QH01", clipId: "clip.pxz-concave.s01.op2" }),
+            op(1, "开工条件", "浮层单选", "明确调度停机与电气断电关闸均已落实，再到现场确认设备停稳。", "浮层单选题 QH01；答对后显示两台停机确认体", { id: "S01.OP1", quizId: "QH01", ...packChoiceQuiz("QH01", "开展定锥衬板检修前，调度与电气应满足什么要求？", "定锥检修须经控制室安排停机并协调电气断电关闸，现场确认关联设备已停稳后方可进入后续许可与作业。"), onPass: {"revealModelIds": ["MDPXZ01011", "MDPXZ01012"]}, clipId: "clip.pxz-concave.s01.op1" }),
+            op(2, "设备已停确认", "场景多选题", "在场景中点选已停稳的设备，两台都要点到。", "点破碎机、皮带机后两台均显示已停稳", { id: "S01.OP2", prompt: "在场景中选择需要停机的设备", targets: [{"label": "破碎机（确认已停）", "modelId": "MDPXZ01011"}, {"label": "皮带机（确认已停）", "modelId": "MDPXZ01012"}], cameraId: "JWPXZ01003", unlockQuizId: "QH01", clipId: "clip.pxz-concave.s01.op2" }),
           ],
         },
         {
@@ -257,7 +257,7 @@ const PXZ_CONCAVE_SECTIONS = [
             op(2, "衬板就位", "场景多选题", "按顺序点选 1# 层各块新衬板吊装位，一块一块就位。", "依次点 1# 层各块新衬板后该块下放、推靠壳体并落在已放好的垫板填料上，直至本层就位", { id: "S13.OP2", prompt: "按顺序点选新衬板", targets: [{"label": "1#新衬板（第1块）", "modelId": "MDPXZ02026"}, {"label": "1#新衬板（第2块）", "modelId": "MDPXZ02027"}, {"label": "1#新衬板（第3块）", "modelId": "MDPXZ02028"}, {"label": "1#新衬板（第4块）", "modelId": "MDPXZ02029"}, {"label": "1#新衬板（第5块）", "modelId": "MDPXZ02030"}], clipId: "clip.pxz-concave.s13.op2" }),
             op(3, "Q09 均布", "浮层单选", "选择衬板就位后的分布要求。", "弹出四选一；答对后确认垂直接缝数值", { id: "S13.OP3", quizId: "Q09", ...packChoiceQuiz("Q09", "全部衬板就位后应确认？", "手册 5.7.3④：全部衬板就位后确认均匀分布，尽量保持衬板之间间隙均匀。"), clipId: "clip.pxz-concave.s13.op3" }),
             op(4, "Q06 垂直接缝", "浮层单选", "确认本层衬板垂直接缝允许间隙。", "弹出四选一；答对后可封缝", { id: "S13.OP4", quizId: "Q06", ...packChoiceQuiz("Q06", "定锥衬板垂直接缝允许间隙为？", "手册 5.7.3：垂直接缝理论 10 mm，允许 6～16 mm。"), clipId: "clip.pxz-concave.s13.op4" }),
-            op(5, "封缝", "场景点选", "点衬板接缝区。", "点衬板接缝区（热区）后，填料/腻子（填料/腻子）塞入板缝并封严边缘与底部", { id: "S13.OP5", targets: [{"label": "封缝/接缝区", "modelId": "MDPXZ02031"}], clipId: "clip.pxz-concave.s13.op5" }),
+            op(5, "封缝", "场景点选", "点衬板接缝区。", "点衬板接缝区（热区）后，填料/腻子塞入板缝并封严边缘与底部", { id: "S13.OP5", targets: [{"label": "封缝/接缝区", "modelId": "MDPXZ02031"}], clipId: "clip.pxz-concave.s13.op5" }),
           ],
         },
         {
@@ -313,7 +313,7 @@ export const PXZ_CONCAVE_PACK: CoursePack = {
   scoring: { ...DEFAULT_COURSE_SCORING, practicePassLine: 80 },
   sections: PXZ_CONCAVE_SECTIONS,
   files: [
-    { name: "PSZ2000-B 定锥衬板更换 SOP.pdf", size: "—", by: "机电部", date: "12-04 15:00", kind: "pdf" },
+    { name: "PSZ2000-B 旋回破碎机定锥衬板更换 SOP.pdf", size: "—", by: "机电部", date: "12-04 15:00", kind: "pdf" },
   ],
 };
 

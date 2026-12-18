@@ -5,11 +5,12 @@
 | 角色 | 路径 |
 |---|---|
 | **输入（手册）** | `D:\My\袋鼠云\迪兹瓦\迪兹瓦数字孪生工厂系列\场景4-孪生三维仿真培训平台\破碎站SOP相关\*.docx` 等 |
-| 抽取缓存（建议） | `docs/<课程目录>/intake/00-手册摘录.md`（例：`docs/定锥衬板更换/intake/`） |
-| 实体真源 | `docs/旋回破碎机年度检修/sop-course-entity-s01-s10.json` |
-| 课包 | `web/src/data/pxzAnnualPack.ts` |
-| **产出（完整脚本）** | `docs/<课程名>/<批次>-课程脚本/`（年度：`docs/旋回破碎机年度检修/旋回年度检修-S01-S10-课程脚本/`） |
-| 策划长稿（衍生，非输入） | `docs/旋回破碎机年度检修/sop-psz2000-annual-overhaul.md` |
+| 抽取缓存（建议） | `docs/<课程目录>/intake/00-手册摘录.md`（例：`docs/旋回破碎机定锥衬板更换/intake/`） |
+| 实体真源 | `docs/旋回破碎机定锥衬板更换/sop-course-entity-concave.json` |
+| 课包 | `web/src/data/pxzConcavePack.ts` |
+| **产出（完整脚本）** | `docs/旋回破碎机定锥衬板更换/旋回破碎机定锥衬板更换-S01-S16-课程脚本/`（绝对路径：`D:\My\dsy\dzw-px\docs/旋回破碎机定锥衬板更换\旋回破碎机定锥衬板更换-S01-S16-课程脚本`）；新课通式 `docs/<课程名>/<批次>-课程脚本/` |
+| 挂课 / 迁号说明 | `docs/旋回破碎机定锥衬板更换/entity-sync.md` |
+| A 课另参（年度） | `docs/旋回破碎机年度检修/sop-course-entity-s01-s10.json`、`web/src/data/pxzAnnualPack.ts` |
 
 ## 层次结构
 
@@ -36,7 +37,7 @@ course
 
 **禁止**：`action` + `pick` 且多 `targets`（多点齐一律用 **场景多选题** / `scene_select`）。
 
-诊断清单：**场景点选** + `bindFlag=listGen` / `diagnosisList`（见 `pxz-annual` S10），不设「浮层确认」操作类型。
+诊断清单：**场景点选** + `bindFlag=listGen` / `diagnosisList`（年度课见 `pxz-annual` S10；B 课按方案），不设「浮层确认」操作类型。
 
 实现对照：`web/src/lib/op-how-map.ts`、`docs/sop-course-entity-*.json` → `conventions.howPackMapping`。
 
@@ -68,13 +69,14 @@ course
 
 见仓库 `conventions`（`sop-course-entity-*.json`）。程序字段以 JSON 为准；人读 xlsx 无中英对照表。`onPass` 在人读表 **补充** 列，无独立三列。
 
-**`clipNote`（动画说明）**：写「点什么 → 场景发生什么」；禁止「××完成确认」概括。`guide` 给学员点哪里。完整口径 [op-design.md](op-design.md) §4。
+**`clipNote`（动画说明）**：写「点什么 → 场景发生什么」；禁止「××完成确认」概括；禁止编审/讨论用语（如「本步不再点选」「本步结束」「（不点选）」）。`guide` 给学员点哪里。完整口径 [op-design.md](op-design.md) §4。
 
 ## 脚本索引
 
 | 脚本 | 作用 |
 |---|---|
-| `scripts/sync-entity-pipeline.mjs` | 语义 ID → JW/MD/GF/TG |
+| `docs/pxz_course_id_v2.py` + 各课 `renumber_*_ids.py` | v2 编号重排（JW 单独，MD/GF/TG 共用流水） |
+| `docs/pxz_cad_material.py` | 05 表 **CAD物料编码**（破碎站安装图纸 G 号） |
 | `docs/sync_entity_pack_fields.py` | 课包 → 回填 JSON |
 | `docs/validate_all.py` | how + 模型/机位 |
 | `docs/build_sop_docs.py` | md + xlsx |

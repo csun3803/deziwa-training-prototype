@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sim-training-logical-model/1.0",
+  "title": "仿真培训 · 逻辑模型落库包（主表）",
+  "description": "与 docs/产品设计_仿真培训/01_逻辑模型 第二章表名、字段名对齐；由 docs/export_logical_model.py 从 entity 生成。",
+  "type": "object",
+  "required": ["schema", "reference", "generatedAt", "source", "tables"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "sim-training-logical-model/1.0" },
+    "reference": { "type": "string", "minLength": 1 },
+    "generatedAt": { "type": "string", "minLength": 1 },
+    "source": {
+      "type": "object",
+      "required": ["entity"],
+      "properties": {
+        "entity": { "type": "string" },
+        "phaseQuiz": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "importNotes": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "tables": {
+      "type": "object",
+      "required": [
+        "@课程",
+        "@课包",
+        "@课程机位",
+        "@课程模型",
+        "@阶段",
+        "@步骤",
+        "@操作",
+        "@随堂测",
+        "@课包资料"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "@课程": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": { "$ref": "#/$defs/courseRow" }
+        },
+        "@课包": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": { "$ref": "#/$defs/packRow" }
+        },
+        "@课程机位": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/cameraRow" }
+        },
+        "@课程模型": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/modelRow" }
+        },
+        "@阶段": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/phaseRow" }
+        },
+        "@步骤": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/stepRow" }
+        },
+        "@操作": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/operationRow" }
+        },
+        "@随堂测": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/phaseQuizRow" }
+        },
+        "@课包资料": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/materialRow" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "courseRow": {
+      "type": "object",
+      "required": ["课程ID", "课程名称", "课程类型", "脚本编码", "版本号", "状态", "现行课包ID"],
+      "additionalProperties": false,
+      "properties": {
+        "课程ID": { "type": "string", "minLength": 1 },
+        "课程名称": { "type": "string" },
+        "课程类型": { "type": "string" },
+        "脚本编码": { "type": "string", "minLength": 1 },
+        "版本号": { "type": "string" },
+        "状态": { "type": "string" },
+        "适用岗位": { "type": "string" },
+        "学时": { "type": "string" },
+        "现行课包ID": { "type": "string", "minLength": 1 }
+      }
+    },
+    "packRow": {
+      "type": "object",
+      "required": ["课包ID", "课程ID", "起始分", "练习及格线"],
+      "additionalProperties": false,
+      "properties": {
+        "课包ID": { "type": "string" },
+        "课程ID": { "type": "string" },
+        "起始分": { "type": "integer" },
+        "练习及格线": { "type": "integer" }
+      }
+    },
+    "cameraRow": {
+      "type": "object",
+      "required": ["机位行ID", "课程ID", "机位编号", "名称"],
+      "additionalProperties": false,
+      "properties": {
+        "机位行ID": { "type": "string" },
+        "课程ID": { "type": "string" },
+        "机位编号": { "type": "string" },
+        "名称": { "type": "string" },
+        "备注": { "type": "string" }
+      }
+    },
+    "modelRow": {
+      "type": "object",
+      "required": ["模型行ID", "课程ID", "模型编号", "名称"],
+      "additionalProperties": false,
+      "properties": {
+        "模型行ID": { "type": "string" },
+        "课程ID": { "type": "string" },
+        "模型编号": { "type": "string" },
+        "名称": { "type": "string" },
+        "备注": { "type": "string" }
+      }
+    },
+    "phaseRow": {
+      "type": "object",
+      "required": ["阶段ID", "课包ID", "阶段编码", "阶段名称", "排序"],
+      "additionalProperties": false,
+      "properties": {
+        "阶段ID": { "type": "string" },
+        "课包ID": { "type": "string" },
+        "阶段编码": { "type": "string" },
+        "阶段名称": { "type": "string" },
+        "排序": { "type": "integer" },
+        "随堂测ID": { "type": "string" }
+      }
+    },
+    "stepRow": {
+      "type": "object",
+      "required": ["步骤ID", "阶段ID", "课包ID", "步骤编号", "步骤名称", "排序"],
+      "additionalProperties": false,
+      "properties": {
+        "步骤ID": { "type": "string" },
+        "阶段ID": { "type": "string" },
+        "课包ID": { "type": "string" },
+        "步骤编号": { "type": "string" },
+        "步骤名称": { "type": "string" },
+        "排序": { "type": "integer" },
+        "风险提示": { "type": "string" }
+      }
+    },
+    "pickTarget": {
+      "type": "object",
+      "required": ["名称", "模型编号"],
+      "additionalProperties": false,
+      "properties": {
+        "名称": { "type": "string" },
+        "模型编号": { "type": "string", "minLength": 1 }
+      }
+    },
+    "operationRow": {
+      "type": "object",
+      "required": ["操作ID", "步骤ID", "课包ID", "排序", "操作名称", "操作类型"],
+      "additionalProperties": false,
+      "properties": {
+        "操作ID": { "type": "string" },
+        "步骤ID": { "type": "string" },
+        "课包ID": { "type": "string" },
+        "排序": { "type": "integer" },
+        "操作名称": { "type": "string" },
+        "操作类型": {
+          "enum": ["场景点选", "场景多选题", "拿起工具", "持工具点选", "浮层单选"]
+        },
+        "动画片段ID": { "type": "string" },
+        "本条机位": { "type": "string" },
+        "操作指引": { "type": "string" },
+        "操作提示": { "type": "string" },
+        "正选对象": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/pickTarget" }
+        },
+        "干扰项": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/pickTarget" }
+        },
+        "须持工具": { "type": "string" },
+        "题目编号": { "type": "string" },
+        "题干": { "type": "string" },
+        "选项": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 2
+        },
+        "正确答案": { "type": "integer", "minimum": 0 },
+        "解析": { "type": "string" },
+        "是否否决": { "type": "boolean" }
+      }
+    },
+    "phaseQuizQuestion": {
+      "type": "object",
+      "required": ["题干", "选项", "正确序号", "分值"],
+      "additionalProperties": false,
+      "properties": {
+        "题目ID": { "type": "string" },
+        "题干": { "type": "string" },
+        "选项": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+        "正确序号": { "type": "integer", "minimum": 0 },
+        "解析": { "type": "string" },
+        "分值": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "phaseQuizRow": {
+      "type": "object",
+      "required": ["随堂测ID", "课包ID", "阶段ID", "标题", "及格线", "题目", "状态"],
+      "additionalProperties": false,
+      "properties": {
+        "随堂测ID": { "type": "string" },
+        "课包ID": { "type": "string" },
+        "阶段ID": { "type": "string" },
+        "标题": { "type": "string" },
+        "及格线": { "type": "integer" },
+        "题目": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/phaseQuizQuestion" }
+        },
+        "状态": { "type": "string" }
+      }
+    },
+    "materialRow": {
+      "type": "object",
+      "required": ["资料行ID", "课包ID", "文件名", "类型"],
+      "additionalProperties": false,
+      "properties": {
+        "资料行ID": { "type": "string" },
+        "课包ID": { "type": "string" },
+        "文件名": { "type": "string" },
+        "类型": { "type": "string" },
+        "大小": { "type": "string" },
+        "创建者": { "type": "string" },
+        "创建日期": { "type": "string" },
+        "文件访问地址": { "type": "string" }
+      }
+    }
+  }
+}

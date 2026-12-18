@@ -40,6 +40,7 @@
 - [ ] 干扰项是否仅来自手册明确误操作（避免发明危险行为）
 - [ ] `sceneReveal` / `onPass`：是否在方案中批准使用
 - [ ] 工装托盘、隔离台等 `sceneProps` 与哪几步绑定
+- [ ] **无关模型不显示**：共用场景只显本课操作链 modelId（[reconcile-3d.md](reconcile-3d.md)；B 课机位/拆装同件 [b-course-patterns.md](b-course-patterns.md) §3）
 
 ## 机位与动画
 
@@ -49,8 +50,10 @@
 
 ## 文案与阅卷
 
-- [ ] `learnerCopy`：现场说法，无元叙述
-- [ ] 浮层题选项可辨析、答案唯一；解析来源于手册
+- [ ] `learnerCopy`：现场说法，无元叙述；`guide`/`prompt` 不点名零件与方位（见 [op-design.md](op-design.md)）
+- [ ] 拆装闭环：清洁 / 去毛刺 / 涂剂 / 压环回装均有独立 OP
+- [ ] 浮层题选项可辨析、答案唯一；解析来源于手册；正确项不要明显长于干扰项（[training-modes.md](training-modes.md)「选项写法」）
+- [ ] 阶段随堂测：正确项知识点须在该卷**之前**出现过（与浮层题相近不论）；禁止新知识点
 - [ ] 管理端可编辑字段与导出表列一致（如无单独 onPass 三列）
 
 ## 工程与仓库
@@ -72,3 +75,4 @@
 - [ ] 本批范围：全 S 段一步交付，还是 S01–Sn 可玩 + 后续 catalog/占位
 - [ ] 若分批：后续步在 entity 占位还是暂不写入；Web 是否 `demoThroughStep` 等由 plan 定，不默认禁止或强制 catalog
 - [ ] 每批仍须 `validate_all` + 手册映射表更新；entity `notes` / 课 README 写清「当前可玩到哪一步」
+- [ ] **生成后**：手册章节↔S.OP 对应表已输出；步骤划分（单操作并入、是否混章、手册编号调序）已评审，见 [self-check.md](self-check.md)「〇」

@@ -46,14 +46,14 @@ for para in Document(p).paragraphs[:80]:
 
 ## 从手册段落到「完整脚本」交付物
 
-| 交付 | 路径（破碎站年度示例） |
+| 交付 | 路径（定锥 S01–S16 范例） |
 |---|---|
-| 课程文件夹 | `docs/旋回破碎机年度检修/`（新课见 `docs/_template-course/README.md`） |
-| 实体 JSON | `…/sop-course-entity-s01-s10.json` |
-| Web 课包 | `web/src/data/pxzAnnualPack.ts` |
-| intake | `…/intake/`（定锥课范例） |
-| 人读稿 + 表 | `…/旋回年度检修-S01-S10-课程脚本/*.md`、`.xlsx` |
-| 可选策划长稿 | `…/sop-psz2000-annual-overhaul.md` |
+| 课程文件夹 | `docs/旋回破碎机定锥衬板更换/`（新课见 `docs/_template-course/README.md`） |
+| 实体 JSON | `…/sop-course-entity-concave.json` |
+| Web 课包 | `web/src/data/pxzConcavePack.ts` |
+| intake | `…/intake/` |
+| 人读稿 + 表 | `…/旋回破碎机定锥衬板更换-S01-S16-课程脚本/*.md`、`.xlsx` |
+| 迁号 / 挂课 | `…/entity-sync.md` |
 
 「完整脚本」= 上述 JSON + 课包 + **子目录 md/xlsx** 一次齐，且 `validate_all.py` 通过。
 
@@ -62,7 +62,7 @@ for para in Document(p).paragraphs[:80]:
 1. **定课包范围**：例如「年度主要机械检修」对应手册哪些章（不含定锥衬板整换等需另课）。
 2. **划阶段 Pxx**：按手册大块（准备 / 隔离清料 / 解体 / 检查 / 回装试车）映射，不必与手册章号 1:1。
 3. **划步骤 Sxx**：一步 = 学员在三维里的一次「工序节拍」；手册连续小步可合并，但**安全闸门**（隔离、验能、清料、试车）须独立成步。
-4. **每步 operations**：能点选/拿工具的 → 操作链；必须口答的 → 浮层单选 + `quizId`；多点核对 → 场景多选题。
+4. **每步 operations**：能点选/拿工具的 → 操作链；必须口答的 → 浮层单选 + `quizId`；多点核对 → 场景多选题。写 OP **前**，`00-手册摘录.md` 须已按 **子条（1）（2）…** 写出该步装/拆顺序；涂剂、预紧、测量等注明 **对象 + 小节号**（见 [op-design.md](op-design.md) §9）。
 5. **题库**：规程必答点 → 步骤内浮层单选题 Q；阶段随堂测在阶段末另写复习题（不入操作链，口径见 [training-modes.md](training-modes.md)）。
 6. **否决与安全**：手册红字/强制顺序 → `veto`、步骤 `risk`、课程总览否决表（策划长稿或 conventions 备注）。
 
@@ -72,5 +72,5 @@ for para in Document(p).paragraphs[:80]:
 
 - [ ] 与已确认总体方案一致
 - [ ] 手册关键工序有映射；无未解释跳步
-- [ ] 无手册出处的条目 = 0（或全部标待确认）
+- [ ] **全课 OP 反查**无逻辑 ✗（[self-check.md](self-check.md)「〇」1b）；无手册子条支撑的 OP = 0（或全部标待确认）
 - [ ] `validate_all.py` 通过；`build_sop_docs.py` 已跑

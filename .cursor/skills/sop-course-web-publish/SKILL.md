@@ -1,10 +1,10 @@
 ---
 name: sop-course-web-publish
 description: >-
-  After frozen sop-course-entity and Pack (stage C), wire Web learner and admin
-  courses: teachCourses, COURSE_PACKS, phase quizzes, sim routes. New course =
-  add one course on existing dzw-px web project (pxz-annual pattern). Not handbook
-  authoring. Use when 挂课, 发布, 学员端课程, 管理端课程, 新增课程, teachCourses,
+  After stage A export, wire Web learner and admin with 3D sim (B+D together by
+  default): teachCourses, COURSE_PACKS, phase quizzes, sim routes. New course =
+  add one course on existing dzw-px web project (pxz-concave pattern). Not handbook
+  authoring. Use when 挂课, 发布, 进三维, 学员端课程, 管理端课程, 新增课程, teachCourses,
   COURSE_PACKS, 阶段 D.
 ---
 
@@ -12,17 +12,17 @@ description: >-
 
 ## 何时用本 Skill
 
-- **前置**：[`sop-course-script` 阶段 C](../sop-course-script/SKILL.md) 已冻结（`validate_all` 通过，你确认「可挂课」）。
+- **前置**：[`sop-course-script` 阶段 A](../sop-course-script/SKILL.md) 已导出（`validate_all` 通过、手册对照已做），且你确认「可进三维」「可挂课」或「进三维和挂课一起做」。**默认与阶段 B 同步**，不必等 C 冻结。
 - **输入**：`docs/sop-course-entity-*.json`、`web/src/data/*Pack.ts`、阶段卷 `*PhaseQuizzes.ts` / `docs/*-phase-quiz-seeds.json`。
-- **目标**：在 **现有 `web/` 项目** 上再挂一门课；**旋回 `pxz-annual` 是默认范本**。
+- **目标**：在 **现有 `web/` 项目** 上再挂一门课。**挂课对照**定锥 `pxz-concave`、横梁 `pxz-beam`（步表与三维模式见 [b-course-patterns.md](../sop-course-script/b-course-patterns.md)）；年度 `pxz-annual` 引擎回落见 `runtime-config-gap.md`。
 - **不做**：手册摘录、改 S 步业务文案、新建 OP（回到 **sop-course-script** 阶段 A/C）。
 
 ## 铁律
 
-1. **未确认「挂课/发布」不写盘**：默认不改 `personTasks`、计划实例、演示班次，除非你列入本次范围。
+1. **未确认「进三维 / 挂课」不写盘**：确认后 B+D 一起改仿真路由与 `teachCourses`/`COURSE_PACKS`。默认不改试卷、考试场次、全员计划；给演示学员（如刚工）加一条课程任务可以对标定锥。
 2. **课 id 先确认**：扩展 `pxz-annual` vs 新课 `sop-*`；全站统一用于 `teachCourses`、`COURSE_PACKS`、路由 `/course/:id`、`/sim/:id`。
 3. **Pack 已存在**：D 做 **绑定与壳层**，不替代 `validate_all` / entity 对齐。
-4. **旋回同款仿真 ≠ 只改 seed**：第二门 SOP 三模式课需 **仿真页 / session / phase-quiz 去硬编码** 或 **复制 `PxzAnnualPage`**（见 [add-course-playbook.md](add-course-playbook.md) §4）。
+4. **第三门起**：扩展 `SimPage` + `PxzAnnualPage` 的 `courseId`（定锥/横梁已如此）；另查 session、阶段卷 migrate、训练层（见 [add-course-playbook.md](add-course-playbook.md) §4、[b-course-patterns.md](../sop-course-script/b-course-patterns.md) §3）。
 5. **发布完自查**：[platform-checklist.md](platform-checklist.md)。
 
 ## 架构一图（旋回已实现）
@@ -34,7 +34,7 @@ TEACH_COURSES ──────┼──► migrateCourseContent() ──► te
                     │
 学员 personTasks.objectId ──► learnerCourses ──► /course/:id (CoursePage)
                     │
-pack.lessons.href ──► /sim/:id ──► SimPage ──► PxzAnnualPage (仅 pxz-annual)
+pack.lessons.href ──► /sim/:id ──► SimPage ──► PxzAnnualPage (pxz-annual / pxz-concave / pxz-beam …)
                     │
 管理 /teach/courses/:id ──► 章节目录 / 评分 / 随堂测 / steps/:stepId
 ```
@@ -51,7 +51,7 @@ Pack 默认来源：`web/src/lib/course-editor.ts` → `ensureCoursePack` → `C
 | 序 | 动作 |
 |---|---|
 | 1 | 定 `courseId`、仿真策略（pack 引擎 / 旧 SimPage） |
-| 2 | C 产物：`*Pack.ts` +（可选）`*PhaseQuizzes.ts`、validate_all |
+| 2 | A 产物：`*Pack.ts` +（可选）`*PhaseQuizzes.ts`、validate_all |
 | 3 | `seed.ts`：`TEACH_COURSES` + `COURSE_PACKS`；可选 `COURSES` 文案 |
 | 4 | 阶段卷：`section.quizId` ↔ quiz 种子；新课需 migrate 或预置 `quizzes` |
 | 5 | 路由：`SimPage` 分叉 +（旋回类）专用 Page；Pack `href` 指向 `/sim/<id>` |
@@ -63,7 +63,7 @@ Pack 默认来源：`web/src/lib/course-editor.ts` → `ensureCoursePack` → `C
 
 | 端 | 关键路径 | 配置来源 |
 |---|---|---|
-| **学员** | `/learn` → `/course/pxz-annual` | `teachCourses`（发布状态）、`personTasks` |
+| **学员** | `/learn` → `/course/pxz-annual` | `teachCourses`（发布状态）、`personTasks`；目录白名单 `LEARNER_PROTOTYPE_COURSE_IDS`（年度/定锥/横梁） |
 | | 演示 `/sim/pxz-annual?mode=demo` | `CoursePage` 对 pxz 的链接 |
 | | 练习 `/sim/pxz-annual` | 无 `mode` 或 practice |
 | | 章目录 + 阶段卷节点 | `learnerChapterFlatUnits`、`section.quizId` |
@@ -113,8 +113,9 @@ npm run dev
 
 ## 延伸阅读
 
-- [add-course-playbook.md](add-course-playbook.md) — **新增课程逐步清单 + pxz 文件索引**  
+- [add-course-playbook.md](add-course-playbook.md) — **新增课程逐步清单 + pxz 文件索引**
+- [b-course-patterns.md](../sop-course-script/b-course-patterns.md) — B 课步表、04/05、三维挂课索引  
 - [platform-checklist.md](platform-checklist.md) — 发布自查  
 - [workflow-pipeline.md](../sop-course-script/workflow-pipeline.md) — A→D  
-- [entity-sync.md](../../../docs/entity-sync.md) — 实体与文档  
+- 各课 `docs/<课程名>/entity-sync.md` — 实体、Pack、PipelineIds、导出  
 - [runtime-config-gap.md](../../../docs/runtime-config-gap.md) — 硬编码与目标态  
